@@ -1,0 +1,23 @@
+import { prisma } from '@/lib/prisma'
+import { getAuthUser } from '@/lib/auth-helpers'
+import { success, unauthorized } from '@/lib/api-response'
+
+export async function GET() {
+  const user = await getAuthUser()
+  if (!user) return unauthorized()
+
+  const now = new Date()
+  const [myTasks, reviewTasks, overdueTasks, activeProjects] = await Promise.all([
+    prisma.task.count({ where: { assigneeId: user.id, status: { notIn: ['completed', 'cancelled'] } } }),
+    prisma.task.count({ where: { reviewerId: user.id, status: 'in_review' } }),
+    prisma.task.count({ where: { assigneeId: user.id, dueDate: { lt: now }, status: { notIn: ['completed', 'cancelled'] } } }),
+    prisma.project.count({ where: { members: { some: { userId: user.id } }, status: 'active' } }),
+  ])
+
+  const recentTasks = await prisma.task.findMany({
+    where: { assigneeId: user.id }, orderBy: { updatedAt: 'desc' }, take: 5,
+    select: { id: true, title: true, status: true, priority: true, project: { select: { id: true, name: true } } },
+  })
+
+  return success({ myTasks, reviewTasks, overdueTasks, activeProjects, recentTasks })
+}
