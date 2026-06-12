@@ -575,7 +575,7 @@ export default function StatsPage() {
                   <td className="px-4 py-3">
                     <span className="text-xs text-[#94a3b8]">
                       {task.priority
-                        ? { urgent: '紧急', high: '高', medium: '中', low: '低' }[task.priority]
+                        ? ({ urgent: '紧急', high: '高', medium: '中', low: '低' } as Record<string,string>)[task.priority]
                         : '-'}
                     </span>
                   </td>
