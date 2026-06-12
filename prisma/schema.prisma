@@ -1,0 +1,299 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  active
+  disabled
+}
+
+enum ProjectStatus {
+  active
+  archived
+  completed
+}
+
+enum ProjectMemberRole {
+  owner
+  manager
+  member
+}
+
+enum TaskStatus {
+  unplanned
+  pending
+  in_progress
+  in_review
+  completed
+  rejected
+  cancelled
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum ReviewAction {
+  approve
+  reject
+}
+
+enum NotificationType {
+  assign
+  review_request
+  review_result
+  collaborator_added
+  deadline_reminder
+  task_cancelled
+}
+
+enum NotificationChannel {
+  in_app
+  feishu
+  both
+  none
+}
+
+enum SentVia {
+  in_app
+  feishu
+}
+
+model Department {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  parentId  String?   @db.Uuid
+  path      String
+  level     Int       @default(0)
+  sort      Int       @default(0)
+  createdAt DateTime  @default(now())
+  parent    Department?  @relation("DeptHierarchy", fields: [parentId], references: [id])
+  children  Department[] @relation("DeptHierarchy")
+  users     User[]
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  name         String
+  email        String     @unique
+  phone        String?
+  departmentId String?    @db.Uuid
+  position     String?
+  passwordHash String
+  status       UserStatus @default(active)
+  avatar       String?
+  createdAt    DateTime   @default(now())
+  department   Department?  @relation(fields: [departmentId], references: [id])
+  userRoles    UserRole[]
+  projectMembers ProjectMember[]
+  ledProjects    Project[]
+  assignedTasks   Task[]  @relation("Assignee")
+  createdTasks    Task[]  @relation("Creator")
+  reviewingTasks  Task[]  @relation("Reviewer")
+  reviewerConfigs ProjectReviewerConfig[] @relation("ReviewedMember")
+  reviewerOf      ProjectReviewerConfig[] @relation("ReviewerOverride")
+  taskReviews     TaskReview[]
+  notifications   Notification[]
+  notificationPrefs UserNotificationPref[]
+  operationLogs   OperationLog[]
+  uploadedFiles   File[]
+  taskCollaborations TaskCollaborator[]
+}
+
+model Role {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String
+  code        String       @unique
+  userRoles   UserRole[]
+  permissions RolePermission[]
+}
+
+model UserRole {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  roleId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  @@unique([userId, roleId])
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String
+  code        String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  id           String     @id @default(uuid()) @db.Uuid
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@unique([roleId, permissionId])
+}
+
+model ProductLine {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  sort        Int       @default(0)
+  createdAt   DateTime  @default(now())
+  projects    Project[]
+}
+
+model Project {
+  id            String        @id @default(uuid()) @db.Uuid
+  name          String
+  description   String?
+  leaderId      String        @db.Uuid
+  productLineId String?       @db.Uuid
+  startDate     DateTime?
+  endDate       DateTime?
+  status        ProjectStatus @default(active)
+  createdAt     DateTime      @default(now())
+  leader        User          @relation(fields: [leaderId], references: [id])
+  productLine   ProductLine?  @relation(fields: [productLineId], references: [id])
+  members       ProjectMember[]
+  reviewerConfigs ProjectReviewerConfig[]
+  tasks         Task[]
+}
+
+model ProjectMember {
+  id        String            @id @default(uuid()) @db.Uuid
+  projectId String            @db.Uuid
+  userId    String            @db.Uuid
+  role      ProjectMemberRole @default(member)
+  joinedAt  DateTime          @default(now())
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([projectId, userId])
+}
+
+model ProjectReviewerConfig {
+  id         String @id @default(uuid()) @db.Uuid
+  projectId  String @db.Uuid
+  memberId   String @db.Uuid
+  reviewerId String @db.Uuid
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  member     User    @relation("ReviewedMember", fields: [memberId], references: [id])
+  reviewer   User    @relation("ReviewerOverride", fields: [reviewerId], references: [id])
+  @@unique([projectId, memberId])
+}
+
+model Task {
+  id             String       @id @default(uuid()) @db.Uuid
+  projectId      String       @db.Uuid
+  parentTaskId   String?      @db.Uuid
+  title          String
+  description    String?
+  status         TaskStatus   @default(unplanned)
+  priority       TaskPriority?
+  assigneeId     String?      @db.Uuid
+  creatorId      String       @db.Uuid
+  reviewerId     String?      @db.Uuid
+  estimatedHours Float?
+  actualHours    Float?
+  startDate      DateTime?
+  dueDate        DateTime?
+  sortOrder      Float        @default(0)
+  completedAt    DateTime?
+  cancelledAt    DateTime?
+  cancelReason   String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  project        Project      @relation(fields: [projectId], references: [id])
+  parentTask     Task?        @relation("Subtasks", fields: [parentTaskId], references: [id])
+  childTasks     Task[]       @relation("Subtasks")
+  assignee       User?        @relation("Assignee", fields: [assigneeId], references: [id])
+  creator        User         @relation("Creator", fields: [creatorId], references: [id])
+  reviewer       User?        @relation("Reviewer", fields: [reviewerId], references: [id])
+  collaborators  TaskCollaborator[]
+  reviews        TaskReview[]
+}
+
+model TaskCollaborator {
+  id     String   @id @default(uuid()) @db.Uuid
+  taskId String   @db.Uuid
+  userId String   @db.Uuid
+  addedAt DateTime @default(now())
+  task   Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([taskId, userId])
+}
+
+model TaskReview {
+  id         String       @id @default(uuid()) @db.Uuid
+  taskId     String       @db.Uuid
+  reviewerId String       @db.Uuid
+  action     ReviewAction
+  comment    String?
+  createdAt  DateTime     @default(now())
+  task       Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  reviewer   User         @relation(fields: [reviewerId], references: [id])
+}
+
+model Notification {
+  id                 String           @id @default(uuid()) @db.Uuid
+  userId             String           @db.Uuid
+  type               NotificationType
+  title              String
+  content            String
+  isRead             Boolean          @default(false)
+  relatedEntityType  String?
+  relatedEntityId    String?          @db.Uuid
+  sentVia            SentVia          @default(in_app)
+  createdAt          DateTime         @default(now())
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserNotificationPref {
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @db.Uuid
+  notificationType NotificationType
+  channel          NotificationChannel @default(both)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, notificationType])
+}
+
+model OperationLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  action     String
+  entityType String
+  entityId   String   @db.Uuid
+  detail     Json
+  prevHash   String?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+model File {
+  id                 String   @id @default(uuid()) @db.Uuid
+  filename           String
+  originalName       String
+  size               Int
+  mimeType           String
+  path               String
+  uploaderId         String   @db.Uuid
+  relatedEntityType  String
+  relatedEntityId    String   @db.Uuid
+  createdAt          DateTime @default(now())
+  uploader           User     @relation(fields: [uploaderId], references: [id])
+}
+
+model SystemConfig {
+  id          String    @id @default(uuid()) @db.Uuid
+  key         String    @unique
+  value       String
+  description String?
+  updatedAt   DateTime  @updatedAt
+}
