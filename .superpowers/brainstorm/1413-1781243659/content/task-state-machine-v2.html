@@ -1,0 +1,183 @@
+<h2>任务状态机 v2</h2>
+<p class="subtitle">双入口 · 六状态 · 审核门禁 · 驳回后重启</p>
+
+<div class="section">
+  <h3>完整状态流转图</h3>
+  <div style="background:#1e293b;padding:32px 24px;border-radius:12px;overflow-x:auto">
+
+    <!-- 未分配路线 -->
+    <div style="margin-bottom:36px">
+      <div style="color:#94a3b8;font-size:12px;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">📥 未分配 / 未被认领</div>
+      <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap">
+        <div style="background:#475569;color:#e2e8f0;padding:14px 24px;border-radius:8px;text-align:center;min-width:100px">
+          <div style="font-weight:bold;font-size:16px">未排期</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px">unplanned</div>
+        </div>
+        <div style="padding:0 14px;color:#64748b;font-size:20px">→</div>
+        <div style="background:#6366f1;color:#fff;padding:8px 14px;border-radius:16px;font-size:11px;text-align:center;line-height:1.5">
+          【分配/指派】上级指派<br>【认领】成员主动认领
+        </div>
+        <div style="padding:0 14px;color:#64748b;font-size:20px">→</div>
+        <div style="background:#f59e0b;color:#fff;padding:14px 24px;border-radius:8px;text-align:center;min-width:100px">
+          <div style="font-weight:bold;font-size:16px">待处理</div>
+          <div style="font-size:11px;color:#fef3c7;margin-top:4px">pending</div>
+        </div>
+        <div style="padding:0 16px;color:#64748b;font-size:11px">↳ 汇入主流程 ↓</div>
+      </div>
+    </div>
+
+    <!-- 主流程 -->
+    <div>
+      <div style="color:#94a3b8;font-size:12px;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">📋 已分配 / 已认领</div>
+      <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap">
+        <!-- 待处理 -->
+        <div style="background:#f59e0b;color:#fff;padding:16px 24px;border-radius:10px;text-align:center;min-width:110px">
+          <div style="font-weight:bold;font-size:16px">待处理</div>
+          <div style="font-size:11px;color:#fef3c7;margin-top:4px">pending</div>
+        </div>
+        <!-- 执行 -->
+        <div style="padding:0 14px;text-align:center">
+          <div style="color:#64748b;font-size:20px">→</div>
+          <div style="background:#22c55e;color:#fff;padding:6px 12px;border-radius:16px;font-size:11px;margin-top:4px;white-space:nowrap">【执行】</div>
+        </div>
+        <!-- 进行中 -->
+        <div style="background:#3b82f6;color:#fff;padding:16px 24px;border-radius:10px;text-align:center;min-width:110px">
+          <div style="font-weight:bold;font-size:16px">进行中</div>
+          <div style="font-size:11px;color:#bfdbfe;margin-top:4px">in_progress</div>
+        </div>
+        <!-- 点击完成任务 -->
+        <div style="padding:0 14px;text-align:center">
+          <div style="color:#64748b;font-size:20px">→</div>
+          <div style="background:#f59e0b;color:#fff;padding:6px 12px;border-radius:16px;font-size:11px;margin-top:4px;white-space:nowrap">【点击完成任务】</div>
+          <div style="color:#94a3b8;font-size:10px;margin-top:2px">提交给组长审核</div>
+        </div>
+        <!-- 待审核 -->
+        <div style="background:#8b5cf6;color:#fff;padding:16px 24px;border-radius:10px;text-align:center;min-width:110px">
+          <div style="font-weight:bold;font-size:16px">待审核</div>
+          <div style="font-size:11px;color:#ddd6fe;margin-top:4px">in_review</div>
+        </div>
+        <!-- 分支 -->
+        <div style="padding:0 16px;color:#64748b;font-size:20px">→</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <!-- 已完成 -->
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="background:#22c55e;color:#fff;padding:14px 22px;border-radius:10px;text-align:center;min-width:100px">
+              <div style="font-weight:bold;font-size:15px">✅ 已完成</div>
+              <div style="font-size:11px;color:#dcfce7;margin-top:3px">completed</div>
+            </div>
+            <div style="background:#22c55e;color:#fff;padding:4px 10px;border-radius:12px;font-size:10px">审核通过</div>
+          </div>
+          <!-- 已驳回 -->
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="background:#ef4444;color:#fff;padding:14px 22px;border-radius:10px;text-align:center;min-width:100px">
+              <div style="font-weight:bold;font-size:15px">❌ 已驳回</div>
+              <div style="font-size:11px;color:#fce4ec;margin-top:3px">rejected</div>
+            </div>
+            <div style="background:#ef4444;color:#fff;padding:4px 10px;border-radius:12px;font-size:10px">审核不通过</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 驳回重启回路 -->
+      <div style="margin-top:20px;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#7f1d1d;border-radius:8px;border:1px dashed #ef4444">
+        <div style="background:#ef4444;color:#fff;padding:14px 22px;border-radius:10px;text-align:center;min-width:100px">
+          <div style="font-weight:bold;font-size:15px">❌ 已驳回</div>
+        </div>
+        <div style="text-align:center">
+          <div style="color:#64748b;font-size:20px">→</div>
+          <div style="background:#f97316;color:#fff;padding:6px 14px;border-radius:16px;font-size:12px;white-space:nowrap">【重启任务】</div>
+        </div>
+        <div style="color:#64748b;font-size:20px">→</div>
+        <div style="background:#3b82f6;color:#fff;padding:14px 22px;border-radius:10px;text-align:center;min-width:100px">
+          <div style="font-weight:bold;font-size:15px">进行中</div>
+        </div>
+        <span style="color:#fca5a5;font-size:12px;margin-left:8px">↺ 驳回 → 重启 → 修改 → 再次提交审核</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>状态转换规则表</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    <tr style="background:#f8fafc">
+      <th style="padding:10px;text-align:left;width:90px">当前状态</th>
+      <th style="padding:10px;text-align:left;width:90px">目标状态</th>
+      <th style="padding:10px;text-align:left;width:130px">操作按钮</th>
+      <th style="padding:10px;text-align:left;width:110px">操作者</th>
+      <th style="padding:10px;text-align:left">说明</th>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px"><span style="background:#475569;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">未排期</span></td>
+      <td style="padding:8px 10px">待处理</td>
+      <td style="padding:8px 10px">分配 / 认领</td>
+      <td style="padding:8px 10px">上级 / 组长 / 成员本人</td>
+      <td style="padding:8px 10px">上级跨层级指派，或成员从任务池主动认领</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px"><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">待处理</span></td>
+      <td style="padding:8px 10px">进行中</td>
+      <td style="padding:8px 10px">执行</td>
+      <td style="padding:8px 10px">任务负责人</td>
+      <td style="padding:8px 10px">开始执行任务，记录实际开始时间</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px"><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">进行中</span></td>
+      <td style="padding:8px 10px">待审核</td>
+      <td style="padding:8px 10px">点击完成任务</td>
+      <td style="padding:8px 10px">任务负责人</td>
+      <td style="padding:8px 10px">任务完成，提交给组长审核。填写实际耗时</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px"><span style="background:#8b5cf6;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">待审核</span></td>
+      <td style="padding:8px 10px">已完成</td>
+      <td style="padding:8px 10px">审核通过</td>
+      <td style="padding:8px 10px">审核人</td>
+      <td style="padding:8px 10px">审核通过，任务关闭，记录完成时间</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px"><span style="background:#8b5cf6;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">待审核</span></td>
+      <td style="padding:8px 10px">已驳回</td>
+      <td style="padding:8px 10px">驳回</td>
+      <td style="padding:8px 10px">审核人</td>
+      <td style="padding:8px 10px">审核不通过，必须填写驳回意见</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px"><span style="background:#ef4444;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已驳回</span></td>
+      <td style="padding:8px 10px">进行中</td>
+      <td style="padding:8px 10px">重启任务</td>
+      <td style="padding:8px 10px">任务负责人</td>
+      <td style="padding:8px 10px">查看驳回意见 → 重启 → 修改 → 再次提交</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>通知触发点</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;font-size:13px">
+    <div style="background:#fef3c7;padding:12px;border-radius:8px;border-left:3px solid #f59e0b">
+      <strong>未排期 → 待处理（分配/认领）</strong>
+      <p style="color:#64748b;margin:4px 0 0">通知被指派人（站内 + 飞书）</p>
+    </div>
+    <div style="background:#dbeafe;padding:12px;border-radius:8px;border-left:3px solid #3b82f6">
+      <strong>进行中 → 待审核（点击完成任务）</strong>
+      <p style="color:#64748b;margin:4px 0 0">通知审核人/组长（站内 + 飞书）</p>
+    </div>
+    <div style="background:#dcfce7;padding:12px;border-radius:8px;border-left:3px solid #22c55e">
+      <strong>待审核 → 已完成（审核通过）</strong>
+      <p style="color:#64748b;margin:4px 0 0">通知任务负责人（站内 + 飞书）</p>
+    </div>
+    <div style="background:#fce4ec;padding:12px;border-radius:8px;border-left:3px solid #ef4444">
+      <strong>待审核 → 已驳回（驳回）</strong>
+      <p style="color:#64748b;margin:4px 0 0">通知任务负责人，附驳回原因（站内 + 飞书）</p>
+    </div>
+    <div style="background:#f3e8ff;padding:12px;border-radius:8px;border-left:3px solid #a855f7">
+      <strong>添加协作人</strong>
+      <p style="color:#64748b;margin:4px 0 0">通知被添加的协作人（站内 + 飞书）</p>
+    </div>
+    <div style="background:#fff7ed;padding:12px;border-radius:8px;border-left:3px solid #ea580c">
+      <strong>任务即将到期</strong>
+      <p style="color:#64748b;margin:4px 0 0">到期前 24h / 1h，通知负责人（站内 + 飞书）</p>
+    </div>
+  </div>
+</div>

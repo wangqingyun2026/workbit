@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API 接口设计 v1</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box }
+  body { font-family: -apple-system, 'Segoe UI', sans-serif; background:#f1f5f9; color:#1e293b; padding:24px 16px }
+  .container { max-width:1400px; margin:0 auto }
+  h2 { font-size:24px; margin-bottom:4px }
+  .subtitle { color:#64748b; font-size:14px; margin-bottom:24px }
+  .section { background:#fff; border-radius:12px; padding:24px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,.08) }
+  .section h3 { font-size:18px; margin-bottom:16px; padding-bottom:8px; border-bottom:2px solid #e2e8f0 }
+  .badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; margin-right:6px }
+  .badge-get { background:#dbeafe; color:#1e40af }
+  .badge-post { background:#dcfce7; color:#166534 }
+  .badge-put { background:#fef3c7; color:#92400e }
+  .badge-delete { background:#fce4ec; color:#991b1b }
+  .badge-patch { background:#f3e8ff; color:#7c3aed }
+  table { width:100%; border-collapse:collapse; font-size:13px }
+  th { background:#f8fafc; padding:10px 12px; text-align:left; font-weight:600; border-bottom:2px solid #e2e8f0 }
+  td { padding:8px 12px; border-bottom:1px solid #f1f5f9; vertical-align:top }
+  tr:hover td { background:#f8fafc }
+  .path { font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace; font-size:12px; color:#0f172a; white-space:nowrap }
+  .desc { color:#475569; font-size:13px; line-height:1.5 }
+  .note { background:#fef3c7; padding:10px 14px; border-radius:8px; font-size:12px; color:#92400e; border-left:3px solid #eab308; margin-top:12px }
+  .domain-header { background:#f1f5f9; padding:12px 16px; border-radius:8px; margin-bottom:16px; display:flex; align-items:center; gap:8px }
+  .domain-header .icon { font-size:20px }
+  .domain-header .label { font-weight:600; font-size:15px }
+  .domain-header .count { color:#64748b; font-size:12px; margin-left:auto }
+  pre { background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; font-size:12px; line-height:1.6; overflow-x:auto; margin-top:12px }
+  .convention-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px }
+  .convention-card { background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #e2e8f0 }
+  .convention-card h4 { font-size:14px; margin-bottom:8px; color:#0f172a }
+  .convention-card p, .convention-card code { font-size:12px; color:#475569; line-height:1.7 }
+  .convention-card code { background:#e2e8f0; padding:1px 4px; border-radius:3px; font-size:11px }
+  .auth-required { color:#dc2626; font-size:11px; font-weight:600 }
+  .auth-optional { color:#64748b; font-size:11px }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+  @media (max-width:768px) { .two-col { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h2>API 接口设计 v1</h2>
+<p class="subtitle">RESTful · JWT Bearer Token · 统一响应格式 · 权限标注</p>
+
+<!-- ====== 设计约定 ====== -->
+<div class="section">
+  <h3>🔧 设计约定</h3>
+  <div class="convention-grid">
+    <div class="convention-card">
+      <h4>Base URL</h4>
+      <p>开发环境: <code>http://localhost:3000/api</code><br>内网部署: <code>http://[内网IP]/api</code></p>
+    </div>
+    <div class="convention-card">
+      <h4>认证方式</h4>
+      <p>JWT Bearer Token<br><code>Authorization: Bearer &lt;token&gt;</code><br>Token 有效期: 7天，Redis 缓存 session</p>
+    </div>
+    <div class="convention-card">
+      <h4>统一成功响应</h4>
+      <pre style="margin:0;font-size:11px">{
+  "code": 0,
+  "data": { ... },
+  "message": "ok"
+}</pre>
+    </div>
+    <div class="convention-card">
+      <h4>统一错误响应</h4>
+      <pre style="margin:0;font-size:11px">{
+  "code": 40101,
+  "data": null,
+  "message": "未登录或 token 已过期"
+}</pre>
+    </div>
+    <div class="convention-card">
+      <h4>分页请求参数</h4>
+      <p><code>?page=1&pageSize=20&sort=createdAt&order=desc</code><br>默认 pageSize=20, max=100</p>
+    </div>
+    <div class="convention-card">
+      <h4>分页响应格式</h4>
+      <pre style="margin:0;font-size:11px">{
+  "code": 0,
+  "data": {
+    "list": [...],
+    "total": 150,
+    "page": 1,
+    "pageSize": 20
+  }
+}</pre>
+    </div>
+    <div class="convention-card">
+      <h4>接口命名</h4>
+      <p>RESTful 资源命名，复数形式：<br><code>/projects</code> <code>/tasks</code> <code>/departments</code><br>嵌套资源 ≤ 2 层深度</p>
+    </div>
+    <div class="convention-card">
+      <h4>错误码分段</h4>
+      <p style="font-size:12px">
+        <code>400xx</code> 参数校验错误<br>
+        <code>401xx</code> 认证/授权错误<br>
+        <code>403xx</code> 数据权限不足<br>
+        <code>404xx</code> 资源不存在<br>
+        <code>409xx</code> 状态冲突（如非法状态转换）<br>
+        <code>500xx</code> 服务端错误
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 1. 认证 ====== -->
+<div class="section">
+  <h3>🔐 1. 认证 (Auth)</h3>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:200px">路径</th><th>说明</th><th style="width:80px">认证</th></tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/auth/login</td>
+      <td class="desc">用户登录。Body: { email, password } → 返回 JWT token + 用户基本信息 + 角色列表</td>
+      <td class="auth-optional">无需</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/auth/logout</td>
+      <td class="desc">退出登录，服务端清除 Redis session</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/auth/me</td>
+      <td class="desc">获取当前登录用户信息（含角色、部门、项目列表）</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/auth/password</td>
+      <td class="desc">修改密码。Body: { oldPassword, newPassword }</td>
+      <td class="auth-required">需要</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ====== 2. 组织架构 ====== -->
+<div class="section">
+  <h3>🏢 2. 组织架构 (Organization)</h3>
+
+  <div class="domain-header">
+    <span class="icon">📂</span><span class="label">部门管理</span>
+    <span class="count">4 接口</span>
+  </div>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:240px">路径</th><th>说明</th><th style="width:80px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/departments</td>
+      <td class="desc">部门树（递归嵌套 children）。支持 ?parentId= 筛选子树</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/departments/:id</td>
+      <td class="desc">部门详情（含子部门列表、成员数量）</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/departments</td>
+      <td class="desc">创建部门。Body: { name, parentId?, sort? }，自动计算 path 和 level</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/departments/:id</td>
+      <td class="desc">编辑部门（名称、排序、父部门迁移）。迁移时重算 path</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DELETE</span></td>
+      <td class="path">/api/departments/:id</td>
+      <td class="desc">删除部门（仅限无子部门、无成员时）</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+  </table>
+
+  <div class="domain-header" style="margin-top:16px">
+    <span class="icon">👤</span><span class="label">用户管理</span>
+    <span class="count">5 接口</span>
+  </div>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:240px">路径</th><th>说明</th><th style="width:80px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/users</td>
+      <td class="desc">用户列表。支持 ?departmentId=&keyword=&status=&role= 筛选 + 分页。按数据权限过滤（上级看下级）</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/users/:id</td>
+      <td class="desc">用户详情（含部门、角色、参与项目、任务统计概览）</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/users</td>
+      <td class="desc">创建用户。Body: { name, email, password, phone?, departmentId, position?, roleIds[] }</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/users/:id</td>
+      <td class="desc">编辑用户信息、部门调动、角色变更。部门变更记录操作日志</td>
+      <td class="auth-required">管理员/部门负责人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DELETE</span></td>
+      <td class="path">/api/users/:id</td>
+      <td class="desc">停用用户（软删除，设置 status=disabled），不物理删除（保留任务关联）</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+  </table>
+
+  <div class="domain-header" style="margin-top:16px">
+    <span class="icon">🔑</span><span class="label">角色与权限</span>
+    <span class="count">3 接口</span>
+  </div>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:240px">路径</th><th>说明</th><th style="width:80px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/roles</td>
+      <td class="desc">角色列表（含每个角色关联的权限项）</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/roles/:id/permissions</td>
+      <td class="desc">配置角色权限。Body: { permissionIds[] }</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/permissions</td>
+      <td class="desc">全部权限项列表（用于角色配置页面的 checkbox 渲染）</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ====== 3. 项目 ====== -->
+<div class="section">
+  <h3>📁 3. 项目 (Projects)</h3>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:260px">路径</th><th>说明</th><th style="width:100px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/projects</td>
+      <td class="desc">项目列表。支持 ?status=&productLineId=&keyword=&leaderId= 筛选 + 分页。按数据权限仅返回可见项目</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/projects</td>
+      <td class="desc">创建项目。Body: { name, description?, leaderId, productLineId?, startDate?, endDate?, memberIds[]?, templateId? }<br>支持从模板创建：传 templateId 预填项目信息和任务模板</td>
+      <td class="auth-required">管理员/部门负责人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/projects/:id</td>
+      <td class="desc">项目详情总览（含基本信息 + 成员列表 + 任务统计：各状态数量/完成率/总工时）</td>
+      <td class="auth-required">项目成员+上级</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/projects/:id</td>
+      <td class="desc">编辑项目信息</td>
+      <td class="auth-required">Owner/Manager</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DELETE</span></td>
+      <td class="path">/api/projects/:id</td>
+      <td class="desc">归档项目（status → archived），不物理删除。有未完成任务时提示确认</td>
+      <td class="auth-required">Owner+管理员</td>
+    </tr>
+
+    <!-- 项目成员 -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">项目成员子资源</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/projects/:id/members</td>
+      <td class="desc">项目成员列表（含角色、加入时间）</td>
+      <td class="auth-required">项目成员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/projects/:id/members</td>
+      <td class="desc">添加项目成员。Body: { userId, role }。role 枚举: owner / manager / member</td>
+      <td class="auth-required">Owner/Manager</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/projects/:id/members/:userId</td>
+      <td class="desc">修改成员角色</td>
+      <td class="auth-required">Owner/Manager</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DELETE</span></td>
+      <td class="path">/api/projects/:id/members/:userId</td>
+      <td class="desc">移除成员（该成员未完成任务需重新分配）</td>
+      <td class="auth-required">Owner/Manager</td>
+    </tr>
+
+    <!-- 审核人配置 -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">审核人配置子资源</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/projects/:id/reviewers</td>
+      <td class="desc">项目审核人配置列表（每个成员 → 指定审核人的映射）</td>
+      <td class="auth-required">Owner/Manager</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/projects/:id/reviewers</td>
+      <td class="desc">批量更新审核人配置。Body: { configs: [{ memberId, reviewerId }] }</td>
+      <td class="auth-required">Owner/Manager</td>
+    </tr>
+
+    <!-- 项目模板 -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">项目模板</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/project-templates</td>
+      <td class="desc">项目模板列表</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/project-templates</td>
+      <td class="desc">创建项目模板（从现有项目另存为模板）。Body: { projectId?, name, description? }</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+
+    <!-- 项目统计 -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">项目统计</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/projects/:id/stats</td>
+      <td class="desc">项目统计（任务完成率趋势 / 成员工时贡献 / 延期率 / 审核通过率）</td>
+      <td class="auth-required">项目成员</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ====== 4. 任务 ====== -->
+<div class="section">
+  <h3>✅ 4. 任务 (Tasks)</h3>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:260px">路径</th><th>说明</th><th style="width:100px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/tasks</td>
+      <td class="desc"><strong>全局任务列表（高级筛选）</strong>。<br>
+        支持 ?status=&priority=&assigneeId=&projectId=&productLineId=&keyword=&tag=&dueDateFrom=&dueDateTo=&createdAtFrom=&createdAtTo= 多维度筛选 + 分页 + 排序。<br>
+        数据权限自动过滤：普通成员仅看自己负责/参与的任务；上级看下级；管理员看全部</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks</td>
+      <td class="desc">创建任务。Body: { projectId, title, description?, priority?, assigneeId?, parentTaskId?, reviewerId?, estimatedHours?, startDate?, dueDate?, collaboratorIds[]?, tagIds[]? }<br>
+        如 assigneeId 为空，状态自动设为 unplanned；有指派人则设为 pending。<br>
+        reviewerId 为空时自动按审核人链路规则计算</td>
+      <td class="auth-required">项目成员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/tasks/:id</td>
+      <td class="desc">任务详情（含子任务列表、协作人、审核记录、附件列表、操作日志）</td>
+      <td class="auth-required">相关人员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/tasks/:id</td>
+      <td class="desc">编辑任务。Body: { title?, description?, priority?, assigneeId?, estimatedHours?, startDate?, dueDate?, tagIds[]? }<br>
+        注：projectId 不可修改；parentTaskId 创建后不可修改</td>
+      <td class="auth-required">负责人/上级</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DELETE</span></td>
+      <td class="path">/api/tasks/:id</td>
+      <td class="desc">删除任务（仅 unplanned 或 pending 状态可删；有子任务时需先删除子任务）</td>
+      <td class="auth-required">负责人/上级</td>
+    </tr>
+
+    <!-- 状态流转（核心） -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">状态流转 —— 每个接口对应一个确切的按钮操作</td></tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks/:id/assign</td>
+      <td class="desc"><strong>【分配/指派】</strong> unplanned → pending。<br>Body: { assigneeId, reviewerId? }<br>支持跨层级指派：上级可将任务指派给组织架构中任意下级</td>
+      <td class="auth-required">组长/上级</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks/:id/claim</td>
+      <td class="desc"><strong>【认领】</strong> unplanned → pending。<br>成员从未分配任务池中主动认领，assignee 设为自己。Body 为空</td>
+      <td class="auth-required">项目成员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks/:id/start</td>
+      <td class="desc"><strong>【执行】</strong> pending → in_progress。<br>记录实际开始时间，Body: { actualStartTime? }（不传默认当前时间）</td>
+      <td class="auth-required">任务负责人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks/:id/submit</td>
+      <td class="desc"><strong>【点击完成任务】</strong> in_progress → in_review。<br>Body: { actualHours?, comment? }。提交给审核人（reviewerId），触发审核通知</td>
+      <td class="auth-required">任务负责人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks/:id/approve</td>
+      <td class="desc"><strong>【审核通过】</strong> in_review → completed。<br>Body: { comment? }。记录审核结果到 TaskReview 表，触发完成通知</td>
+      <td class="auth-required">审核人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks/:id/reject</td>
+      <td class="desc"><strong>【驳回】</strong> in_review → rejected。<br>Body: { comment } (驳回意见必填)。记录驳回到 TaskReview，触发驳回通知</td>
+      <td class="auth-required">审核人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks/:id/restart</td>
+      <td class="desc"><strong>【重启任务】</strong> rejected → in_progress。<br>清空上次审核记录（保留在 TaskReview 历史中），重新进入开发</td>
+      <td class="auth-required">任务负责人</td>
+    </tr>
+
+    <!-- 子任务 -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">子任务</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/tasks/:id/subtasks</td>
+      <td class="desc">获取子任务列表</td>
+      <td class="auth-required">相关人员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks/:id/subtasks</td>
+      <td class="desc">创建子任务。Body 同任务创建，parentTaskId 自动设为当前任务</td>
+      <td class="auth-required">项目成员</td>
+    </tr>
+
+    <!-- 协作人 -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">协作人</td></tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tasks/:id/collaborators</td>
+      <td class="desc">添加协作人。Body: { userIds[] }。触发通知</td>
+      <td class="auth-required">任务负责人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DELETE</span></td>
+      <td class="path">/api/tasks/:id/collaborators/:userId</td>
+      <td class="desc">移除协作人</td>
+      <td class="auth-required">任务负责人</td>
+    </tr>
+
+    <!-- 审核记录 -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">审核记录</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/tasks/:id/reviews</td>
+      <td class="desc">审核历史记录列表（按时间倒序）</td>
+      <td class="auth-required">相关人员</td>
+    </tr>
+
+    <!-- 任务模板 -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">任务模板</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/task-templates</td>
+      <td class="desc">任务模板列表</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/task-templates</td>
+      <td class="desc">创建任务模板。Body: { name, description?, title?, priority?, estimatedHours?, tagIds[]? }</td>
+      <td class="auth-required">管理员/组长</td>
+    </tr>
+  </table>
+
+  <div class="note">
+    <strong>状态机强校验：</strong>每个流转接口在后端校验当前状态是否允许该操作。不允许的转换返回 <code>40900</code> 状态冲突错误，附带当前状态和允许的操作列表。
+  </div>
+</div>
+
+<!-- ====== 5. Dashboard ====== -->
+<div class="section">
+  <h3>📊 5. 工作台 (Dashboard)</h3>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:260px">路径</th><th>说明</th><th style="width:80px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/dashboard/overview</td>
+      <td class="desc"><strong>工作台首页聚合数据：</strong><br>
+        · 今日待办焦点（到期今天/已逾期，按优先级排列）<br>
+        · 我的任务按状态分组统计（进行中/待审核/待处理数量）<br>
+        · 待我审核队列（前 5 条 + 总数）<br>
+        · 我负责的项目（进度概览：总任务数/完成率）<br>
+        · 团队动态（近期完成/新增任务时间线，最近 10 条）<br>
+        · 快捷统计数据（本月完成任务数/总工时）<br>
+        所有数据按当前用户权限范围计算</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/dashboard/my-tasks</td>
+      <td class="desc">我的任务列表（分状态 Tab：进行中/待审核/待处理）。支持 ?status= 筛选 + 分页</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/dashboard/review-queue</td>
+      <td class="desc">待我审核队列（分页），支持一键审批</td>
+      <td class="auth-required">有审核权限</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ====== 6. 日历 ====== -->
+<div class="section">
+  <h3>📅 6. 日历 (Calendar)</h3>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:260px">路径</th><th>说明</th><th style="width:80px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/calendar/events</td>
+      <td class="desc">获取日历事件。Query: ?startDate=&endDate=&projectId=&assigneeId=&productLineId=<br>
+        返回时间范围内所有任务（含起止日期、状态、颜色标签）。<br>
+        按项目/负责人/产品线着色区分；到期日红色高亮；已完成任务半透明</td>
+      <td class="auth-required">需要</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ====== 7. 复盘统计 ====== -->
+<div class="section">
+  <h3>📝 7. 复盘统计 (Analytics)</h3>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:260px">路径</th><th>说明</th><th style="width:100px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/analytics/personal</td>
+      <td class="desc">个人效率分析：预估 vs 实际工时对比 / 各状态任务分布 / 月度完成趋势 / 审核通过率 / 平均任务周期</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/analytics/projects</td>
+      <td class="desc">项目维度统计：进度（完成率%）/ 总工时 / 成员贡献分布 / 延期率 / 按 ?projectId= 单项目钻取</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/analytics/team</td>
+      <td class="desc">团队统计（管理者视图）：人均负载（进行中任务数）/ 部门完成率排名 / 审核通过率 / 成员效率排行。数据范围限于当前用户的下级</td>
+      <td class="auth-required">组长/部门负责人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/analytics/reports/weekly</td>
+      <td class="desc">周报数据生成。Query: ?weekStart= 。统计本周完成任务、新增任务、工时汇总、成员贡献（按项目分组）</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/analytics/reports/monthly</td>
+      <td class="desc">月报数据生成。Query: ?month= 。统计本月完成任务、新增任务、工时汇总、延期任务、团队排名</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/analytics/export</td>
+      <td class="desc">数据导出。Query: ?type=(tasks|projects|users)&format=(csv|excel)&filters...<br>
+        返回文件流下载。Excel 含基础图表，CSV 纯数据</td>
+      <td class="auth-required">需要</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ====== 8. 通知 ====== -->
+<div class="section">
+  <h3>📢 8. 通知 (Notifications)</h3>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:260px">路径</th><th>说明</th><th style="width:80px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/notifications</td>
+      <td class="desc">我的通知列表。支持 ?isRead=&type=&page=&pageSize= 筛选。按时间倒序</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/notifications/unread-count</td>
+      <td class="desc">未读通知数量（用于顶部红点徽标）</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/notifications/:id/read</td>
+      <td class="desc">标记单条为已读</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/notifications/read-all</td>
+      <td class="desc">全部标记为已读。可选 Body: { type? } 按类型批量已读</td>
+      <td class="auth-required">需要</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ====== 9. 文件 ====== -->
+<div class="section">
+  <h3>📎 9. 文件 (Files)</h3>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:260px">路径</th><th>说明</th><th style="width:80px">权限</th></tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/files/upload</td>
+      <td class="desc">上传文件。multipart/form-data: file + relatedEntityType + relatedEntityId<br>
+        返回文件元信息（id, originalName, size, mimeType, url）<br>
+        文件存储：本地磁盘（内网部署），路径按日期分目录</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/files/:id/download</td>
+      <td class="desc">下载/预览文件。按关联实体权限控制</td>
+      <td class="auth-required">相关人员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DELETE</span></td>
+      <td class="path">/api/files/:id</td>
+      <td class="desc">删除文件</td>
+      <td class="auth-required">上传者/管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/files</td>
+      <td class="desc">查询文件列表。Query: ?relatedEntityType=&relatedEntityId=（如关联到任务的附件列表）</td>
+      <td class="auth-required">相关人员</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ====== 10. 系统配置 ====== -->
+<div class="section">
+  <h3>⚙️ 10. 系统配置 & 其他 (Settings)</h3>
+  <table>
+    <tr><th style="width:60px">方法</th><th style="width:260px">路径</th><th>说明</th><th style="width:100px">权限</th></tr>
+
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">产品线</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/product-lines</td>
+      <td class="desc">产品线列表</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/product-lines</td>
+      <td class="desc">创建产品线。Body: { name, description?, sort? }</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/product-lines/:id</td>
+      <td class="desc">编辑产品线</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DELETE</span></td>
+      <td class="path">/api/product-lines/:id</td>
+      <td class="desc">删除产品线（未被项目引用时可删）</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">标签</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/tags</td>
+      <td class="desc">标签列表</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/tags</td>
+      <td class="desc">创建标签。Body: { name, color? }</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/tags/:id</td>
+      <td class="desc">编辑标签</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DELETE</span></td>
+      <td class="path">/api/tags/:id</td>
+      <td class="desc">删除标签</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">系统配置</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/system-configs</td>
+      <td class="desc">全部系统配置项（key-value 列表）</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/system-configs/:key</td>
+      <td class="desc">更新单项配置。Body: { value }。如审核开关、通知设置、企业信息等</td>
+      <td class="auth-required">管理员</td>
+    </tr>
+
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">操作日志</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/logs</td>
+      <td class="desc">操作日志查询。支持 ?userId=&action=&entityType=&entityId=&createdAtFrom=&createdAtTo= + 分页。<br>
+        detail 字段为 JSONB，存储变更前后的差异</td>
+      <td class="auth-required">管理员/部门负责人</td>
+    </tr>
+
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">个人中心</td></tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td class="path">/api/profile</td>
+      <td class="desc">获取个人资料</td>
+      <td class="auth-required">需要</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td class="path">/api/profile</td>
+      <td class="desc">更新个人资料（头像、手机号、偏好设置）</td>
+      <td class="auth-required">需要</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ====== 接口统计 ====== -->
+<div class="section">
+  <h3>📊 接口汇总</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;font-size:13px">
+    <div style="background:#dbeafe;padding:16px;border-radius:8px;text-align:center">
+      <div style="font-size:28px;font-weight:bold;color:#1e40af">4</div>
+      <div style="color:#64748b">认证</div>
+    </div>
+    <div style="background:#dcfce7;padding:16px;border-radius:8px;text-align:center">
+      <div style="font-size:28px;font-weight:bold;color:#166534">12</div>
+      <div style="color:#64748b">组织架构</div>
+    </div>
+    <div style="background:#fef3c7;padding:16px;border-radius:8px;text-align:center">
+      <div style="font-size:28px;font-weight:bold;color:#92400e">14</div>
+      <div style="color:#64748b">项目</div>
+    </div>
+    <div style="background:#f3e8ff;padding:16px;border-radius:8px;text-align:center">
+      <div style="font-size:28px;font-weight:bold;color:#7c3aed">21</div>
+      <div style="color:#64748b">任务 (含流转)</div>
+    </div>
+    <div style="background:#e0f2fe;padding:16px;border-radius:8px;text-align:center">
+      <div style="font-size:28px;font-weight:bold;color:#0369a1">3</div>
+      <div style="color:#64748b">工作台</div>
+    </div>
+    <div style="background:#fce4ec;padding:16px;border-radius:8px;text-align:center">
+      <div style="font-size:28px;font-weight:bold;color:#991b1b">1</div>
+      <div style="color:#64748b">日历</div>
+    </div>
+    <div style="background:#fff7ed;padding:16px;border-radius:8px;text-align:center">
+      <div style="font-size:28px;font-weight:bold;color:#9a3412">6</div>
+      <div style="color:#64748b">复盘统计</div>
+    </div>
+    <div style="background:#f1f5f9;padding:16px;border-radius:8px;text-align:center">
+      <div style="font-size:28px;font-weight:bold;color:#334155">17</div>
+      <div style="color:#64748b">通知/文件/系统</div>
+    </div>
+    <div style="background:#0f172a;padding:16px;border-radius:8px;text-align:center">
+      <div style="font-size:32px;font-weight:bold;color:#fff">78</div>
+      <div style="color:#94a3b8">总计</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

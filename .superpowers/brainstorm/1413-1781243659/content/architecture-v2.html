@@ -1,0 +1,119 @@
+<h2>系统架构总览 v2</h2>
+<p class="subtitle">方案一：Next.js 全栈 — 响应式 Web，一套代码覆盖 PC 和移动端</p>
+
+<div class="section">
+  <h3>分层架构</h3>
+  <div style="background:#1e293b;color:#e2e8f0;padding:24px;border-radius:12px;font-family:monospace;font-size:14px;line-height:2">
+    <div style="display:flex;gap:16px">
+      <div style="flex:1;background:#334155;padding:16px;border-radius:8px;text-align:center">
+        <div style="color:#38bdf8;font-weight:bold;margin-bottom:8px">📱 浏览器端</div>
+        <div style="color:#94a3b8">PC / 平板 / 手机</div>
+        <div style="color:#94a3b8">Tailwind 响应式 + PWA</div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:8px;color:#64748b">▼ HTTPS ▼</div>
+    <div style="display:flex;gap:16px">
+      <div style="flex:1;background:#0f172a;padding:16px;border-radius:8px;text-align:center;border:1px solid #38bdf8">
+        <div style="color:#38bdf8;font-weight:bold;margin-bottom:8px">⚡ Next.js 服务器</div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <div style="flex:1;background:#1e293b;padding:8px;border-radius:4px">
+            <div style="color:#fbbf24">NextAuth.js</div>
+            <div style="color:#94a3b8;font-size:12px">认证 / 会话管理</div>
+          </div>
+          <div style="flex:1;background:#1e293b;padding:8px;border-radius:4px">
+            <div style="color:#fbbf24">API Routes</div>
+            <div style="color:#94a3b8;font-size:12px">RESTful 接口</div>
+          </div>
+          <div style="flex:1;background:#1e293b;padding:8px;border-radius:4px">
+            <div style="color:#fbbf24">React SSR</div>
+            <div style="color:#94a3b8;font-size:12px">服务端渲染页面</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:8px;color:#64748b">▼ Prisma ORM ▼</div>
+    <div style="display:flex;gap:16px">
+      <div style="flex:1;background:#064e3b;padding:16px;border-radius:8px;text-align:center">
+        <div style="color:#6ee7b7;font-weight:bold;margin-bottom:8px">🗄️ PostgreSQL</div>
+        <div style="color:#94a3b8;font-size:12px">主数据库</div>
+      </div>
+      <div style="flex:1;background:#7c2d12;padding:16px;border-radius:8px;text-align:center">
+        <div style="color:#fdba74;font-weight:bold;margin-bottom:8px">📦 Redis</div>
+        <div style="color:#94a3b8;font-size:12px">Session / 缓存</div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:8px;color:#64748b">▼ 外部集成 ▼</div>
+    <div style="display:flex;gap:16px">
+      <div style="flex:1;background:#4a1d6e;padding:12px;border-radius:8px;text-align:center">
+        <div style="color:#c084fc">🕊️ 飞书 API</div>
+        <div style="color:#94a3b8;font-size:12px">消息推送 · 后续 SSO</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>核心功能模块（9 个）</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+
+    <div style="background:#f0f9ff;padding:16px;border-radius:8px;border-left:3px solid #0ea5e9">
+      <strong>🏢 组织架构管理</strong>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">部门树 CRUD · 人员管理 · 上下级关系 · 物化路径查询</p>
+    </div>
+
+    <div style="background:#fef3c7;padding:16px;border-radius:8px;border-left:3px solid #f59e0b">
+      <strong>🔐 权限控制</strong>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">RBAC · 组织架构数据权限 · 功能权限 · 上级可见下级数据</p>
+    </div>
+
+    <div style="background:#dcfce7;padding:16px;border-radius:8px;border-left:3px solid #22c55e">
+      <strong>📁 项目管理</strong>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">项目 CRUD · 成员管理 · 产品线标签 · 项目审核人配置</p>
+    </div>
+
+    <div style="background:#f3e8ff;padding:16px;border-radius:8px;border-left:3px solid #a855f7">
+      <strong>✅ 任务管理</strong>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">任务 CRUD · 状态流转 · 审核 · 指派 · 协作人 · 子任务</p>
+    </div>
+
+    <div style="background:#e0f2fe;padding:16px;border-radius:8px;border-left:3px solid #0284c7">
+      <strong>📊 工作台 Dashboard</strong>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">我的待办 · 我负责的项目 · 待我审核 · 权限驱动千人千面</p>
+    </div>
+
+    <div style="background:#fff7ed;padding:16px;border-radius:8px;border-left:3px solid #ea580c">
+      <strong>📝 复盘统计</strong>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">预估 vs 实际耗时 · 项目维度统计 · 个人效率分析</p>
+    </div>
+
+    <div style="background:#f1f5f9;padding:16px;border-radius:8px;border-left:3px solid #64748b">
+      <strong>📋 操作日志</strong>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">全操作审计 · 谁在什么时候改了审了什么</p>
+    </div>
+
+    <div style="background:#ecfdf5;padding:16px;border-radius:8px;border-left:3px solid #10b981">
+      <strong>📎 文件附件</strong>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">任务附件上传下载 · 截图文档</p>
+    </div>
+
+    <div style="background:#fdf2f8;padding:16px;border-radius:8px;border-left:3px solid #db2777">
+      <strong>⚙️ 系统设置</strong>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">产品线标签管理 · 全局配置 · 审核开关</p>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <h3>通知链路</h3>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px;background:#f8fafc;border-radius:8px;font-size:14px">
+    <div style="background:#a855f7;color:#fff;padding:8px 16px;border-radius:20px;white-space:nowrap">任务状态变更</div>
+    <span style="color:#94a3b8">→</span>
+    <div style="background:#f59e0b;color:#fff;padding:8px 16px;border-radius:20px;white-space:nowrap">通知服务</div>
+    <span style="color:#94a3b8">→</span>
+    <div style="background:#0ea5e9;color:#fff;padding:8px 16px;border-radius:20px;white-space:nowrap">站内消息</div>
+    <span style="color:#94a3b8">+</span>
+    <div style="background:#22c55e;color:#fff;padding:8px 16px;border-radius:20px;white-space:nowrap">飞书推送</div>
+  </div>
+  <p style="color:#64748b;font-size:13px;margin-top:8px">通知场景：任务指派、审核请求、审核结果（通过/驳回）、任务到期提醒、协作人添加</p>
+</div>

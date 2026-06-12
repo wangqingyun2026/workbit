@@ -1,0 +1,174 @@
+<h2>页面路由结构 v2</h2>
+<p class="subtitle">7 大导航分组 · 30+ 页面 · 响应式适配 PC/平板/手机</p>
+
+<div class="section">
+  <h3>导航结构 & 完整路由表</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px">
+
+    <!-- 工作台 -->
+    <div style="background:#eff6ff;padding:20px;border-radius:10px;border-top:3px solid #0ea5e9">
+      <div style="font-size:20px;margin-bottom:2px">📊</div>
+      <h3 style="margin:0 0 4px">工作台</h3>
+      <p style="color:#64748b;font-size:12px;margin:0 0 12px">/dashboard</p>
+      <table style="width:100%;font-size:12px">
+        <tr><td style="padding:3px 0;color:#64748b">/dashboard</td><td>我的工作台首页</td></tr>
+      </table>
+      <div style="background:#dbeafe;padding:8px 10px;border-radius:6px;margin-top:10px;font-size:11px;color:#1e40af;line-height:1.6">
+        <strong>首页卡片组件：</strong><br>
+        · 今日待办焦点（到期今天/已逾期）<br>
+        · 我的任务（按状态分组：进行中 / 待审核 / 待处理）<br>
+        · 待我审核（审核队列，支持一键通过/驳回）<br>
+        · 我负责的项目（进度概览 + 快捷入口）<br>
+        · 团队动态（近期完成/新增任务时间线）<br>
+        · 快捷操作：创建任务 / 创建项目 / 指派任务
+      </div>
+    </div>
+
+    <!-- 组织架构 -->
+    <div style="background:#f0fdf4;padding:20px;border-radius:10px;border-top:3px solid #22c55e">
+      <div style="font-size:20px;margin-bottom:2px">🏢</div>
+      <h3 style="margin:0 0 4px">组织架构</h3>
+      <p style="color:#64748b;font-size:12px;margin:0 0 12px">/org</p>
+      <table style="width:100%;font-size:12px">
+        <tr><td style="padding:3px 0;color:#64748b">/org</td><td>部门树 + 人员列表</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/org/departments/[id]</td><td>部门详情 / 编辑</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/org/departments/new</td><td>新建部门</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/org/users/[id]</td><td>人员详情 / 编辑 / 角色分配</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/org/users/invite</td><td>邀请/新增人员</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/org/roles</td><td>角色与权限配置（管理员）</td></tr>
+      </table>
+    </div>
+
+    <!-- 项目 -->
+    <div style="background:#fefce8;padding:20px;border-radius:10px;border-top:3px solid #eab308">
+      <div style="font-size:20px;margin-bottom:2px">📁</div>
+      <h3 style="margin:0 0 4px">项目</h3>
+      <p style="color:#64748b;font-size:12px;margin:0 0 12px">/projects</p>
+      <table style="width:100%;font-size:12px">
+        <tr><td style="padding:3px 0;color:#64748b">/projects</td><td>项目列表（卡片/列表双视图）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/projects/new</td><td>创建项目（支持从模板创建）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/projects/[id]</td><td>项目详情总览</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/projects/[id]/board</td><td>任务看板（按状态分列拖拽）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/projects/[id]/timeline</td><td>时间线/甘特图视图</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/projects/[id]/tasks/new</td><td>创建任务</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/projects/[id]/stats</td><td>项目统计（完成率/工时/成员贡献）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/projects/[id]/settings</td><td>项目设置（成员/审核人/信息）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/projects/templates</td><td>项目模板库（管理员维护）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/projects/archived</td><td>已归档项目</td></tr>
+      </table>
+    </div>
+
+    <!-- 任务 -->
+    <div style="background:#f3e8ff;padding:20px;border-radius:10px;border-top:3px solid #a855f7">
+      <div style="font-size:20px;margin-bottom:2px">✅</div>
+      <h3 style="margin:0 0 4px">任务</h3>
+      <p style="color:#64748b;font-size:12px;margin:0 0 12px">/tasks</p>
+      <table style="width:100%;font-size:12px">
+        <tr><td style="padding:3px 0;color:#64748b">/tasks</td><td>全局任务列表（高级筛选 + 搜索）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/tasks/[id]</td><td>任务详情（子任务 / 附件 / 协作人 / 审核记录）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/tasks/calendar</td><td>我的任务日历（月/周视图）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/tasks/templates</td><td>任务模板库（常用任务快速创建）</td></tr>
+      </table>
+      <div style="background:#f3e8ff;padding:8px 10px;border-radius:6px;margin-top:10px;font-size:11px;color:#7c3aed;line-height:1.6">
+        <strong>高级筛选维度：</strong>状态 · 优先级 · 负责人 · 项目 · 产品线 · 创建时间 · 到期时间 · 标签
+      </div>
+    </div>
+
+    <!-- 日历 -->
+    <div style="background:#fdf2f8;padding:20px;border-radius:10px;border-top:3px solid #db2777">
+      <div style="font-size:20px;margin-bottom:2px">📅</div>
+      <h3 style="margin:0 0 4px">日历视图</h3>
+      <p style="color:#64748b;font-size:12px;margin:0 0 12px">/calendar</p>
+      <table style="width:100%;font-size:12px">
+        <tr><td style="padding:3px 0;color:#64748b">/calendar</td><td>全局日历（月/周/日切换）</td></tr>
+      </table>
+      <div style="background:#fce4ec;padding:8px 10px;border-radius:6px;margin-top:10px;font-size:11px;color:#be185d;line-height:1.6">
+        <strong>功能：</strong><br>
+        · 统一展示所有项目任务的时间分布<br>
+        · 按项目/负责人/产品线着色筛选<br>
+        · 点击任务卡片跳转详情<br>
+        · 到期任务红色高亮
+      </div>
+    </div>
+
+    <!-- 复盘统计 -->
+    <div style="background:#fff7ed;padding:20px;border-radius:10px;border-top:3px solid #ea580c">
+      <div style="font-size:20px;margin-bottom:2px">📝</div>
+      <h3 style="margin:0 0 4px">复盘统计</h3>
+      <p style="color:#64748b;font-size:12px;margin:0 0 12px">/analytics</p>
+      <table style="width:100%;font-size:12px">
+        <tr><td style="padding:3px 0;color:#64748b">/analytics</td><td>个人效率分析（预估 vs 实际 / 完成率 / 趋势）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/analytics/projects</td><td>项目维度统计（进度 / 工时 / 成员贡献 / 延期率）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/analytics/team</td><td>团队统计（管理者：人均负载 / 审核通过率）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/analytics/reports/weekly</td><td>周报生成</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/analytics/reports/monthly</td><td>月报生成</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/analytics/export</td><td>数据导出（Excel / CSV）</td></tr>
+      </table>
+    </div>
+
+    <!-- 系统 -->
+    <div style="background:#f1f5f9;padding:20px;border-radius:10px;border-top:3px solid #64748b">
+      <div style="font-size:20px;margin-bottom:2px">⚙️</div>
+      <h3 style="margin:0 0 4px">系统</h3>
+      <p style="color:#64748b;font-size:12px;margin:0 0 12px">/settings · /notifications · /logs</p>
+      <table style="width:100%;font-size:12px">
+        <tr><td style="padding:3px 0;color:#64748b">/notifications</td><td>消息中心（全部 / 未读 / 按类型筛选）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/settings/product-lines</td><td>产品线管理</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/settings/tags</td><td>任务标签管理</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/settings/templates</td><td>项目模板 / 任务模板配置</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/settings/system</td><td>全局配置（审核开关 / 通知设置）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/logs</td><td>操作日志（按人/按类型/按时间查询）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/login</td><td>登录页（未登录自动重定向）</td></tr>
+        <tr><td style="padding:3px 0;color:#64748b">/profile</td><td>个人资料 / 修改密码</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <h3>移动端适配策略</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div style="background:#f8fafc;padding:16px;border-radius:8px">
+      <h4 style="margin:0 0 8px">📱 手机端（< 768px）</h4>
+      <ul style="font-size:13px;color:#64748b;margin:0;padding-left:20px">
+        <li>导航 → 底部 Tab Bar（工作台 / 项目 / 任务 / 日历 / 我的）</li>
+        <li>项目详情 → 顶部子 Tab 切换（总览 / 看板 / 统计 / 设置）</li>
+        <li>列表页 → 单列卡片流 + 下拉筛选</li>
+        <li>详情页 → 全屏模态，底部固定操作按钮</li>
+        <li>看板 → 横向滑动切换状态列</li>
+        <li>日历 → 纵向滚动日程列表（月视图缩略 + 点击展开日视图）</li>
+      </ul>
+    </div>
+    <div style="background:#f8fafc;padding:16px;border-radius:8px">
+      <h4 style="margin:0 0 8px">💻 PC/平板（≥ 768px）</h4>
+      <ul style="font-size:13px;color:#64748b;margin:0;padding-left:20px">
+        <li>左侧固定侧边栏（可折叠），支持快捷键 ⌘K 全局搜索</li>
+        <li>项目详情 → 左右分栏：任务列表 + 详情面板</li>
+        <li>看板 → 多列横向排列 + 拖拽排序</li>
+        <li>时间线 → 甘特图横向滚动</li>
+        <li>日历 → 标准月/周网格视图</li>
+        <li>列表页 → 表格视图（可排序）+ 侧边筛选面板</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>页面 → 模块映射</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    <tr style="background:#f8fafc">
+      <th style="padding:10px;text-align:left">模块</th><th style="padding:10px;text-align:left">核心路由</th><th style="padding:10px;text-align:left">入口</th>
+    </tr>
+    <tr><td style="padding:8px 10px">📊 工作台</td><td style="padding:8px 10px">/dashboard</td><td style="padding:8px 10px">主导航 · 登录后首页</td></tr>
+    <tr style="background:#f8fafc"><td style="padding:8px 10px">🏢 组织架构管理</td><td style="padding:8px 10px">/org/*</td><td style="padding:8px 10px">主导航</td></tr>
+    <tr><td style="padding:8px 10px">📁 项目管理</td><td style="padding:8px 10px">/projects/*</td><td style="padding:8px 10px">主导航</td></tr>
+    <tr style="background:#f8fafc"><td style="padding:8px 10px">✅ 任务管理</td><td style="padding:8px 10px">/tasks/* + 项目内子路由</td><td style="padding:8px 10px">主导航 + 项目内</td></tr>
+    <tr><td style="padding:8px 10px">📅 日历视图</td><td style="padding:8px 10px">/calendar</td><td style="padding:8px 10px">主导航</td></tr>
+    <tr style="background:#f8fafc"><td style="padding:8px 10px">📝 复盘统计</td><td style="padding:8px 10px">/analytics/*</td><td style="padding:8px 10px">主导航</td></tr>
+    <tr><td style="padding:8px 10px">📢 通知</td><td style="padding:8px 10px">/notifications</td><td style="padding:8px 10px">顶部图标 + 底部 Tab</td></tr>
+    <tr style="background:#f8fafc"><td style="padding:8px 10px">📋 操作日志</td><td style="padding:8px 10px">/logs</td><td style="padding:8px 10px">系统设置内</td></tr>
+    <tr><td style="padding:8px 10px">📎 文件附件</td><td style="padding:8px 10px">-</td><td style="padding:8px 10px">任务详情内嵌（无独立页面）</td></tr>
+    <tr style="background:#f8fafc"><td style="padding:8px 10px">⚙️ 系统设置</td><td style="padding:8px 10px">/settings/*</td><td style="padding:8px 10px">侧边栏底部</td></tr>
+  </table>
+</div>
