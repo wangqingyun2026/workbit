@@ -9,7 +9,7 @@ export default withAuth(
     callbacks: {
       authorized: ({ token, req }) => {
         const pathname = req.nextUrl.pathname
-        if (pathname.startsWith('/api/v1/auth/login') || pathname.startsWith('/login')) return true
+        if (pathname.startsWith('/login')) return true
         if (pathname.startsWith('/api/v1/health') || pathname.startsWith('/api/v1/ready')) return true
         return !!token
       },
