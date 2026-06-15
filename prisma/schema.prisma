@@ -75,6 +75,7 @@ model Department {
   level     Int       @default(0)
   sort      Int       @default(0)
   createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   parent    Department?  @relation("DeptHierarchy", fields: [parentId], references: [id])
   children  Department[] @relation("DeptHierarchy")
   users     User[]
@@ -93,6 +94,7 @@ model User {
   status       UserStatus @default(active)
   avatar       String?
   createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
   department   Department?  @relation(fields: [departmentId], references: [id])
   userRoles    UserRole[]
   projectMembers ProjectMember[]
@@ -152,6 +154,7 @@ model ProductLine {
   description String?
   sort        Int       @default(0)
   createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
   projects    Project[]
 }
 
@@ -165,6 +168,7 @@ model Project {
   endDate       DateTime?
   status        ProjectStatus @default(active)
   createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
   leader        User          @relation(fields: [leaderId], references: [id])
   productLine   ProductLine?  @relation(fields: [productLineId], references: [id])
   members       ProjectMember[]
