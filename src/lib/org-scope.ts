@@ -28,11 +28,29 @@ export async function buildTaskScopeFilter(
   userId: string, userDepartmentId: string | null, userRoles: string[]
 ): Promise<Record<string, any>> {
   if (userRoles.includes('system_admin')) return {}
+
+  // Leaders see tasks assigned to members of their own + subordinate
+  // departments, mirroring buildOrgScopeFilter above. Without this, a
+  // dept/team leader could not see their subordinates' tasks in lists.
+  const isLeader = userRoles.includes('dept_leader') || userRoles.includes('team_leader')
+  let deptScope: Record<string, any> | null = null
+  if (isLeader && userDepartmentId) {
+    const userDept = await prisma.department.findUnique({ where: { id: userDepartmentId } })
+    if (userDept) {
+      const descendants = await prisma.department.findMany({
+        where: { OR: [{ id: userDepartmentId }, { path: { startsWith: userDept.path + '/' } }] },
+        select: { id: true },
+      })
+      deptScope = { assignee: { departmentId: { in: descendants.map((d: { id: string }) => d.id) } } }
+    }
+  }
+
   return {
     OR: [
       { assigneeId: userId },
       { creatorId: userId },
       { collaborators: { some: { userId } } },
+      ...(deptScope ? [deptScope] : []),
     ],
   }
 }
