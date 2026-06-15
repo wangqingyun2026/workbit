@@ -1,0 +1,9 @@
+npx tsc --noEmit || exit 1
+
+# Block .env (and variants) from ever entering the repo history.
+if git diff --cached --name-only | grep -qE '(^|/)\.env($|\.)'; then
+  echo "Commit blocked: .env must not be tracked. Use .env.example as the template." >&2
+  exit 1
+fi
+
+npx lint-staged
