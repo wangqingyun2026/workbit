@@ -7,11 +7,11 @@ export async function getAuthUser(): Promise<SessionUser | null> {
   const session = await getServerSession(authOptions)
   if (!session?.user) return null
   return {
-    id: (session.user as any).id,
-    name: session.user.name || '',
-    email: session.user.email || '',
-    departmentId: (session.user as any).departmentId || null,
-    roles: (session.user as any).roles || [],
+    id: session.user.id,
+    name: session.user.name ?? '',
+    email: session.user.email ?? '',
+    departmentId: session.user.departmentId ?? null,
+    roles: session.user.roles ?? [],
   }
 }
 
