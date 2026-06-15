@@ -47,7 +47,7 @@ async function main() {
   await prisma.systemConfig.createMany({
     data: [
       { key: 'default_notification_channel', value: 'both', description: '默认通知渠道' },
-      { key: 'app_name', value: 'PM System', description: '应用名称' },
+      { key: 'app_name', value: 'Workbit', description: '应用名称' },
     ],
     skipDuplicates: true,
   })
