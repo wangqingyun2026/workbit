@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import type { Notification } from '@prisma/client'
 
 const TYPE_LABELS: Record<string, string> = {
   assign: '任务分配',
@@ -12,7 +13,7 @@ const TYPE_LABELS: Record<string, string> = {
 }
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState([])
+  const [notifications, setNotifications] = useState<Notification[]>([])
 
   useEffect(() => {
     fetch('/api/v1/notifications?pageSize=50')
