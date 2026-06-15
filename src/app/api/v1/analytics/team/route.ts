@@ -1,9 +1,8 @@
-import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, unauthorized, forbidden } from '@/lib/api-response'
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   const user = await getAuthUser()
   if (!user) return unauthorized()
   if (!user.roles.includes('system_admin') && !user.roles.includes('dept_leader') && !user.roles.includes('team_leader')) return forbidden('Insufficient permissions')

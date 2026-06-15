@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -10,12 +10,10 @@ import {
   Building2,
   Briefcase,
   Shield,
-  Calendar,
   Pencil,
   UserX,
   UserCheck,
   Clock,
-  Hash,
   ChevronDown,
   AlertCircle,
   CheckCircle2,
@@ -24,7 +22,6 @@ import {
 
 export default function UserDetailPage() {
   const params = useParams()
-  const router = useRouter()
   const userId = params.id as string
 
   const [userData, setUserData] = useState<any>(null)

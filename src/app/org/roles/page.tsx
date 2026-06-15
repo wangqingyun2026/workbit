@@ -1,19 +1,15 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
 import {
   Shield,
   Users,
   Lock,
   Plus,
-  Pencil,
   Trash2,
   X,
-  CheckCircle2,
   AlertCircle,
   Loader2,
-  ChevronRight,
 } from 'lucide-react'
 
 export default function RolesPage() {
@@ -31,7 +27,6 @@ export default function RolesPage() {
   const [createError, setCreateError] = useState('')
 
   // Permission editing
-  const [permLoading, setPermLoading] = useState(false)
 
   useEffect(() => {
     loadRoles()

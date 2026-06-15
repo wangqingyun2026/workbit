@@ -6,10 +6,8 @@ import {
   BarChart3,
   TrendingUp,
   CheckCircle2,
-  AlertTriangle,
   FolderOpen,
   Activity,
-  Search,
   ArrowUpRight,
   ArrowDownRight,
 } from 'lucide-react'

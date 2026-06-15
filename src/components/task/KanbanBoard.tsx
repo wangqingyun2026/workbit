@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { StateBadge, PriorityBadge } from './StateBadge'
+import { PriorityBadge } from './StateBadge'
 import Link from 'next/link'
 
 const COLUMNS = [

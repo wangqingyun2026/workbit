@@ -9,8 +9,6 @@ import {
   Eye,
   Clock,
   Building2,
-  Users,
-  ListTodo,
   ArrowRight,
   Search,
   FolderOpen,
@@ -18,7 +16,6 @@ import {
 
 export default function ProjectTemplatesPage() {
   const [templates, setTemplates] = useState<any[]>([])
-  const [productLines, setProductLines] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -28,7 +25,6 @@ export default function ProjectTemplatesPage() {
         fetch('/api/v1/settings/product-lines'),
       ])
       const lines = (await linesRes.json()).data || []
-      setProductLines(lines)
 
       // Treat product lines as templates since they define project categories
       setTemplates(

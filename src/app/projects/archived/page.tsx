@@ -10,12 +10,9 @@ import {
   Users,
   ListTodo,
   FolderOpen,
-  AlertCircle,
-  Ban,
   Eye,
 } from 'lucide-react'
-import { format, differenceInDays } from 'date-fns'
-import { zhCN } from 'date-fns/locale'
+import { format } from 'date-fns'
 
 export default function ArchivedProjectsPage() {
   const [projects, setProjects] = useState<any[]>([])

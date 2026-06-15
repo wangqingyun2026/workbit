@@ -7,12 +7,8 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  Calendar,
-  Clock,
-  User,
   ZoomIn,
   ZoomOut,
-  GanttChart,
 } from 'lucide-react'
 import {
   format,
@@ -53,13 +49,11 @@ function GanttBar({
   dayWidth,
   offsetDays,
   rowIndex,
-  totalRows,
 }: {
   task: any
   dayWidth: number
   offsetDays: number
   rowIndex: number
-  totalRows: number
 }) {
   const startDate = task.startDate ? new Date(task.startDate) : new Date(task.createdAt)
   const endDate = task.dueDate ? new Date(task.dueDate) : addMonths(startDate, 1)
@@ -353,7 +347,7 @@ export default function TimelinePage() {
         <div className="flex max-h-[60vh] overflow-y-auto">
           {/* Task names */}
           <div className="w-64 flex-shrink-0 border-r border-[#252833]">
-            {flatTasks.map((task, idx) => (
+            {flatTasks.map((task) => (
               <div
                 key={task.id}
                 className="h-10 px-4 flex items-center border-b border-[#1e2130] hover:bg-white/[0.02] transition-colors"
@@ -415,7 +409,6 @@ export default function TimelinePage() {
                   dayWidth={dayWidth}
                   offsetDays={dateRange.start.getTime()}
                   rowIndex={idx}
-                  totalRows={flatTasks.length}
                 />
               ))}
             </div>

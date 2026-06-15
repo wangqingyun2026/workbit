@@ -7,24 +7,15 @@ import {
   ArrowLeft,
   TrendingUp,
   CheckCircle2,
-  Clock,
   AlertTriangle,
   Users,
   BarChart3,
   PieChart,
   Activity,
-  Calendar,
   Timer,
-  Target,
   Eye,
 } from 'lucide-react'
 import { format, subDays, eachDayOfInterval } from 'date-fns'
-import { zhCN } from 'date-fns/locale'
-
-// ─── Chart Colors ────────────────────────────────────────────────
-const CHART_COLORS = [
-  '#6366f1', '#8b5cf6', '#3b82f6', '#22c55e', '#eab308', '#ef4444', '#64748b',
-]
 
 const STATUS_LABELS: Record<string, string> = {
   unplanned: '未排期',
@@ -58,7 +49,6 @@ function DonutChart({
 }) {
   const total = data.reduce((sum, d) => sum + d.value, 0)
   const radius = (size - thickness) / 2
-  const circumference = 2 * Math.PI * radius
   const center = size / 2
 
   let currentAngle = -Math.PI / 2

@@ -9,18 +9,14 @@ import {
   Settings,
   Users,
   Shield,
-  Trash2,
   Archive,
   CheckCircle2,
   AlertCircle,
   Loader2,
   Plus,
-  X,
   ChevronDown,
-  User,
   UserPlus,
   Crown,
-  Clock,
 } from 'lucide-react'
 
 type Tab = 'general' | 'members' | 'reviewers' | 'danger'
@@ -193,7 +189,6 @@ export default function ProjectSettingsPage() {
 
   const members = project?.members || []
   const reviewerConfigs = project?.reviewerConfigs || []
-  const isOwner = members.some((m: any) => m.user?.id === project?.leader?.id && m.role === 'owner')
 
   if (loading) {
     return (

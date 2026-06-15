@@ -26,7 +26,7 @@ export default function DeptTree() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   useEffect(() => { fetchDeptTree().then(setTree) }, [])
   function toggle(id: string) {
-    setExpanded(prev => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next })
+    setExpanded(prev => { const next = new Set(prev); if (next.has(id)) { next.delete(id) } else { next.add(id) }; return next })
   }
   function renderNode(node: DeptNode, depth: number) {
     const isOpen = expanded.has(node.id)

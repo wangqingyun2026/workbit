@@ -10,7 +10,6 @@ import {
   Phone,
   Building2,
   Briefcase,
-  Shield,
   Key,
   UserPlus,
   CheckCircle2,

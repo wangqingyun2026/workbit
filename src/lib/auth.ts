@@ -11,12 +11,12 @@ export const authOptions: NextAuthOptions = {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
       },
-      async authorize(credentials) {
+      async authorize(credentials: Record<string, string> | undefined) {
         if (!credentials?.email || !credentials?.password) return null
 
         const user = await prisma.user.findUnique({
           where: { email: credentials.email },
-          include: { userRoles: { include: { role: true } }, department: true },
+          include: { userRoles: { include: { role: true } } },
         })
 
         if (!user || user.status === 'disabled') return null
@@ -30,7 +30,6 @@ export const authOptions: NextAuthOptions = {
           email: user.email,
           departmentId: user.departmentId,
           roles: user.userRoles.map((ur: { role: { code: string } }) => ur.role.code),
-          department: user.department,
         }
       },
     }),
@@ -40,18 +39,16 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id
-        token.departmentId = (user as any).departmentId
-        token.roles = (user as any).roles
+        token.departmentId = user.departmentId
+        token.roles = user.roles
       }
       return token
     },
     async session({ session, token }) {
       if (session.user) {
-        const user = session.user as any
-        const t = token as any
-        user.id = t.id
-        user.departmentId = t.departmentId
-        user.roles = t.roles
+        session.user.id = token.id as string
+        session.user.departmentId = token.departmentId ?? null
+        session.user.roles = token.roles ?? []
       }
       return session
     },

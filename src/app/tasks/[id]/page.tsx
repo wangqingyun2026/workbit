@@ -14,15 +14,6 @@ export default function TaskDetailPage() {
 
   if (!task) return <div className="p-6">Loading...</div>
 
-  async function handleTransition(action: string, extra: any = {}) {
-    const res = await fetch(`/api/v1/tasks/${params.id}/${action}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(extra),
-    })
-    if (res.ok) { const json = await res.json(); setTask(json.data) }
-    else { const err = await res.json(); alert(err.message) }
-  }
-
   return (
     <div className="p-6">
       <div className="max-w-4xl mx-auto">

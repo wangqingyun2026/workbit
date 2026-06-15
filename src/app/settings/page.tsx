@@ -2,10 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import {
-  Settings,
   Layers,
-  Tag,
-  LayoutTemplate,
   Server,
   Plus,
   Pencil,
@@ -17,7 +14,6 @@ import {
   Loader2,
   Key,
   FileText,
-  ChevronDown,
 } from 'lucide-react'
 
 type Tab = 'product-lines' | 'system' | 'about'
@@ -409,7 +405,7 @@ function AboutTab() {
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-semibold text-[#f1f5f9]">关于系统</h2>
-        <p className="text-xs text-[#64748b] mt-1">PM System — AI-Native 团队协作项目管理工具</p>
+        <p className="text-xs text-[#64748b] mt-1">Workbit — AI-Native 团队协作项目管理工具</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

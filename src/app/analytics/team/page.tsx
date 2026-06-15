@@ -6,10 +6,7 @@ import {
   Users,
   TrendingUp,
   Activity,
-  CheckCircle2,
-  Clock,
   AlertTriangle,
-  User,
   Building2,
   ArrowUpRight,
 } from 'lucide-react'

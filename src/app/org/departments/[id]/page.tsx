@@ -11,15 +11,12 @@ import {
   Pencil,
   Trash2,
   ChevronRight,
-  User,
   UserPlus,
   FolderTree,
   Shield,
   MapPin,
-  Hash,
   Calendar,
   Briefcase,
-  MoreHorizontal,
 } from 'lucide-react'
 
 export default function DepartmentDetailPage() {
