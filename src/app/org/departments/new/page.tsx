@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -14,7 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 
-export default function NewDepartmentPage() {
+function NewDepartmentForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -225,5 +225,14 @@ export default function NewDepartmentPage() {
         </form>
       </div>
     </div>
+  )
+}
+
+export default function NewDepartmentPage() {
+  // useSearchParams requires a Suspense boundary for static prerender.
+  return (
+    <Suspense fallback={null}>
+      <NewDepartmentForm />
+    </Suspense>
   )
 }
