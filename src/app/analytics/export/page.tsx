@@ -108,8 +108,8 @@ export default function ExportPage() {
         link.download = `${option.id}-${new Date().toISOString().split('T')[0]}.json`
         link.click()
       }
-    } catch (err) {
-      console.error('Export failed', err)
+    } catch {
+      alert('导出失败，请稍后重试')
     } finally {
       setExporting(null)
       setShowProjectSelect(false)

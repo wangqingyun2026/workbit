@@ -1,8 +1,10 @@
+import { logger } from './logger'
+
 const FEISHU_WEBHOOK_URL = process.env.FEISHU_WEBHOOK_URL || ''
 
 export async function sendFeishuMessage(params: { title: string; content: string }): Promise<boolean> {
   if (!FEISHU_WEBHOOK_URL) {
-    console.warn('FEISHU_WEBHOOK_URL not configured')
+    logger.warn('FEISHU_WEBHOOK_URL not configured')
     return false
   }
   try {
@@ -28,7 +30,7 @@ export async function sendFeishuMessage(params: { title: string; content: string
     const result = await response.json()
     return result.code === 0
   } catch (error) {
-    console.error('Feishu webhook failed:', error)
+    logger.error('Feishu webhook failed:', error)
     return false
   }
 }
