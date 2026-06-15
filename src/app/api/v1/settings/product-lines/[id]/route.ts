@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, unauthorized, forbidden, badRequest } from '@/lib/api-response'
+import { success, unauthorized, badRequest } from '@/lib/api-response'
+import { requirePermission } from '@/lib/permissions'
 
 export async function PATCH(
   req: NextRequest,
@@ -9,7 +10,8 @@ export async function PATCH(
 ) {
   const user = await getAuthUser()
   if (!user) return unauthorized()
-  if (!user.roles.includes('system_admin')) return forbidden()
+  const denied = await requirePermission(user.id, 'system:config')
+  if (denied) return denied
   const body = await req.json()
   const line = await prisma.productLine.update({
     where: { id: params.id },
@@ -28,7 +30,8 @@ export async function DELETE(
 ) {
   const user = await getAuthUser()
   if (!user) return unauthorized()
-  if (!user.roles.includes('system_admin')) return forbidden()
+  const denied = await requirePermission(user.id, 'system:config')
+  if (denied) return denied
   const count = await prisma.project.count({
     where: { productLineId: params.id },
   })

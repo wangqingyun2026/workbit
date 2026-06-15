@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, unauthorized, forbidden, notFound, badRequest } from '@/lib/api-response'
+import { success, unauthorized, notFound, badRequest } from '@/lib/api-response'
+import { requirePermission } from '@/lib/permissions'
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const user = await getAuthUser()
@@ -28,7 +29,8 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const user = await getAuthUser()
   if (!user) return unauthorized()
-  if (!user.roles.includes('system_admin')) return forbidden('Only system admin can edit departments')
+  const denied = await requirePermission(user.id, 'department:edit')
+  if (denied) return denied
 
   const body = await req.json()
   const dept = await prisma.department.update({
@@ -44,7 +46,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   const user = await getAuthUser()
   if (!user) return unauthorized()
-  if (!user.roles.includes('system_admin')) return forbidden('Only system admin can delete departments')
+  const denied = await requirePermission(user.id, 'department:delete')
+  if (denied) return denied
 
   const [childCount, userCount] = await Promise.all([
     prisma.department.count({ where: { parentId: params.id } }),

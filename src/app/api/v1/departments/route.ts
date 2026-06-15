@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, unauthorized, forbidden, badRequest, notFound } from '@/lib/api-response'
+import { success, unauthorized, badRequest, notFound } from '@/lib/api-response'
+import { requirePermission } from '@/lib/permissions'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser()
@@ -30,7 +31,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const user = await getAuthUser()
   if (!user) return unauthorized()
-  if (!user.roles.includes('system_admin')) return forbidden('Only system admin can create departments')
+  const denied = await requirePermission(user.id, 'department:create')
+  if (denied) return denied
 
   const body = await req.json()
   const { name, parentId, sort = 0 } = body

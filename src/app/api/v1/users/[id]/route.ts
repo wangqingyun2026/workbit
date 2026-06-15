@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, unauthorized, forbidden, notFound } from '@/lib/api-response'
+import { success, unauthorized, notFound } from '@/lib/api-response'
+import { requirePermission } from '@/lib/permissions'
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const authUser = await getAuthUser()
@@ -27,7 +28,8 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const authUser = await getAuthUser()
   if (!authUser) return unauthorized()
-  if (!authUser.roles.includes('system_admin') && !authUser.roles.includes('dept_leader')) return forbidden('Insufficient permissions')
+  const denied = await requirePermission(authUser.id, 'user:edit')
+  if (denied) return denied
 
   const body = await req.json()
   const updateData: any = {}

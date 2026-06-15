@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, unauthorized, forbidden, badRequest, notFound } from '@/lib/api-response'
+import { success, unauthorized, badRequest, notFound } from '@/lib/api-response'
+import { requirePermission } from '@/lib/permissions'
 
 export async function DELETE(
   req: NextRequest,
@@ -9,8 +10,8 @@ export async function DELETE(
 ) {
   const user = await getAuthUser()
   if (!user) return unauthorized()
-  if (!user.roles.includes('system_admin'))
-    return forbidden('Only system admin can delete roles')
+  const denied = await requirePermission(user.id, 'role:manage')
+  if (denied) return denied
 
   const role = await prisma.role.findUnique({
     where: { id: params.id },

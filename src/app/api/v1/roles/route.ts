@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, unauthorized, forbidden, badRequest } from '@/lib/api-response'
+import { success, unauthorized, badRequest } from '@/lib/api-response'
+import { requirePermission } from '@/lib/permissions'
 
 export async function GET() {
   const user = await getAuthUser()
@@ -25,8 +26,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const user = await getAuthUser()
   if (!user) return unauthorized()
-  if (!user.roles.includes('system_admin'))
-    return forbidden('Only system admin can create roles')
+  const denied = await requirePermission(user.id, 'role:manage')
+  if (denied) return denied
 
   const { name, code } = await req.json()
   if (!name || !code) return badRequest('Role name and code are required')

@@ -1,13 +1,14 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { paginated, unauthorized, forbidden } from '@/lib/api-response'
+import { paginated, unauthorized } from '@/lib/api-response'
+import { requirePermission } from '@/lib/permissions'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser()
   if (!user) return unauthorized()
-  if (!user.roles.includes('system_admin') && !user.roles.includes('dept_leader'))
-    return forbidden('Insufficient permissions')
+  const denied = await requirePermission(user.id, 'logs:view')
+  if (denied) return denied
 
   const { searchParams } = new URL(req.url)
   const page = parseInt(searchParams.get('page') || '1')

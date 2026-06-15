@@ -2,7 +2,8 @@ import { NextRequest } from 'next/server'
 import { hash } from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, unauthorized, forbidden, badRequest, paginated } from '@/lib/api-response'
+import { success, unauthorized, badRequest, paginated } from '@/lib/api-response'
+import { requirePermission } from '@/lib/permissions'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser()
@@ -38,7 +39,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const authUser = await getAuthUser()
   if (!authUser) return unauthorized()
-  if (!authUser.roles.includes('system_admin') && !authUser.roles.includes('dept_leader')) return forbidden('Insufficient permissions')
+  const denied = await requirePermission(authUser.id, 'user:create')
+  if (denied) return denied
 
   const body = await req.json()
   const { name, email, password, phone, departmentId, position, roleIds } = body
