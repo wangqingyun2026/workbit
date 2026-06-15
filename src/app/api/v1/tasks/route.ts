@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, paginated, unauthorized, badRequest } from '@/lib/api-response'
-import { buildTaskScopeFilter } from '@/lib/org-scope'
+import { success, paginated, unauthorized, badRequest, forbidden } from '@/lib/api-response'
+import { buildTaskScopeFilter, canAssignTo } from '@/lib/org-scope'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser()
@@ -56,6 +56,11 @@ export async function POST(req: NextRequest) {
 
   const member = await prisma.projectMember.findFirst({ where: { projectId, userId: user.id } })
   if (!member && !user.roles.includes('system_admin')) return badRequest('You are not a member of this project')
+
+  if (assigneeId) {
+    const canAssign = await canAssignTo(user.id, assigneeId)
+    if (!canAssign && !user.roles.includes('system_admin')) return forbidden('Cannot assign to this user')
+  }
 
   const lastTask = await prisma.task.findFirst({ where: { projectId, status: 'unplanned' }, orderBy: { sortOrder: 'desc' }, select: { sortOrder: true } })
   const sortOrder = (lastTask?.sortOrder || 0) + 1000
