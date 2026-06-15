@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Workbit
 
-## Getting Started
+内部项目管理与任务管理 Web 应用（公司内部使用）。
 
-First, run the development server:
+## 功能
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- 组织架构管理（部门、用户、层级）
+- RBAC 角色权限 + 组织架构数据权限（上级可见下级数据、跨层级指派）
+- 项目管理（成员、审核人、产品线、归档/恢复）
+- 任务管理（7 状态机、审核门禁、看板拖拽、子任务、协作人、附件、工时）
+- 工作台 / 日历视图 / 复盘统计（个人/项目/团队 + 周报月报 + 导出）
+- 站内通知 + 飞书消息推送（用户级偏好）
+- 操作日志（审计哈希链）
+
+## 技术栈
+
+- Next.js 14（App Router + API Routes + NextAuth.js）
+- Tailwind CSS
+- Prisma 5.22 + PostgreSQL 15（18 表）
+- Redis 7（ioredis）
+- PWA
+
+## 前置环境
+
+- Node.js 18+
+- PostgreSQL 15
+- Redis 7
+
+## 快速开始
+
+1. 安装依赖：`npm install`
+2. 配置环境变量：`cp .env.example .env`，按需修改：
+   - `DATABASE_URL` — PostgreSQL 连接串
+   - `REDIS_URL` — Redis 连接串
+   - `NEXTAUTH_URL` — 访问地址（本地默认 `http://localhost:3000`）
+   - `NEXTAUTH_SECRET` — ≥32 字节随机值，生成命令：
+
+     ```bash
+     node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+     ```
+
+3. 初始化数据库：`npm run db:migrate && npm run db:seed`
+4. 启动：`npm run dev`，访问 <http://localhost:3000>
+
+> ⚠️ `.env` 不入库（已在 `.gitignore`）；密钥仅放本地或部署密管。
+
+## 默认账号
+
+| 邮箱 | 密码 | 角色 |
+| --- | --- | --- |
+| `admin@company.com` | `admin123` | 系统管理员 |
+
+## 常用命令
+
+| 操作 | 命令 |
+| --- | --- |
+| 开发服务器 | `npm run dev` |
+| 生产构建 | `npm run build` |
+| 类型检查 | `npm run typecheck` |
+| Lint | `npm run lint` |
+| 生成 Prisma Client | `npm run db:generate` |
+| 迁移（开发） | `npm run db:migrate` |
+| 迁移（生产） | `npm run db:deploy` |
+| 灌种子数据 | `npm run db:seed` |
+| 重置数据库 | `npm run db:reset`（⚠️ 不可逆） |
+
+## 项目结构
+
+```text
+src/app/         页面与 API Routes（App Router）
+src/lib/         共享逻辑（鉴权 / 权限 / org-scope / Prisma / API 响应 / 飞书）
+src/components/  React 组件
+prisma/          schema + migrations + seed
+docs/            设计文档与审查记录
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 鉴权与权限
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- 会话：NextAuth.js（JWT），Credentials Provider
+- 写操作接口用 `requirePermission(user, '<权限码>')` 做细粒度 RBAC 门禁；`system_admin` 超管短路放行
+- 组织架构数据权限：上级可见下级数据（`src/lib/org-scope.ts`）
+- 权限码与角色映射定义见 `prisma/seed.ts`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 测试
 
-## Learn More
+暂无自动化测试。验收标准见设计文档，关键路径（任务 7 状态机、审核门禁、org-scope 越权）待补单测。
 
-To learn more about Next.js, take a look at the following resources:
+提交门禁：husky pre-commit 钩子运行 `tsc --noEmit` + `eslint` + `.env` 入库防御。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 文档
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 设计文档：`docs/superpowers/specs/2026-06-12-project-management-design.md`
+- 开发约定：见 `CLAUDE.md`
