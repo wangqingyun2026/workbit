@@ -47,9 +47,11 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = (token as any).id
-        (session.user as any).departmentId = (token as any).departmentId
-        (session.user as any).roles = token.roles
+        const user = session.user as any
+        const t = token as any
+        user.id = t.id
+        user.departmentId = t.departmentId
+        user.roles = t.roles
       }
       return session
     },
