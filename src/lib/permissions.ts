@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from './prisma'
 import { forbidden } from './api-response'
+import { redis } from './redis'
 
 export async function getUserWithPermissions(userId: string) {
   const user = await prisma.user.findUnique({
@@ -21,10 +22,39 @@ export async function getUserWithPermissions(userId: string) {
   return { user, permissions: Array.from(permissionCodes) }
 }
 
-export async function checkPermission(userId: string, permissionCode: string): Promise<boolean> {
+const PERMS_TTL = 60
+
+interface AuthCache { permissions: string[]; isSystemAdmin: boolean }
+
+async function loadAuth(userId: string): Promise<AuthCache | null> {
   const result = await getUserWithPermissions(userId)
-  if (!result) return false
-  return result.permissions.includes(permissionCode) || result.user.userRoles.some((ur: { role: { code: string } }) => ur.role.code === 'system_admin')
+  if (!result) return null
+  return {
+    permissions: result.permissions,
+    isSystemAdmin: result.user.userRoles.some((ur: { role: { code: string } }) => ur.role.code === 'system_admin'),
+  }
+}
+
+/** Permission codes + system_admin flag, cached in Redis (short TTL). */
+async function getCachedAuth(userId: string): Promise<AuthCache | null> {
+  const cacheKey = `auth:${userId}`
+  try {
+    const cached = await redis.get(cacheKey)
+    if (cached) return JSON.parse(cached) as AuthCache
+  } catch {
+    // redis unavailable -> fall through to DB
+  }
+  const auth = await loadAuth(userId)
+  if (auth) {
+    try { await redis.set(cacheKey, JSON.stringify(auth), 'EX', PERMS_TTL) } catch { /* ignore cache write errors */ }
+  }
+  return auth
+}
+
+export async function checkPermission(userId: string, permissionCode: string): Promise<boolean> {
+  const auth = await getCachedAuth(userId)
+  if (!auth) return false
+  return auth.isSystemAdmin || auth.permissions.includes(permissionCode)
 }
 
 /**
