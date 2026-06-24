@@ -24,7 +24,7 @@ async function getDescendantDeptIds(deptId: string, basePath: string): Promise<s
 export async function buildOrgScopeFilter(
   userId: string, userDepartmentId: string | null, userRoles: string[]
 ): Promise<Record<string, any>> {
-  if (userRoles.includes('system_admin')) return {}
+  if (userRoles.includes('system_admin') || userRoles.includes('company_head')) return {}
   if (!userDepartmentId) return { assigneeId: userId }
 
   const userDept = await prisma.department.findUnique({ where: { id: userDepartmentId } })
@@ -44,12 +44,12 @@ export async function buildOrgScopeFilter(
 export async function buildTaskScopeFilter(
   userId: string, userDepartmentId: string | null, userRoles: string[]
 ): Promise<Record<string, any>> {
-  if (userRoles.includes('system_admin')) return {}
+  if (userRoles.includes('system_admin') || userRoles.includes('company_head')) return {}
 
   // Leaders see tasks assigned to members of their own + subordinate
   // departments, mirroring buildOrgScopeFilter above. Without this, a
   // dept/team leader could not see their subordinates' tasks in lists.
-  const isLeader = userRoles.includes('dept_leader') || userRoles.includes('team_leader')
+  const isLeader = userRoles.includes('dept_leader')
   let deptScope: Record<string, any> | null = null
   if (isLeader && userDepartmentId) {
     const userDept = await prisma.department.findUnique({ where: { id: userDepartmentId } })
@@ -75,7 +75,7 @@ export async function canAssignTo(assignerId: string, targetUserId: string): Pro
     prisma.user.findUnique({ where: { id: targetUserId }, include: { department: true } }),
   ])
   if (!assigner || !target) return false
-  if (assigner.userRoles.some((ur: { role: { code: string } }) => ur.role.code === 'system_admin')) return true
+  if (assigner.userRoles.some((ur: { role: { code: string } }) => ur.role.code === 'company_head')) return true
   if (!assigner.department || !target.department) return false
   return target.department.path.startsWith(assigner.department.path)
 }
@@ -96,7 +96,7 @@ export async function resolveReviewer(projectId: string, assigneeId: string): Pr
     const leader = await prisma.user.findFirst({
       where: {
         departmentId: deptId,
-        userRoles: { some: { role: { code: { in: ['dept_leader', 'team_leader'] } } } },
+        userRoles: { some: { role: { code: 'dept_leader' } } },
         status: 'active',
       },
     })

@@ -9,7 +9,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   if (!user) return unauthorized()
   const { assigneeId } = await req.json()
   if (!assigneeId) return badRequest('assigneeId is required')
-  if (!user.roles.includes('system_admin') && !await canAssignTo(user.id, assigneeId)) return forbidden('Cannot assign to this user')
+  if (!user.roles.includes('company_head') && !await canAssignTo(user.id, assigneeId)) return forbidden('Cannot assign to this user')
   const task = await prisma.task.findUnique({ where: { id: params.id } })
   if (!task) return notFound('Task not found')
   if (task.status !== 'unplanned') return conflict('Task is not in unplanned status')

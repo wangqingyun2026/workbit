@@ -5,7 +5,7 @@ import { success, unauthorized, forbidden } from '@/lib/api-response'
 export async function GET() {
   const user = await getAuthUser()
   if (!user) return unauthorized()
-  if (!user.roles.includes('system_admin') && !user.roles.includes('dept_leader') && !user.roles.includes('team_leader')) return forbidden('Insufficient permissions')
+  if (!user.roles.includes('system_admin') && !user.roles.includes('company_head') && !user.roles.includes('dept_leader')) return forbidden('Insufficient permissions')
   const stats = await prisma.task.groupBy({ by: ['assigneeId'], _count: true })
   const userIds = stats.map(s => s.assigneeId).filter(Boolean)
   const users = await prisma.user.findMany({ where: { id: { in: userIds as string[] } }, select: { id: true, name: true, department: { select: { id: true, name: true } } } })

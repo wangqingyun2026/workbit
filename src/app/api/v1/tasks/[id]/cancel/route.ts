@@ -13,7 +13,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const task = await prisma.task.findUnique({ where: { id: params.id } })
   if (!task) return notFound('Task not found')
   if (!CANCELLABLE.includes(task.status)) return conflict(`Cannot cancel task in ${task.status} status`)
-  const canCancel = task.assigneeId === user.id || task.creatorId === user.id || user.roles.includes('system_admin') || user.roles.includes('dept_leader')
+  const canCancel = task.assigneeId === user.id || task.creatorId === user.id || user.roles.includes('company_head') || user.roles.includes('dept_leader')
   if (!canCancel) return forbidden('Only assignee, creator, or superior can cancel')
   const updated = await prisma.task.update({ where: { id: params.id }, data: { status: 'cancelled', cancelledAt: new Date(), cancelReason: reason } })
   return success(updated, 'Task cancelled')

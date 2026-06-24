@@ -10,7 +10,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   if (!comment) return badRequest('Review comment is required when rejecting')
   const task = await prisma.task.findUnique({ where: { id: params.id } })
   if (!task) return notFound('Task not found')
-  if (task.reviewerId !== user.id && !user.roles.includes('system_admin')) return forbidden('Only the assigned reviewer can reject')
+  if (task.reviewerId !== user.id && !user.roles.includes('company_head')) return forbidden('Only the assigned reviewer can reject')
   if (task.status !== 'in_review') return conflict('Task is not in review')
   const [updated] = await prisma.$transaction([
     prisma.task.update({ where: { id: params.id, status: 'in_review' }, data: { status: 'rejected' } }),

@@ -55,11 +55,11 @@ export async function POST(req: NextRequest) {
   if (!projectId || !title) return badRequest('projectId and title are required')
 
   const member = await prisma.projectMember.findFirst({ where: { projectId, userId: user.id } })
-  if (!member && !user.roles.includes('system_admin')) return badRequest('You are not a member of this project')
+  if (!member && !user.roles.includes('company_head')) return badRequest('You are not a member of this project')
 
   if (assigneeId) {
     const canAssign = await canAssignTo(user.id, assigneeId)
-    if (!canAssign && !user.roles.includes('system_admin')) return forbidden('Cannot assign to this user')
+    if (!canAssign && !user.roles.includes('company_head')) return forbidden('Cannot assign to this user')
   }
 
   const lastTask = await prisma.task.findFirst({ where: { projectId, status: 'unplanned' }, orderBy: { sortOrder: 'desc' }, select: { sortOrder: true } })

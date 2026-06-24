@@ -28,7 +28,7 @@ export async function PUT(
   const isOwner = await prisma.projectMember.findFirst({
     where: { projectId: params.id, userId: user.id, role: 'owner' },
   })
-  if (!isOwner && !user.roles.includes('system_admin'))
+  if (!isOwner && !user.roles.includes('company_head'))
     return forbidden('Only project owner can configure reviewers')
   const { memberId, reviewerId } = await req.json()
   if (!memberId || !reviewerId)

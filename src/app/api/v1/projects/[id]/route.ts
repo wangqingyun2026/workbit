@@ -57,7 +57,7 @@ export async function PATCH(
       role: { in: ['owner', 'manager'] },
     },
   })
-  if (!isOwner && !user.roles.includes('system_admin'))
+  if (!isOwner && !user.roles.includes('company_head'))
     return forbidden('Only project owner/manager can edit')
 
   const body = await req.json()
@@ -87,7 +87,7 @@ export async function DELETE(
   const isOwner = await prisma.projectMember.findFirst({
     where: { projectId: params.id, userId: user.id, role: 'owner' },
   })
-  if (!isOwner && !user.roles.includes('system_admin'))
+  if (!isOwner && !user.roles.includes('company_head'))
     return forbidden('Only project owner can delete')
   await prisma.project.update({
     where: { id: params.id },

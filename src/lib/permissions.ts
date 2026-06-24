@@ -54,13 +54,16 @@ async function getCachedAuth(userId: string): Promise<AuthCache | null> {
 export async function checkPermission(userId: string, permissionCode: string): Promise<boolean> {
   const auth = await getCachedAuth(userId)
   if (!auth) return false
-  return auth.isSystemAdmin || auth.permissions.includes(permissionCode)
+  // 不再短路放行 system_admin：company_head 持全部 22 权限码自然放行；
+  // system_admin 仅运维子集，业务写操作按权限码严格校验（职责分离，PRD §4.1）。
+  return auth.permissions.includes(permissionCode)
 }
 
 /**
  * Enforce fine-grained RBAC on a write/admin endpoint.
  * Returns null when allowed, or a 403 NextResponse when denied.
- * system_admin short-circuits to allow (see checkPermission).
+ * No role short-circuits the check: company_head holds all 22 codes;
+ * system_admin holds only the ops subset (no business writes).
  */
 export async function requirePermission(
   userId: string,

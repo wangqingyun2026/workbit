@@ -3,10 +3,10 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 const ROLES = [
+  { name: '公司最高负责人', code: 'company_head' },
   { name: '系统管理员', code: 'system_admin' },
   { name: '部门负责人', code: 'dept_leader' },
   { name: '项目负责人', code: 'project_owner' },
-  { name: '组长', code: 'team_leader' },
   { name: '普通成员', code: 'member' },
 ]
 
@@ -36,11 +36,13 @@ const PERMISSIONS = [
 ]
 
 const ROLE_PERMISSION_MAP: Record<string, string[]> = {
-  system_admin: PERMISSIONS.map(p => p.code),
+  // 公司最高负责人 = 超管：持全部 22 权限码（PRD §4.1）
+  company_head: PERMISSIONS.map(p => p.code),
+  // 系统管理员 = 运维子集（13 码），不含任何业务写权限（project:* / task:* 写），仅各实体 view 供审计
+  system_admin: ['department:create', 'department:edit', 'department:delete', 'department:view', 'user:create', 'user:edit', 'user:disable', 'user:view', 'role:manage', 'project:view', 'task:view', 'system:config', 'logs:view'],
   dept_leader: ['department:view', 'user:view', 'user:create', 'user:edit', 'project:view', 'project:create', 'task:view', 'task:create', 'task:assign', 'task:review', 'logs:view'],
-  project_owner: ['project:view', 'project:edit', 'project:archive', 'task:create', 'task:edit', 'task:delete', 'task:assign', 'task:review', 'task:view'],
-  team_leader: ['department:view', 'user:view', 'project:view', 'task:create', 'task:edit', 'task:assign', 'task:review', 'task:view'],
-  member: ['department:view', 'user:view', 'project:view', 'task:create', 'task:edit', 'task:view'],
+  project_owner: ['project:view', 'project:create', 'project:edit', 'project:delete', 'project:archive', 'task:create', 'task:edit', 'task:delete', 'task:assign', 'task:review', 'task:view'],
+  member: ['department:view', 'user:view', 'project:view', 'project:create', 'task:create', 'task:edit', 'task:view'],
 }
 
 async function main() {
@@ -76,19 +78,20 @@ async function main() {
 
   const { hash } = await import('bcryptjs')
   const passwordHash = await hash('admin123', 10)
-  const adminRole = await prisma.role.findUnique({ where: { code: 'system_admin' } })
-
   const admin = await prisma.user.upsert({
     where: { email: 'admin@company.com' },
     update: {},
     create: { name: '系统管理员', email: 'admin@company.com', passwordHash, status: 'active' },
   })
 
-  if (adminRole) {
+  // 默认账号同时持系统管理员（运维）+ 公司最高负责人（业务超管），便于开发期演练全部功能
+  for (const code of ['system_admin', 'company_head']) {
+    const role = await prisma.role.findUnique({ where: { code } })
+    if (!role) continue
     await prisma.userRole.upsert({
-      where: { userId_roleId: { userId: admin.id, roleId: adminRole.id } },
+      where: { userId_roleId: { userId: admin.id, roleId: role.id } },
       update: {},
-      create: { userId: admin.id, roleId: adminRole.id },
+      create: { userId: admin.id, roleId: role.id },
     })
   }
 
