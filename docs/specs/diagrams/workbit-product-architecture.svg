@@ -1,0 +1,150 @@
+<svg viewBox="0 0 680 780" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft YaHei','PingFang SC',sans-serif">
+  <defs>
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 2L8 5L1 8" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .title { font-size: 18px; font-weight: 700; fill: #1a1a2e; text-anchor: middle; }
+      .layer-box { fill: none; stroke: #B0B0B0; stroke-width: 1.2; stroke-dasharray: 6 3; }
+      .layer-badge { font-size: 11px; font-weight: 500; fill: #666; }
+      .layer-title-bg { rx: 14; }
+      .layer-title-text { font-size: 13px; font-weight: 600; fill: #fff; text-anchor: middle; }
+      .node-box { rx: 6; }
+      .node-title { font-size: 12px; font-weight: 600; fill: #fff; text-anchor: middle; }
+      .node-sub { font-size: 10px; fill: rgba(255,255,255,0.85); text-anchor: middle; }
+      .legend-text { font-size: 11px; fill: #555; }
+    </style>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="340" y="30" class="title">Workbit 产品架构图</text>
+
+  <!-- ===== 第1层：接入层 · 用户角色 ===== -->
+  <rect class="layer-box" x="28" y="52" width="624" height="110" rx="10"/>
+  <text class="layer-badge" x="42" y="66">第 1 层</text>
+  <rect class="layer-title-bg" x="260" y="54" width="160" height="28" fill="#4a90d9"/>
+  <text x="340" y="73" class="layer-title-text">接入层 · 用户角色</text>
+
+  <g transform="translate(58, 94)">
+    <rect class="node-box" x="0" y="0" width="132" height="48" fill="#4a90d9"/>
+    <text x="66" y="20" class="node-title">系统管理员</text>
+    <text x="66" y="36" class="node-sub">运维治理</text>
+
+    <rect class="node-box" x="152" y="0" width="132" height="48" fill="#4a90d9"/>
+    <text x="218" y="20" class="node-title">部门负责人</text>
+    <text x="218" y="36" class="node-sub">管理部门</text>
+
+    <rect class="node-box" x="304" y="0" width="132" height="48" fill="#4a90d9"/>
+    <text x="370" y="20" class="node-title">项目负责人</text>
+    <text x="370" y="36" class="node-sub">管理项目</text>
+
+    <rect class="node-box" x="456" y="0" width="132" height="48" fill="#4a90d9"/>
+    <text x="522" y="20" class="node-title">普通成员</text>
+    <text x="522" y="36" class="node-sub">执行任务</text>
+  </g>
+
+  <line x1="340" y1="170" x2="340" y2="208" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/>
+
+  <!-- ===== 第2层：核心业务模块 ===== -->
+  <rect class="layer-box" x="28" y="210" width="624" height="170" rx="10"/>
+  <text class="layer-badge" x="42" y="224">第 2 层</text>
+  <rect class="layer-title-bg" x="260" y="212" width="160" height="28" fill="#e67e22"/>
+  <text x="340" y="231" class="layer-title-text">核心业务模块</text>
+
+  <g transform="translate(44, 252)">
+    <rect class="node-box" x="0" y="0" width="116" height="48" fill="#e67e22"/>
+    <text x="58" y="20" class="node-title">认证与会话</text>
+    <text x="58" y="36" class="node-sub">AUTH</text>
+
+    <rect class="node-box" x="126" y="0" width="116" height="48" fill="#e67e22"/>
+    <text x="184" y="20" class="node-title">组织架构</text>
+    <text x="184" y="36" class="node-sub">ORG</text>
+
+    <rect class="node-box" x="252" y="0" width="116" height="48" fill="#e67e22"/>
+    <text x="310" y="20" class="node-title">项目管理</text>
+    <text x="310" y="36" class="node-sub">PROJ</text>
+
+    <rect class="node-box" x="378" y="0" width="116" height="48" fill="#e67e22"/>
+    <text x="436" y="20" class="node-title">任务管理</text>
+    <text x="436" y="36" class="node-sub">TASK · 核心</text>
+
+    <rect class="node-box" x="504" y="0" width="116" height="48" fill="#e67e22"/>
+    <text x="562" y="20" class="node-title">工作台</text>
+    <text x="562" y="36" class="node-sub">DASH</text>
+  </g>
+
+  <g transform="translate(194, 312)">
+    <rect class="node-box" x="0" y="0" width="116" height="48" fill="#e67e22"/>
+    <text x="58" y="20" class="node-title">日历视图</text>
+    <text x="58" y="36" class="node-sub">CAL</text>
+
+    <rect class="node-box" x="152" y="0" width="116" height="48" fill="#e67e22"/>
+    <text x="210" y="20" class="node-title">复盘统计</text>
+    <text x="210" y="36" class="node-sub">ANALYTICS</text>
+  </g>
+
+  <line x1="340" y1="396" x2="340" y2="434" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/>
+
+  <!-- ===== 第3层：产品支撑能力 ===== -->
+  <rect class="layer-box" x="28" y="436" width="624" height="120" rx="10"/>
+  <text class="layer-badge" x="42" y="450">第 3 层</text>
+  <rect class="layer-title-bg" x="260" y="438" width="160" height="28" fill="#7d3c98"/>
+  <text x="340" y="457" class="layer-title-text">产品支撑能力</text>
+
+  <g transform="translate(64, 478)">
+    <rect class="node-box" x="0" y="0" width="132" height="56" fill="#7d3c98"/>
+    <text x="66" y="20" class="node-title">三层权限体系</text>
+    <text x="66" y="36" class="node-sub">功能 × 项目 × 数据</text>
+    <text x="66" y="48" class="node-sub">RBAC + org-scope</text>
+
+    <rect class="node-box" x="162" y="0" width="132" height="56" fill="#7d3c98"/>
+    <text x="228" y="20" class="node-title">任务流程引擎</text>
+    <text x="228" y="36" class="node-sub">9 状态机</text>
+    <text x="228" y="48" class="node-sub">审核门禁 + 乐观锁</text>
+
+    <rect class="node-box" x="324" y="0" width="132" height="56" fill="#7d3c98"/>
+    <text x="390" y="20" class="node-title">通知中心</text>
+    <text x="390" y="36" class="node-sub">站内通知</text>
+    <text x="390" y="48" class="node-sub">飞书推送</text>
+
+    <rect class="node-box" x="486" y="0" width="132" height="56" fill="#7d3c98"/>
+    <text x="552" y="20" class="node-title">审计留痕</text>
+    <text x="552" y="36" class="node-sub">操作日志</text>
+    <text x="552" y="48" class="node-sub">哈希链</text>
+  </g>
+
+  <line x1="340" y1="570" x2="340" y2="608" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/>
+
+  <!-- ===== 第4层：协作生态 ===== -->
+  <rect class="layer-box" x="28" y="610" width="624" height="100" rx="10"/>
+  <text class="layer-badge" x="42" y="624">第 4 层</text>
+  <rect class="layer-title-bg" x="260" y="612" width="160" height="28" fill="#00897b"/>
+  <text x="340" y="631" class="layer-title-text">协作生态</text>
+
+  <g transform="translate(152, 652)">
+    <rect class="node-box" x="0" y="0" width="160" height="48" fill="#00897b"/>
+    <text x="80" y="20" class="node-title">飞书消息推送</text>
+    <text x="80" y="36" class="node-sub">状态变更触达</text>
+
+    <rect class="node-box" x="216" y="0" width="160" height="48" fill="#00897b"/>
+    <text x="296" y="20" class="node-title">数据沉淀</text>
+    <text x="296" y="36" class="node-sub">项目 / 任务 / 日志</text>
+  </g>
+
+  <!-- ===== 跨层连线说明 ===== -->
+  <path d="M610 550 Q 650 550 650 586 Q 650 622 610 622" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-down)"/>
+  <text x="636" y="588" font-size="10" fill="#666" text-anchor="middle" transform="rotate(90 636 588)">通知 → 飞书</text>
+
+  <path d="M70 550 Q 30 550 30 586 Q 30 622 70 622" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-down)"/>
+  <text x="24" y="588" font-size="10" fill="#666" text-anchor="middle" transform="rotate(-90 24 588)">审计 → 沉淀</text>
+
+  <!-- ===== 图例 ===== -->
+  <rect x="80" y="736" width="520" height="30" rx="6" fill="#f5f5f5" stroke="#ddd" stroke-width="1"/>
+  <text x="96" y="755" class="legend-text" font-weight="600">图例</text>
+  <rect x="136" y="742" width="14" height="14" rx="3" fill="#4a90d9"/><text x="156" y="753" class="legend-text">用户接入</text>
+  <rect x="222" y="742" width="14" height="14" rx="3" fill="#e67e22"/><text x="242" y="753" class="legend-text">业务模块</text>
+  <rect x="308" y="742" width="14" height="14" rx="3" fill="#7d3c98"/><text x="328" y="753" class="legend-text">支撑能力</text>
+  <rect x="394" y="742" width="14" height="14" rx="3" fill="#00897b"/><text x="414" y="753" class="legend-text">协作生态</text>
+  <line x1="486" y1="749" x2="510" y2="749" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/><text x="518" y="753" class="legend-text">层间调用</text>
+  <line x1="558" y1="749" x2="582" y2="749" stroke="#888" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-down)"/><text x="586" y="753" class="legend-text">跨层输出</text>
+</svg>

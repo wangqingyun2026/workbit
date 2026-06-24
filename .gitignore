@@ -35,3 +35,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# archived raw session log (kept locally, not versioned)
+docs/_archive/reference/session.md
+
+# Claude Code local settings (personal)
+.claude/settings.local.json

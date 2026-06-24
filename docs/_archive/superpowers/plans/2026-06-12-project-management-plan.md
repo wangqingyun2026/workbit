@@ -1,3 +1,5 @@
+> ⚠️ **SUPERSEDED（2026-06-24）**：本文件已被 [docs/specs/workbit-prd.md](../../../specs/workbit-prd.md)（PRD v4.5）取代，仅作历史归档，**勿作为实现依据**。
+
 # 企业内部项目管理系统 — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -37,7 +39,7 @@ DATABASE_URL="postgresql://postgres:password@localhost:5432/pm_system"
 REDIS_URL="redis://localhost:6379"
 JWT_SECRET="generate-a-random-secret-here"
 FEISHU_WEBHOOK_URL=""
-NEXT_PUBLIC_APP_NAME="PM System"
+NEXT_PUBLIC_APP_NAME="Workbit"
 ```
 
 - [ ] **Step 4: Configure `next.config.js`**
@@ -502,7 +504,7 @@ async function main() {
   await prisma.systemConfig.createMany({
     data: [
       { key: 'default_notification_channel', value: 'both', description: '默认通知渠道' },
-      { key: 'app_name', value: 'PM System', description: '应用名称' },
+      { key: 'app_name', value: 'Workbit', description: '应用名称' },
     ],
     skipDuplicates: true,
   })
@@ -623,7 +625,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'PM System',
+  title: 'Workbit',
   description: 'Internal project management system',
   manifest: '/manifest.json',
 }
@@ -661,7 +663,7 @@ export default function Sidebar() {
   return (
     <aside className="hidden md:flex flex-col w-[var(--sidebar-width)] h-screen bg-white border-r border-gray-200 fixed left-0 top-0">
       <div className="p-4 border-b border-gray-100">
-        <h1 className="text-lg font-bold">PM System</h1>
+        <h1 className="text-lg font-bold">Workbit</h1>
       </div>
       <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
         {NAV_ITEMS.map(item => (
@@ -1123,7 +1125,7 @@ export default function LoginForm() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="w-full max-w-sm bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-        <h1 className="text-xl font-bold text-center mb-6">PM System</h1>
+        <h1 className="text-xl font-bold text-center mb-6">Workbit</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <div className="p-3 bg-red-50 text-red-700 text-sm rounded-md">{error}</div>
@@ -5333,7 +5335,7 @@ git add src/app/api/v1/health/ src/app/api/v1/ready/ && git commit -m "feat: add
 
 ```json
 {
-  "name": "PM System",
+  "name": "Workbit",
   "short_name": "PMS",
   "description": "Internal project management system",
   "start_url": "/dashboard",
@@ -5417,7 +5419,7 @@ import './globals.css'
 import AppShell from '@/components/layout/AppShell'
 
 export const metadata: Metadata = {
-  title: 'PM System',
+  title: 'Workbit',
   description: 'Internal project management system',
   manifest: '/manifest.json',
 }
@@ -5529,14 +5531,14 @@ FEISHU_WEBHOOK_URL=""
 UPLOAD_DIR="./uploads"
 
 # App
-NEXT_PUBLIC_APP_NAME="PM System"
+NEXT_PUBLIC_APP_NAME="Workbit"
 ```
 
 - [ ] **Step 2: Write PowerShell setup script**
 
 ```powershell
 # scripts/setup.ps1
-Write-Host "=== PM System Setup ===" -ForegroundColor Cyan
+Write-Host "=== Workbit Setup ===" -ForegroundColor Cyan
 
 Write-Host "1. Installing dependencies..." -ForegroundColor Yellow
 npm install

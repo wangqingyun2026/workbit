@@ -89,5 +89,5 @@ docs/            设计文档与审查记录
 
 ## 文档
 
-- 设计文档：`docs/superpowers/specs/2026-06-12-project-management-design.md`
+- 需求 / 设计：`docs/specs/`（PRD · API 设计 · 设计规范，唯一信源）；历史与参考见 `docs/_archive/`
 - 开发约定：见 `CLAUDE.md`

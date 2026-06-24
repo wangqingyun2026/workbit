@@ -1,0 +1,121 @@
+<svg viewBox="0 0 680 720" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft YaHei','PingFang SC',sans-serif">
+  <defs>
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 2L8 5L1 8" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-right" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 2L8 5L1 8" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .title { font-size: 18px; font-weight: 700; fill: #1a1a2e; text-anchor: middle; }
+      .layer-box { fill: none; stroke: #B0B0B0; stroke-width: 1.2; stroke-dasharray: 6 3; }
+      .layer-badge { font-size: 11px; font-weight: 500; fill: #666; }
+      .layer-title-bg { rx: 14; }
+      .layer-title-text { font-size: 13px; font-weight: 600; fill: #fff; text-anchor: middle; }
+      .node-box { rx: 6; }
+      .node-title { font-size: 12px; font-weight: 600; fill: #fff; text-anchor: middle; }
+      .node-sub { font-size: 10px; fill: rgba(255,255,255,0.85); text-anchor: middle; }
+      .legend-text { font-size: 11px; fill: #555; }
+    </style>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="340" y="30" class="title">Workbit 技术架构图</text>
+
+  <!-- ===== 第1层：接入层 · 客户端 ===== -->
+  <rect class="layer-box" x="28" y="52" width="624" height="100" rx="10"/>
+  <text class="layer-badge" x="42" y="66">第 1 层</text>
+  <rect class="layer-title-bg" x="260" y="54" width="160" height="28" fill="#4a90d9"/>
+  <text x="340" y="73" class="layer-title-text">接入层 · 客户端</text>
+
+  <g transform="translate(220, 94)">
+    <rect class="node-box" x="0" y="0" width="200" height="48" fill="#4a90d9"/>
+    <text x="100" y="20" class="node-title">浏览器</text>
+    <text x="100" y="36" class="node-sub">PWA（manifest + SW 占位）</text>
+  </g>
+
+  <line x1="340" y1="160" x2="340" y2="198" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/>
+
+  <!-- ===== 第2层：应用层 · Next.js 14 App Router ===== -->
+  <rect class="layer-box" x="28" y="200" width="624" height="200" rx="10"/>
+  <text class="layer-badge" x="42" y="214">第 2 层</text>
+  <rect class="layer-title-bg" x="230" y="202" width="220" height="28" fill="#e67e22"/>
+  <text x="340" y="221" class="layer-title-text">应用层 · Next.js 14 App Router</text>
+
+  <g transform="translate(60, 242)">
+    <rect class="node-box" x="0" y="0" width="180" height="56" fill="#e67e22"/>
+    <text x="90" y="20" class="node-title">Middleware</text>
+    <text x="90" y="36" class="node-sub">JWT 鉴权</text>
+    <text x="90" y="48" class="node-sub">路由守卫</text>
+
+    <rect class="node-box" x="210" y="0" width="180" height="56" fill="#e67e22"/>
+    <text x="300" y="20" class="node-title">API Routes</text>
+    <text x="300" y="36" class="node-sub">/api/v1/**</text>
+    <text x="300" y="48" class="node-sub">REST + 统一响应契约</text>
+
+    <rect class="node-box" x="420" y="0" width="180" height="56" fill="#e67e22"/>
+    <text x="510" y="20" class="node-title">React 组件</text>
+    <text x="510" y="36" class="node-sub">页面</text>
+    <text x="510" y="48" class="node-sub">客户端交互</text>
+  </g>
+
+  <g transform="translate(170, 318)">
+    <rect class="node-box" x="0" y="0" width="320" height="56" fill="#e67e22"/>
+    <text x="160" y="20" class="node-title">共享逻辑 lib</text>
+    <text x="160" y="36" class="node-sub">auth / permissions / org-scope / task-machine / feishu</text>
+    <text x="160" y="48" class="node-sub">Prisma Client · RBAC · 状态机 · 审核人解析</text>
+  </g>
+
+  <!-- 内部连线 -->
+  <line x1="340" y1="298" x2="340" y2="318" stroke="#888" stroke-width="1.5" marker-end="url(#arrow-down)"/>
+  <line x1="150" y1="270" x2="150" y2="346" stroke="#888" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-down)"/>
+  <line x1="510" y1="270" x2="510" y2="318" stroke="#888" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-down)"/>
+
+  <line x1="430" y1="420" x2="340" y2="420" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/>
+
+  <!-- ===== 第3层：数据层 ===== -->
+  <rect class="layer-box" x="28" y="430" width="624" height="110" rx="10"/>
+  <text class="layer-badge" x="42" y="444">第 3 层</text>
+  <rect class="layer-title-bg" x="260" y="432" width="160" height="28" fill="#7d3c98"/>
+  <text x="340" y="451" class="layer-title-text">数据层</text>
+
+  <g transform="translate(100, 472)">
+    <rect class="node-box" x="0" y="0" width="200" height="56" fill="#7d3c98"/>
+    <text x="100" y="20" class="node-title">PostgreSQL 15</text>
+    <text x="100" y="36" class="node-sub">Prisma 5.22</text>
+    <text x="100" y="48" class="node-sub">23 张业务表</text>
+
+    <rect class="node-box" x="280" y="0" width="200" height="56" fill="#7d3c98"/>
+    <text x="380" y="20" class="node-title">Redis 7</text>
+    <text x="380" y="36" class="node-sub">ioredis</text>
+    <text x="380" y="48" class="node-sub">权限集缓存 60s · 限流</text>
+  </g>
+
+  <line x1="340" y1="556" x2="340" y2="594" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/>
+
+  <!-- ===== 第4层：集成层 ===== -->
+  <rect class="layer-box" x="28" y="596" width="624" height="90" rx="10"/>
+  <text class="layer-badge" x="42" y="610">第 4 层</text>
+  <rect class="layer-title-bg" x="260" y="598" width="160" height="28" fill="#00897b"/>
+  <text x="340" y="617" class="layer-title-text">集成层</text>
+
+  <g transform="translate(220, 638)">
+    <rect class="node-box" x="0" y="0" width="200" height="40" fill="#00897b"/>
+    <text x="100" y="17" class="node-title">飞书开放平台</text>
+    <text x="100" y="31" class="node-sub">消息 Webhook</text>
+  </g>
+
+  <!-- 集成层反向虚线 -->
+  <path d="M430 656 Q 470 656 470 620 Q 470 584 430 584" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-down)"/>
+  <text x="478" y="620" font-size="10" fill="#666" text-anchor="middle" transform="rotate(90 478 620)">状态变更触发</text>
+
+  <!-- ===== 图例 ===== -->
+  <rect x="80" y="706" width="520" height="30" rx="6" fill="#f5f5f5" stroke="#ddd" stroke-width="1"/>
+  <text x="96" y="725" class="legend-text" font-weight="600">图例</text>
+  <rect x="136" y="712" width="14" height="14" rx="3" fill="#4a90d9"/><text x="156" y="723" class="legend-text">接入层</text>
+  <rect x="210" y="712" width="14" height="14" rx="3" fill="#e67e22"/><text x="230" y="723" class="legend-text">应用层</text>
+  <rect x="284" y="712" width="14" height="14" rx="3" fill="#7d3c98"/><text x="304" y="723" class="legend-text">数据层</text>
+  <rect x="358" y="712" width="14" height="14" rx="3" fill="#00897b"/><text x="378" y="723" class="legend-text">集成层</text>
+  <line x1="430" y1="719" x2="454" y2="719" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/><text x="462" y="723" class="legend-text">直接调用</text>
+  <line x1="502" y1="719" x2="526" y2="719" stroke="#888" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-down)"/><text x="530" y="723" class="legend-text">事件触发</text>
+</svg>

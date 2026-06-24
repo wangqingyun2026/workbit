@@ -1,0 +1,164 @@
+<svg viewBox="0 0 680 800" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft YaHei','PingFang SC',sans-serif">
+  <defs>
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 2L8 5L1 8" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .title { font-size: 18px; font-weight: 700; fill: #1a1a2e; text-anchor: middle; }
+      .layer-box { fill: none; stroke: #B0B0B0; stroke-width: 1.2; stroke-dasharray: 6 3; }
+      .layer-badge { font-size: 11px; font-weight: 500; fill: #666; }
+      .layer-title-bg { rx: 14; }
+      .layer-title-text { font-size: 13px; font-weight: 600; fill: #fff; text-anchor: middle; }
+      .node-box { rx: 6; }
+      .node-title { font-size: 12px; font-weight: 600; fill: #fff; text-anchor: middle; }
+      .node-sub { font-size: 10px; fill: rgba(255,255,255,0.85); text-anchor: middle; }
+      .node-tag { font-size: 9px; fill: rgba(255,255,255,0.55); text-anchor: middle; }
+      .legend-text { font-size: 11px; fill: #555; }
+    </style>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="340" y="30" class="title">Workbit 系统架构图</text>
+
+  <!-- ===== 第1层：用户接入层 ===== -->
+  <rect class="layer-box" x="28" y="52" width="624" height="110" rx="10"/>
+  <text class="layer-badge" x="42" y="66">第 1 层</text>
+  <rect class="layer-title-bg" x="260" y="54" width="160" height="28" fill="#4a90d9"/>
+  <text x="340" y="73" class="layer-title-text">用户接入层</text>
+
+  <g transform="translate(70, 94)">
+    <!-- Web 端 · v1.0 MVP (full opacity) -->
+    <rect class="node-box" x="0" y="0" width="180" height="52" fill="#4a90d9"/>
+    <text x="90" y="22" class="node-title">Web 端</text>
+    <text x="90" y="38" class="node-sub">PWA 完整版 · v1.0 MVP</text>
+
+    <!-- 小程序端 · 二期 (dimmed) -->
+    <rect class="node-box" x="210" y="0" width="180" height="52" fill="#4a90d9" opacity="0.45"/>
+    <text x="300" y="22" class="node-title" opacity="0.9">小程序端</text>
+    <text x="300" y="38" class="node-sub" opacity="0.9">二期</text>
+
+    <!-- H5 端 · 二期 (dimmed) -->
+    <rect class="node-box" x="420" y="0" width="180" height="52" fill="#4a90d9" opacity="0.45"/>
+    <text x="510" y="22" class="node-title" opacity="0.9">H5 端</text>
+    <text x="510" y="38" class="node-sub" opacity="0.9">二期</text>
+  </g>
+
+  <line x1="340" y1="170" x2="340" y2="208" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/>
+
+  <!-- ===== 第2层：API 网关层 ===== -->
+  <rect class="layer-box" x="28" y="210" width="624" height="118" rx="10"/>
+  <text class="layer-badge" x="42" y="224">第 2 层</text>
+  <rect class="layer-title-bg" x="260" y="212" width="160" height="28" fill="#e67e22"/>
+  <text x="340" y="231" class="layer-title-text">API 网关层</text>
+
+  <g transform="translate(52, 252)">
+    <rect class="node-box" x="0" y="0" width="132" height="56" fill="#e67e22"/>
+    <text x="66" y="20" class="node-title">认证鉴权</text>
+    <text x="66" y="36" class="node-sub">JWT + RBAC 门禁</text>
+    <text x="66" y="48" class="node-sub">requirePermission</text>
+
+    <rect class="node-box" x="152" y="0" width="132" height="56" fill="#e67e22"/>
+    <text x="218" y="20" class="node-title">限流</text>
+    <text x="218" y="36" class="node-sub">Nginx rate limit</text>
+    <text x="218" y="48" class="node-sub">防暴力破解</text>
+
+    <rect class="node-box" x="304" y="0" width="132" height="56" fill="#e67e22"/>
+    <text x="370" y="20" class="node-title">日志</text>
+    <text x="370" y="36" class="node-sub">OperationLog</text>
+    <text x="370" y="48" class="node-sub">SHA-256 哈希链</text>
+
+    <rect class="node-box" x="456" y="0" width="132" height="56" fill="#e67e22"/>
+    <text x="522" y="20" class="node-title">路由</text>
+    <text x="522" y="36" class="node-sub">App Router</text>
+    <text x="522" y="48" class="node-sub">/api/v1/**</text>
+  </g>
+
+  <line x1="340" y1="336" x2="340" y2="374" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/>
+
+  <!-- ===== 第3层：业务服务层 ===== -->
+  <rect class="layer-box" x="28" y="376" width="624" height="210" rx="10"/>
+  <text class="layer-badge" x="42" y="390">第 3 层</text>
+  <rect class="layer-title-bg" x="260" y="378" width="160" height="28" fill="#7d3c98"/>
+  <text x="340" y="397" class="layer-title-text">业务服务层</text>
+
+  <!-- Row 1: 4 services -->
+  <g transform="translate(33, 418)">
+    <rect class="node-box" x="0" y="0" width="140" height="56" fill="#7d3c98"/>
+    <rect x="40" y="44" width="60" height="12" rx="4" fill="rgba(255,255,255,0.15)"/>
+    <text x="70" y="53" class="node-tag">auth</text>
+    <text x="70" y="20" class="node-title">用户服务</text>
+    <text x="70" y="36" class="node-sub">会话 · 用户信息</text>
+
+    <rect class="node-box" x="158" y="0" width="140" height="56" fill="#7d3c98"/>
+    <rect x="198" y="44" width="60" height="12" rx="4" fill="rgba(255,255,255,0.15)"/>
+    <text x="228" y="53" class="node-tag">org-scope</text>
+    <text x="228" y="20" class="node-title">组织服务</text>
+    <text x="228" y="36" class="node-sub">部门树 · 数据权限</text>
+
+    <rect class="node-box" x="316" y="0" width="140" height="56" fill="#7d3c98"/>
+    <rect x="356" y="44" width="60" height="12" rx="4" fill="rgba(255,255,255,0.15)"/>
+    <text x="386" y="53" class="node-tag">permissions</text>
+    <text x="386" y="20" class="node-title">权限服务</text>
+    <text x="386" y="36" class="node-sub">RBAC 22 码 × 4 角色</text>
+
+    <rect class="node-box" x="474" y="0" width="140" height="56" fill="#7d3c98"/>
+    <text x="544" y="20" class="node-title">项目服务</text>
+    <text x="544" y="36" class="node-sub">CRUD · 审批 · 成员</text>
+    <text x="544" y="48" class="node-sub">逐级审批链</text>
+  </g>
+
+  <!-- Row 2: 3 services -->
+  <g transform="translate(112, 494)">
+    <rect class="node-box" x="0" y="0" width="140" height="56" fill="#7d3c98"/>
+    <rect x="40" y="44" width="60" height="12" rx="4" fill="rgba(255,255,255,0.15)"/>
+    <text x="70" y="53" class="node-tag">task-machine</text>
+    <text x="70" y="20" class="node-title">任务服务</text>
+    <text x="70" y="36" class="node-sub">9 态状态机 · 乐观锁</text>
+
+    <rect class="node-box" x="158" y="0" width="140" height="56" fill="#7d3c98"/>
+    <rect x="198" y="44" width="60" height="12" rx="4" fill="rgba(255,255,255,0.15)"/>
+    <text x="228" y="53" class="node-tag">notification</text>
+    <text x="228" y="20" class="node-title">通知服务</text>
+    <text x="228" y="36" class="node-sub">站内 + 飞书推送</text>
+
+    <rect class="node-box" x="316" y="0" width="140" height="56" fill="#7d3c98"/>
+    <text x="386" y="20" class="node-title">统计服务</text>
+    <text x="386" y="36" class="node-sub">个人 · 项目 · 团队</text>
+    <text x="386" y="48" class="node-sub">周报月报 · 数据导出</text>
+  </g>
+
+  <line x1="340" y1="596" x2="340" y2="634" stroke="#888" stroke-width="1.8" marker-end="url(#arrow-down)"/>
+
+  <!-- ===== 第4层：数据存储层 ===== -->
+  <rect class="layer-box" x="28" y="636" width="624" height="116" rx="10"/>
+  <text class="layer-badge" x="42" y="650">第 4 层</text>
+  <rect class="layer-title-bg" x="260" y="638" width="160" height="28" fill="#00897b"/>
+  <text x="340" y="657" class="layer-title-text">数据存储层</text>
+
+  <g transform="translate(70, 678)">
+    <rect class="node-box" x="0" y="0" width="180" height="56" fill="#00897b"/>
+    <text x="90" y="20" class="node-title">关系数据库</text>
+    <text x="90" y="36" class="node-sub">PostgreSQL 15</text>
+    <text x="90" y="48" class="node-sub">23 张业务表 · Prisma ORM</text>
+
+    <rect class="node-box" x="210" y="0" width="180" height="56" fill="#00897b"/>
+    <text x="300" y="20" class="node-title">缓存服务</text>
+    <text x="300" y="36" class="node-sub">Redis 7</text>
+    <text x="300" y="48" class="node-sub">权限集缓存 60s TTL</text>
+
+    <!-- 文件存储 · 二期 (dimmed) -->
+    <rect class="node-box" x="420" y="0" width="180" height="56" fill="#00897b" opacity="0.45"/>
+    <text x="510" y="20" class="node-title" opacity="0.9">文件存储</text>
+    <text x="510" y="36" class="node-sub" opacity="0.9">二期</text>
+    <text x="510" y="48" class="node-sub" opacity="0.9">任务附件</text>
+  </g>
+
+  <!-- ===== 图例 ===== -->
+  <rect x="80" y="768" width="520" height="30" rx="6" fill="#f5f5f5" stroke="#ddd" stroke-width="1"/>
+  <text x="96" y="787" class="legend-text" font-weight="600">图例</text>
+  <rect x="136" y="774" width="14" height="14" rx="3" fill="#4a90d9"/><text x="156" y="785" class="legend-text">用户接入层</text>
+  <rect x="230" y="774" width="14" height="14" rx="3" fill="#e67e22"/><text x="250" y="785" class="legend-text">API 网关层</text>
+  <rect x="324" y="774" width="14" height="14" rx="3" fill="#7d3c98"/><text x="344" y="785" class="legend-text">业务服务层</text>
+  <rect x="418" y="774" width="14" height="14" rx="3" fill="#00897b"/><text x="438" y="785" class="legend-text">数据存储层</text>
+  <rect x="500" y="774" width="14" height="14" rx="3" fill="#ddd" stroke="#aaa" stroke-width="0.5"/><text x="520" y="785" class="legend-text">二期</text>
+</svg>
