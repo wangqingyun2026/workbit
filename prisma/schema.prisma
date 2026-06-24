@@ -13,9 +13,12 @@ enum UserStatus {
 }
 
 enum ProjectStatus {
+  pending_approval
   active
-  archived
   completed
+  archived
+  cancelled
+  rejected
 }
 
 enum ProjectMemberRole {
@@ -25,9 +28,11 @@ enum ProjectMemberRole {
 }
 
 enum TaskStatus {
+  pending_approval
   unplanned
   pending
   in_progress
+  paused
   in_review
   completed
   rejected
@@ -53,6 +58,10 @@ enum NotificationType {
   collaborator_added
   deadline_reminder
   task_cancelled
+  project_approval_request
+  project_approval_result
+  project_created
+  project_member_added
 }
 
 enum NotificationChannel {
@@ -98,7 +107,7 @@ model User {
   department   Department?  @relation(fields: [departmentId], references: [id])
   userRoles    UserRole[]
   projectMembers ProjectMember[]
-  ledProjects    Project[]
+  ledProjects    Project[]  @relation("ProjectLeader")
   assignedTasks   Task[]  @relation("Assignee")
   createdTasks    Task[]  @relation("Creator")
   reviewingTasks  Task[]  @relation("Reviewer")
@@ -110,6 +119,10 @@ model User {
   operationLogs   OperationLog[]
   uploadedFiles   File[]
   taskCollaborations TaskCollaborator[]
+  projectApprovals   ProjectApproval[]
+  taskProgressLogs   TaskProgressLog[]
+  watchedTasks       TaskWatcher[]
+  approvingProjects  Project[]               @relation("ProjectCurrentApprover")
 
   @@index([departmentId])
 }
@@ -167,13 +180,19 @@ model Project {
   startDate     DateTime?
   endDate       DateTime?
   status        ProjectStatus @default(active)
+  currentApproverId    String?  @db.Uuid
+  currentApprovalLevel Int?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
-  leader        User          @relation(fields: [leaderId], references: [id])
+  leader        User          @relation("ProjectLeader", fields: [leaderId], references: [id])
+  currentApprover User?       @relation("ProjectCurrentApprover", fields: [currentApproverId], references: [id])
   productLine   ProductLine?  @relation(fields: [productLineId], references: [id])
   members       ProjectMember[]
   reviewerConfigs ProjectReviewerConfig[]
   tasks         Task[]
+  approvals     ProjectApproval[]
+  taskLinks     TaskProjectLink[]
+  tags          Tag[]
 
   @@index([leaderId])
   @@index([productLineId])
@@ -231,6 +250,10 @@ model Task {
   reviewer       User?        @relation("Reviewer", fields: [reviewerId], references: [id])
   collaborators  TaskCollaborator[]
   reviews        TaskReview[]
+  taskLinks      TaskProjectLink[]
+  taskTags       TaskTag[]
+  progressLogs   TaskProgressLog[]
+  watchers       TaskWatcher[]
 
   @@index([projectId])
   @@index([status])
@@ -327,4 +350,84 @@ model SystemConfig {
   value       String
   description String?
   updatedAt   DateTime  @updatedAt
+}
+
+// 项目创建三级审批每步记录（FR-PROJ-013）：level 1 直属部门负责人 / 2 上级部门负责人 / 3 公司最高负责人
+model ProjectApproval {
+  id         String       @id @default(uuid()) @db.Uuid
+  projectId  String       @db.Uuid
+  approverId String       @db.Uuid
+  level      Int
+  action     ReviewAction
+  comment    String?
+  createdAt  DateTime     @default(now())
+  project    Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  approver   User         @relation(fields: [approverId], references: [id])
+
+  @@index([projectId])
+  @@index([approverId])
+}
+
+// 任务多项目关联（FR-TASK-024）：主项目 = Task.projectId 驱动权限，关联项目仅可见
+model TaskProjectLink {
+  id        String   @id @default(uuid()) @db.Uuid
+  taskId    String   @db.Uuid
+  projectId String   @db.Uuid
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, projectId])
+  @@index([projectId])
+}
+
+// 项目内标签（FR-TASK-025）
+model Tag {
+  id        String    @id @default(uuid()) @db.Uuid
+  projectId String    @db.Uuid
+  name      String
+  color     String?
+  createdAt DateTime  @default(now())
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  taskTags  TaskTag[]
+
+  @@unique([projectId, name])
+  @@index([projectId])
+}
+
+model TaskTag {
+  id     String @id @default(uuid()) @db.Uuid
+  taskId String @db.Uuid
+  tagId  String @db.Uuid
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, tagId])
+}
+
+// 任务进度工时流水（FR-TASK-023）：累计驱动 Task.actualHours
+model TaskProgressLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  taskId    String   @db.Uuid
+  userId    String   @db.Uuid
+  hours     Float
+  note      String?
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([taskId])
+}
+
+// 任务关注（FR-TASK-028/029）：轻量 star，状态变更通知关注者
+model TaskWatcher {
+  id        String   @id @default(uuid()) @db.Uuid
+  taskId    String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@index([userId])
 }

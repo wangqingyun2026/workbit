@@ -1,9 +1,11 @@
 import { TaskStatus } from '@prisma/client'
 
 const VALID_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
+  pending_approval: ['unplanned', 'cancelled'],
   unplanned: ['pending', 'cancelled'],
   pending: ['in_progress', 'cancelled'],
-  in_progress: ['in_review', 'cancelled'],
+  in_progress: ['in_review', 'paused', 'cancelled'],
+  paused: ['in_progress', 'cancelled'],
   in_review: ['completed', 'rejected'],
   rejected: ['in_progress'],
   completed: [],
