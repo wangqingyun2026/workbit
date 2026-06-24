@@ -16,13 +16,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 日历视图（多维度着色筛选）
 - 复盘统计（个人/项目/团队三维 + 周报/月报 + 数据导出）
 - 站内通知 + 飞书消息推送（用户级偏好配置）
-- 操作日志（审计哈希链预留）
+- 操作日志
 
 **技术栈：** Next.js 14 (App Router + API Routes + NextAuth.js) · Tailwind CSS · Prisma ORM + PostgreSQL 15 (18 张表) · Redis 7 · PWA
 
-**用户：** 王青云，区块链产品经理，使用 AI 工具做全栈闭环开发。
+**用户：** 王青云，产品经理，使用 AI 工具做全栈闭环开发。
 
-**设计文档：** `docs/superpowers/specs/2026-06-12-project-management-design.md`
+**权威规格（单一信源，分层）：**
+
+- 业务规则 / 范围 / 验收标准 → `docs/specs/workbit-prd.md`（PRD v4.5）
+- API Request/Response body → `docs/specs/workbit-api-design.md`
+- UI 设计令牌 / 组件 → `docs/specs/workbit-design-spec.md`
+- 数据模型字段 → `prisma/schema.prisma`
+
+> 旧规格 / 历史 / 参考已归档至 `docs/_archive/`（superpowers 旧方法产物、历史快照、前身「任务编排系统」），**非信源**，勿作实现依据。
+
+## 当前代码 vs PRD 目标（迁移在途，写代码前必读）
+
+代码正按 PRD v4.5 迁移，部分已落地、部分待迁移。**勿把已对齐 PRD 的新代码回退到旧模型。**
+
+| 维度 | 当前代码 | PRD 目标 | 状态 |
+| --- | --- | --- | --- |
+| 角色 | company_head / system_admin / dept_leader / project_owner / member（已去 team_leader） | 同左 | ✅ 已改 seed/permissions/org-scope；**需 `npm run db:reset` 重灌生效** |
+| system_admin | 运维子集（13 码），**非超管**；company_head 才是超管（22 码） | 同左 | ✅ 已移除 `checkPermission` 超管短路 |
+| TaskStatus | 7 态 | 9 态（+pending_approval / +paused） | ⏳ 待 schema 迁移 |
+| ProjectStatus | 3 态 | 6 态（+pending_approval / +cancelled / +rejected） | ⏳ 待 schema 迁移 |
+| NotificationType | 6 类 | 10 类（+项目审批/立项/被加入项目 通知） | ⏳ 待 schema 迁移 |
+| 表数 | 18 | 24（+ProjectApproval / TaskProjectLink / Tag / TaskTag / TaskProgressLog / TaskWatcher） | ⏳ 待 schema 迁移 |
+
+**实现护栏**：只实现 PRD §1.3 In-Scope 的 FR；遵守 §4.7 防幻觉护栏（不自增字段/枚举/端点/组件/依赖）。新增写接口必须同步补 `prisma/seed.ts` 的 `PERMISSIONS` / `ROLE_PERMISSION_MAP`。默认账号 `admin@company.com` 同时持 system_admin + company_head（开发期可演练全部功能）。
 
 ## Build / Test / Lint
 
@@ -61,13 +83,13 @@ Next.js 14 (App Router + API Routes) · NextAuth.js (JWT session) · Tailwind CS
 ### 鉴权与权限（写接口必读）
 
 - 会话：`getAuthUser()`（返回 `SessionUser` | null）/ `requireAuth()`（未登录抛错），见 `src/lib/auth-helpers.ts`
-- **写操作接口必须用 `requirePermission(user.id, '<code>')` 做门禁**：返回 `NextResponse | null`，非 null 即 `return denied`。`system_admin` 经 `checkPermission` 内部短路放行（超管），其他角色必须命中权限码
+- **写操作接口必须用 `requirePermission(user.id, '<code>')` 做门禁**：返回 `NextResponse | null`，非 null 即 `return denied`。`company_head`（公司最高负责人）持全部 22 权限码自然放行；`system_admin` 仅运维子集、**不再短路放行**业务写；其他角色必须命中权限码
 - 权限码 + 角色映射定义在 `prisma/seed.ts`（`PERMISSIONS` / `ROLE_PERMISSION_MAP`）。**新增写接口必须同步补权限码与角色映射**
-- 资源所有权类（项目 owner、任务 reviewer/assigner）保留 `system_admin` 超管覆盖，属所有权语义，非纯权限门禁
+- 资源所有权类（项目 owner、任务 reviewer/assigner）保留 `company_head` 超管覆盖，属所有权语义，非纯权限门禁
 
 ### 组织架构数据权限
 
-`src/lib/org-scope.ts`：`buildOrgScopeFilter`（通用）/ `buildTaskScopeFilter`（任务列表，leader 含下属部门）/ `canAssignTo`（跨部门指派校验）/ `resolveReviewer`（按部门 path 回溯审核人）。原则：**上级可见下级数据**，列表查询 `where` 必须叠加 scope filter。
+`src/lib/org-scope.ts`：`buildOrgScopeFilter`（通用）/ `buildTaskScopeFilter`（任务列表，leader 含下属部门）/ `canAssignTo`（跨部门指派校验）/ `resolveReviewer`（按部门 path 回溯审核人）。原则：**上级可见下级数据**（`system_admin` / `company_head` 全见），列表查询 `where` 必须叠加 scope filter。
 
 ### 统一 API 响应契约
 
