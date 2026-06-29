@@ -1,9 +1,9 @@
 import { NextRequest } from 'next/server'
-import { TaskStatus } from '@prisma/client'
+import { TaskStatus, NotificationType } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, paginated, unauthorized, badRequest, forbidden } from '@/lib/api-response'
-import { buildTaskScopeFilter, canAssignTo } from '@/lib/org-scope'
+import { buildTaskScopeFilter, canAssignTo, resolveReviewer } from '@/lib/org-scope'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser()
@@ -63,6 +63,30 @@ export async function POST(req: NextRequest) {
     if (!canAssign && !user.roles.includes('company_head')) return forbidden('Cannot assign to this user')
   }
 
+  // Determine if creator is project owner/manager → bypass approval
+  const ownerMember = await prisma.projectMember.findFirst({
+    where: { projectId, userId: user.id, role: { in: ['owner', 'manager'] } },
+  })
+  const isProjectOwner = !!ownerMember || user.roles.includes('company_head')
+
+  // Status calculation: non-owners go through pending_approval
+  let status: TaskStatus
+  if (isProjectOwner) {
+    status = assigneeId ? TaskStatus.pending : TaskStatus.unplanned
+  } else {
+    status = TaskStatus.pending_approval
+  }
+
+  // Reviewer resolution
+  let reviewerId: string | null = null
+  if (isProjectOwner && assigneeId) {
+    reviewerId = await resolveReviewer(projectId, assigneeId)
+  } else if (!isProjectOwner) {
+    // Non-owner creates task → project owner reviews
+    const proj = await prisma.project.findUnique({ where: { id: projectId }, select: { ownerId: true } })
+    reviewerId = proj?.ownerId ?? null
+  }
+
   const lastTask = await prisma.task.findFirst({ where: { projectId, status: TaskStatus.unplanned }, orderBy: { sortOrder: 'desc' }, select: { sortOrder: true } })
   const sortOrder = (lastTask?.sortOrder || 0) + 1000
 
@@ -70,9 +94,22 @@ export async function POST(req: NextRequest) {
     data: {
       projectId, title, description, priority, assigneeId, creatorId: user.id,
       dueDate: dueDate ? new Date(dueDate) : null, estimatedHours, parentTaskId,
-      sortOrder, status: assigneeId ? TaskStatus.pending : TaskStatus.unplanned,
+      sortOrder, status, reviewerId,
     },
     include: { assignee: { select: { id: true, name: true } }, project: { select: { id: true, name: true } } },
   })
+
+  // Notify reviewer when non-owner creates a task
+  if (!isProjectOwner && reviewerId) {
+    await prisma.notification.create({
+      data: {
+        userId: reviewerId,
+        type: NotificationType.review_request,
+        title: '任务待审核',
+        content: `任务「${title}」等待您审核`,
+      },
+    })
+  }
+
   return success(task, 'Task created')
 }
