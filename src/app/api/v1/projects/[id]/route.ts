@@ -13,7 +13,7 @@ export async function GET(
   const project = await prisma.project.findUnique({
     where: { id: params.id },
     include: {
-      leader: { select: { id: true, name: true, avatar: true } },
+      owner: { select: { id: true, name: true, avatar: true } },
       productLine: { select: { id: true, name: true } },
       members: {
         include: {
@@ -33,6 +33,11 @@ export async function GET(
           member: { select: { id: true, name: true } },
           reviewer: { select: { id: true, name: true } },
         },
+      },
+      currentApprover: { select: { id: true, name: true } },
+      approvals: {
+        include: { approver: { select: { id: true, name: true } } },
+        orderBy: { level: 'asc' },
       },
       _count: { select: { tasks: true } },
     },
