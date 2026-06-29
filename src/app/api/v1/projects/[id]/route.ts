@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { ProjectStatus } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, unauthorized, forbidden, notFound } from '@/lib/api-response'
@@ -96,7 +97,7 @@ export async function DELETE(
     return forbidden('Only project owner can delete')
   await prisma.project.update({
     where: { id: params.id },
-    data: { status: 'archived' },
+    data: { status: ProjectStatus.archived },
   })
   return success(null, 'Project archived')
 }

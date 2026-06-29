@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { ProjectStatus, NotificationType, ReviewAction } from '@prisma/client'
+import { ProjectStatus, NotificationType, ReviewAction, UserStatus } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { requirePermission } from '@/lib/permissions'
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
   if (!name) return badRequest('Project name is required')
 
   const leaderId = ownerId || user.id
-  const leader = await prisma.user.findFirst({ where: { id: leaderId, status: 'active' }, select: { id: true } })
+  const leader = await prisma.user.findFirst({ where: { id: leaderId, status: UserStatus.active }, select: { id: true } })
   if (!leader) return badRequest('Invalid owner')
 
   // Resolve creator's department path for approval chain
