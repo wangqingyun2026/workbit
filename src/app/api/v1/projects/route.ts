@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
+import { requirePermission } from '@/lib/permissions'
 import { success, paginated, unauthorized, badRequest } from '@/lib/api-response'
 
 export async function GET(req: NextRequest) {
@@ -31,7 +32,7 @@ export async function GET(req: NextRequest) {
       skip: (page - 1) * pageSize,
       take: pageSize,
       include: {
-        leader: { select: { id: true, name: true, avatar: true } },
+        owner: { select: { id: true, name: true, avatar: true } },
         productLine: { select: { id: true, name: true } },
         _count: { select: { members: true, tasks: true } },
       },
@@ -45,6 +46,9 @@ export async function POST(req: NextRequest) {
   const user = await getAuthUser()
   if (!user) return unauthorized()
 
+  const denied = await requirePermission(user.id, 'project:create')
+  if (denied) return denied
+
   const body = await req.json()
   const { name, description, productLineId, startDate, endDate, memberIds } = body
   if (!name) return badRequest('Project name is required')
@@ -53,7 +57,7 @@ export async function POST(req: NextRequest) {
     data: {
       name,
       description,
-      leaderId: user.id,
+      ownerId: user.id,
       productLineId,
       startDate: startDate ? new Date(startDate) : null,
       endDate: endDate ? new Date(endDate) : null,
@@ -68,7 +72,7 @@ export async function POST(req: NextRequest) {
       },
     },
     include: {
-      leader: { select: { id: true, name: true } },
+      owner: { select: { id: true, name: true } },
       members: {
         include: { user: { select: { id: true, name: true } } },
       },
