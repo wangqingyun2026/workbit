@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { TaskStatus } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, unauthorized } from '@/lib/api-response'
@@ -11,9 +12,9 @@ export async function GET(req: NextRequest) {
   const end = searchParams.get('end') ? new Date(searchParams.get('end')!) : new Date()
   const where = { assigneeId: user.id, createdAt: { gte: start, lte: end } }
   const [total, completed, cancelled, overdue] = await Promise.all([
-    prisma.task.count({ where }), prisma.task.count({ where: { ...where, status: 'completed' } }),
-    prisma.task.count({ where: { ...where, status: 'cancelled' } }),
-    prisma.task.count({ where: { ...where, dueDate: { lt: new Date() }, status: { notIn: ['completed', 'cancelled'] } } }),
+    prisma.task.count({ where }), prisma.task.count({ where: { ...where, status: TaskStatus.completed } }),
+    prisma.task.count({ where: { ...where, status: TaskStatus.cancelled } }),
+    prisma.task.count({ where: { ...where, dueDate: { lt: new Date() }, status: { notIn: [TaskStatus.completed, TaskStatus.cancelled] } } }),
   ])
   const byStatus = await prisma.task.groupBy({ by: ['status'], where, _count: true })
   const rate = total > 0 ? Math.round((completed / (total - cancelled || 1)) * 10000) / 100 : 0
