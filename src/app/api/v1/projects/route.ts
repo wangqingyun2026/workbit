@@ -1,8 +1,10 @@
 import { NextRequest } from 'next/server'
+import { ProjectStatus, NotificationType, ReviewAction } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { requirePermission } from '@/lib/permissions'
 import { success, paginated, unauthorized, badRequest } from '@/lib/api-response'
+import { generateApprovalChain } from '@/lib/project-approval'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser()
@@ -50,33 +52,53 @@ export async function POST(req: NextRequest) {
   if (denied) return denied
 
   const body = await req.json()
-  const { name, description, productLineId, startDate, endDate, memberIds } = body
+  const { name, description, productLineId, startDate, endDate, ownerId, memberIds } = body
   if (!name) return badRequest('Project name is required')
+
+  const leaderId = ownerId || user.id
+  const leader = await prisma.user.findFirst({ where: { id: leaderId, status: 'active' }, select: { id: true } })
+  if (!leader) return badRequest('Invalid owner')
+
+  // Resolve creator's department path for approval chain
+  const creator = await prisma.user.findUnique({ where: { id: user.id }, include: { department: { select: { path: true } } } })
+  const deptPath = creator?.department?.path ?? null
+  const chain = await generateApprovalChain(user.id, deptPath, user.roles)
+  const isExempt = chain.length === 0  // company_head 免审 → 空链
 
   const project = await prisma.project.create({
     data: {
       name,
       description,
-      ownerId: user.id,
+      ownerId: leaderId,
       productLineId,
       startDate: startDate ? new Date(startDate) : null,
       endDate: endDate ? new Date(endDate) : null,
+      status: isExempt ? ProjectStatus.active : ProjectStatus.pending_approval,
+      currentApproverId: isExempt ? null : chain[0].approverId,
+      currentApprovalLevel: isExempt ? null : chain[0].level,
       members: {
         create: [
-          { userId: user.id, role: 'owner' },
-          ...(memberIds || []).map((uid: string) => ({
-            userId: uid,
-            role: 'member' as const,
-          })),
+          { userId: leaderId, role: 'owner' as const },
+          ...(memberIds || []).map((uid: string) => ({ userId: uid, role: 'member' as const })),
         ],
+      },
+      approvals: isExempt ? undefined : {
+        create: chain.map((s) => ({ approverId: s.approverId, level: s.level, action: ReviewAction.approve, comment: null })),
       },
     },
     include: {
       owner: { select: { id: true, name: true } },
-      members: {
-        include: { user: { select: { id: true, name: true } } },
-      },
+      currentApprover: { select: { id: true, name: true } },
+      approvals: { include: { approver: { select: { id: true, name: true } } }, orderBy: { level: 'asc' } },
     },
   })
-  return success(project, 'Project created')
+
+  // 通知
+  if (isExempt) {
+    await prisma.notification.create({ data: { userId: leaderId, type: NotificationType.project_created, title: '项目已立项', content: `项目「${name}」已创建` } })
+  } else {
+    await prisma.notification.create({ data: { userId: chain[0].approverId, type: NotificationType.project_approval_request, title: '待审批项目', content: `项目「${name}」等待您的审批` } })
+  }
+
+  return success(project, isExempt ? 'Project created' : 'Project submitted for approval')
 }
