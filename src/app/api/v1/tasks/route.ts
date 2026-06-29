@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { TaskStatus } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, paginated, unauthorized, badRequest, forbidden } from '@/lib/api-response'
@@ -62,14 +63,14 @@ export async function POST(req: NextRequest) {
     if (!canAssign && !user.roles.includes('company_head')) return forbidden('Cannot assign to this user')
   }
 
-  const lastTask = await prisma.task.findFirst({ where: { projectId, status: 'unplanned' }, orderBy: { sortOrder: 'desc' }, select: { sortOrder: true } })
+  const lastTask = await prisma.task.findFirst({ where: { projectId, status: TaskStatus.unplanned }, orderBy: { sortOrder: 'desc' }, select: { sortOrder: true } })
   const sortOrder = (lastTask?.sortOrder || 0) + 1000
 
   const task = await prisma.task.create({
     data: {
       projectId, title, description, priority, assigneeId, creatorId: user.id,
       dueDate: dueDate ? new Date(dueDate) : null, estimatedHours, parentTaskId,
-      sortOrder, status: assigneeId ? 'pending' : 'unplanned',
+      sortOrder, status: assigneeId ? TaskStatus.pending : TaskStatus.unplanned,
     },
     include: { assignee: { select: { id: true, name: true } }, project: { select: { id: true, name: true } } },
   })
