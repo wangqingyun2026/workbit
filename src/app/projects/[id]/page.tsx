@@ -4,11 +4,25 @@ import { buttonVariants } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { ApprovalProgress } from '@/components/project/ApprovalProgress'
+import { prisma } from '@/lib/prisma'
+import { getAuthUser } from '@/lib/auth-helpers'
 
 async function getProject(id: string) {
-  const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000'
-  const res = await fetch(`${baseUrl}/api/v1/projects/${id}`, { cache: 'no-store' })
-  return (await res.json()).data
+  const user = await getAuthUser()
+  if (!user) return null
+  return prisma.project.findUnique({
+    where: { id },
+    include: {
+      owner: { select: { id: true, name: true, avatar: true } },
+      productLine: { select: { id: true, name: true } },
+      currentApprover: { select: { id: true, name: true } },
+      approvals: {
+        include: { approver: { select: { id: true, name: true } } },
+        orderBy: { level: 'asc' },
+      },
+      _count: { select: { tasks: true, members: true } },
+    },
+  })
 }
 
 const STATUS: Record<string, string> = {
@@ -18,6 +32,14 @@ const STATUS: Record<string, string> = {
 
 export default async function ProjectDetail({ params }: { params: { id: string } }) {
   const project = await getProject(params.id)
+  if (!project) {
+    return (
+      <div className="p-6">
+        <Link href="/projects" className="text-muted-foreground hover:text-foreground">← 返回</Link>
+        <p className="mt-4 text-muted-foreground">项目不存在或无权访问</p>
+      </div>
+    )
+  }
   const statusLabel = STATUS[project.status] || project.status
 
   return (
@@ -48,7 +70,7 @@ export default async function ProjectDetail({ params }: { params: { id: string }
             <CardHeader><CardTitle className="text-base">项目信息</CardTitle></CardHeader>
             <CardContent>
               <dl className="space-y-2 text-sm">
-                <div className="flex justify-between"><dt className="text-muted-foreground">负责人</dt><dd>{project.owner?.name ?? project.leader?.name}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">负责人</dt><dd>{project.owner?.name ?? '-'}</dd></div>
                 <div className="flex justify-between"><dt className="text-muted-foreground">产品线</dt><dd>{project.productLine?.name || '-'}</dd></div>
                 <div className="flex justify-between"><dt className="text-muted-foreground">成员</dt><dd>{project._count.members}人</dd></div>
                 <div className="flex justify-between"><dt className="text-muted-foreground">任务</dt><dd>{project._count.tasks}</dd></div>

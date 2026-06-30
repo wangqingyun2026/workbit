@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -20,7 +19,6 @@ interface ProductLineOption {
 }
 
 export default function NewProjectPage() {
-  const router = useRouter()
   const [form, setForm] = useState({
     name: '',
     description: '',
@@ -74,7 +72,7 @@ export default function NewProjectPage() {
       })
       const json = await res.json()
       if (json.code === 0 && json.data?.id) {
-        router.push(`/projects/${json.data.id}`)
+        window.location.href = `/projects/${json.data.id}`
       } else {
         alert(json.message || '创建失败')
       }
