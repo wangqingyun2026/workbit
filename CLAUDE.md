@@ -24,10 +24,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **权威规格（单一信源，分层）：**
 
-- 业务规则 / 范围 / 验收标准 → `docs/specs/workbit-prd.md`（PRD v4.6）
-- API Request/Response body → `docs/specs/workbit-api-design.md`
+- 业务规则 / 范围 / 验收标准 → `docs/specs/workbit-prd.md`（PRD v4.7：v1.0 = 16 P0 + §1.3 扩展范围表）
+- API Request/Response body → `docs/specs/workbit-api-design.md`（v1.2）
+- 页面 ↔ 端点映射（每页调哪些接口）→ `docs/specs/workbit-page-api-map.md`（34 页，与 api-design 同 PR 维护）
 - UI 设计令牌 / 组件 → `docs/specs/workbit-design-spec.md`
 - 数据模型字段 → `prisma/schema.prisma`
+- 交付批次 / 验收 → `docs/superpowers/plans/2026-07-13-ui-1to1-plan.md`（Phase A~E）
 
 > 旧规格 / 历史 / 参考已归档至 `docs/_archive/`（superpowers 旧方法产物、历史快照、前身「任务编排系统」），**非信源**，勿作实现依据。
 
@@ -46,8 +48,8 @@ schema 与 PRD 已全量对齐（迁移 `20260626054055_align_schema_prd` 已应
 | NotificationType | 10 类（含项目审批/立项/被加入项目） | 11 类（+password_reset，P2 FR-AUTH-005） | ⏳ 待迁移（v1.1） |
 | FR-DASH-004 我发起的审批追踪 | 后端 `GET /dashboard/my-initiated`（按 `creatorId` 过滤）+ `/approvals` 页 | §7.6 审批中心独立模块（待我审批 + 我发起的 Tab）+ 工作台 widget「查看全部」跳转（P0） | 🟡 后端已建，前端 1:1 收口待交付计划 Phase 3.2 |
 | SprintStatus | 无 | 3 态（active/completed/cancelled，P1 FR-PROJ-018~021） | ⏳ 待迁移（v1.1） |
-| 表数 | 24（含 ProjectApproval / TaskProjectLink / Tag / TaskTag / TaskProgressLog / TaskWatcher） | 25（+Sprint，P1 FR-PROJ-018~021） | ⏳ 待迁移（v1.1）；**TaskProjectLink 表已建但功能 v1.1 启用（FR-TASK-024 / F-TASK-07 降级 v1.1，v1.0 任务单项目归属 Task.projectId 已覆盖 99% 场景）** |
-| ProjectReviewerConfig | 表存在，无数据（FR-PROJ-011~012 功能延后 v1.1） | 同左 | ⏳ 功能待实现（v1.1） |
+| 表数 | 24（含 ProjectApproval / TaskProjectLink / Tag / TaskTag / TaskProgressLog / TaskWatcher） | 25（+Sprint，P1 FR-PROJ-018~021） | ⏳ Sprint 待迁移（v1.1）；**TaskProjectLink 功能已随 PRD v4.7 提前 v1.0 扩展范围（FR-TASK-024，linked-projects 端点待 ui-1to1 计划 D2 实现）** |
+| ProjectReviewerConfig | 表存在，无数据 | FR-PROJ-011~012 已随 PRD v4.7 提前 v1.0 扩展范围 | ⏳ reviewers 端点待 ui-1to1 计划 D2 实现 |
 | Project 负责人字段 | `ownerId`（已由 `leaderId` 重命名，保数据） | ownerId | ✅ 已迁移 |
 | Task 暂停字段 | `pausedAt` / `pauseReason`（paused 态，FR-TASK-026/027） | 同左 | ✅ 已迁移 |
 | User.departmentId | 必填（NOT NULL，空值回填根部门） | 必填 | ✅ 已迁移 |
@@ -61,7 +63,7 @@ schema 与 PRD 已全量对齐（迁移 `20260626054055_align_schema_prd` 已应
 
 详细工作流见 [docs/ai-sop.md](docs/ai-sop.md)（信源查阅速查表 + 高保真 UI / 可交互 HTML 原型 / 前后端代码三场景）。三条硬护栏速记：
 
-- **信源分层**：业务规则→PRD §7；API body→`docs/specs/workbit-api-design.md`；令牌/组件→`docs/specs/workbit-design-spec.md`；语义色→PRD §6.4；数据模型→`prisma/schema.prisma`。跨信源只引用不粘贴，避免 drift。
+- **信源分层**：业务规则→PRD §7；API body→`docs/specs/workbit-api-design.md`；页面调哪些端点→`docs/specs/workbit-page-api-map.md`（每页一张表，实现会话只装载该页）；令牌/组件→`docs/specs/workbit-design-spec.md`；语义色→PRD §6.4；数据模型→`prisma/schema.prisma`。跨信源只引用不粘贴，避免 drift。
 - **防幻觉**（PRD §4.7）：不自增字段/枚举/端点/组件/依赖；只实现 §1.3 In-Scope FR；新增写接口补 `seed.ts` 权限码与角色映射。
 - **枚举禁传字面量**：Prisma 枚举字段用枚举成员（`TaskStatus.in_review`），不用 `'in_review'`。
 

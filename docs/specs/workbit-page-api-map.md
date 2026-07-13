@@ -57,8 +57,8 @@
 | 任务验收通过弹窗（modal-approve-task） | `POST /api/v1/tasks/:id/approve` | 弹窗确认 | 409 状态已变 → toast danger + 刷新 |
 | 任务驳回弹窗（modal-reject-task，意见必填） | `POST /api/v1/tasks/:id/reject`（`{comment}`） | 弹窗确认 | 400「comment is required」被前端拦截 |
 | 立项/任务详情弹窗（modal-approval-detail-*） | `GET /api/v1/projects/:id`（含 approvals 链）/ `GET /api/v1/tasks/:id` | 点「详情」 | 弹窗内 skeleton |
-| 批量审批（batch-bar + modal-batch-approval） | ❌缺失（无批量端点）——前端循环逐项调用单项审批端点，逐项推进各自审批链 | 弹窗确认 | 部分失败 → toast warning「N 成功 / M 失败」+ 保留失败项 |
-| 高级筛选弹窗（modal-approval-filter：类型/状态/发起人/时间） | 同列表端点 + Query 参数（发起人/时间参数 api-design 未定义，❌缺失——v1.0 可前端过滤） | 应用筛选 | — |
+| 批量审批（batch-bar + modal-batch-approval） | 前端循环逐项调用单项审批端点（api-design §3.3「批量审批」注记，无批量端点），逐项推进各自审批链 | 弹窗确认 | 部分失败 → toast warning「N 成功 / M 失败」+ 保留失败项 |
+| 高级筛选弹窗（modal-approval-filter：类型/状态/发起人/时间） | 同列表端点 + Query `initiatorId=&startDate=&endDate=`（api-design v1.2 已定义） | 应用筛选 | — |
 
 ### approval-result.html · `/approvals`（立项追踪详情视图）
 
@@ -98,7 +98,7 @@
 | 基本信息 + 权限说明 | `GET /api/v1/users/:id` | 挂载 | 404 → 「用户不存在」页 |
 | 编辑用户弹窗（modal-edit-user：信息/角色/部门调动） | `PATCH /api/v1/users/:id` | 弹窗提交 | 403 无 `user:edit` → 入口隐藏 |
 | 停用账号 | `DELETE /api/v1/users/:id`（软删除） | 确认弹窗 | toast success「已停用」 |
-| 参与项目卡片 | `GET /api/v1/projects`（org-scope；按成员过滤参数 api-design 未定义，❌缺失——v1.0 可前端过滤） | 挂载 | 「未参与项目」 |
+| 参与项目卡片 | `GET /api/v1/projects?memberId=`（api-design v1.2 已定义） | 挂载 | 「未参与项目」 |
 | 最近操作卡片 | `GET /api/v1/logs?userId=` | 挂载 | 「暂无操作记录」 |
 
 ### roles.html · `/org/roles`
@@ -128,7 +128,7 @@
 | 创建表单（名称必填/产品线/日期/负责人/成员） | `POST /api/v1/projects` | 提交（req 校验通过） | 400 逐条映射字段错误；成功 toast「已提交，待三级审批」→ 跳审批追踪 |
 | 产品线下拉 | `GET /api/v1/settings/product-lines` | 挂载 | 空 → 「暂无产品线，联系管理员配置」 |
 | 成员选择器 | `GET /api/v1/users`（org-scope） | 挂载/搜索 | — |
-| 立项审批链预览卡 | ❌缺失（无链预览端点）——v1.0 前端按「L1 直属部门负责人 → L2 上级 → L3 公司最高负责人」文案静态展示，不预取人名 | 挂载 | company_head 创建 → 显示「免审直接立项」 |
+| 立项审批链预览卡 | 前端静态文案（api-design §3.1「审批链预览」注记，无端点）：三级链固定文案，不预取人名 | 挂载 | company_head 创建 → 显示「免审直接立项」 |
 | 复制重提预填（?copyFrom=:id） | `GET /api/v1/projects/:id/copy` | 带参挂载 | 显示 rejectionReason 横幅「上次驳回原因」 |
 
 ### project-board.html · `/projects/[id]/board`
@@ -290,7 +290,7 @@
 | 产品线标签卡 | `GET /api/v1/settings/product-lines` + 跳转产品线管理 | 挂载 | 「暂无产品线」 |
 | 系统配置卡 + 编辑弹窗（modal-sysconfig-edit） | `GET/PUT /api/v1/settings/configs`（`system:config`） | 挂载 / 弹窗保存 | 403 → Tab 隐藏 |
 | 飞书推送卡（webhook 配置） | `GET/PUT /api/v1/settings/configs`（feishu 键） | 保存 | — |
-| 任务标签管理卡（modal-tag-manage/modal-tag-create） | ❌缺失（全局标签端点未定义；v1.0 标签为项目级 FR-TASK-025，走 `/projects/:id/tags`）——v1.0 移除此卡或改为只读说明 | — | — |
+| 任务标签管理卡（modal-tag-manage/modal-tag-create） | `GET /api/v1/tags`（跨项目聚合只读，api-design v1.2 新增）；增删改跳转对应项目设置（标签为项目级，`Tag.projectId` 必填不改 schema） | 挂载 / 行内跳转 | 「暂无标签」 |
 | 按类型订阅卡 | `GET/PUT /api/v1/profile/notification-prefs` | 切换即保存 | — |
 
 ### settings-product-lines.html · `/settings`（产品线管理）
@@ -316,7 +316,7 @@
 | 日志表格 | `GET /api/v1/logs?userId=&entityType=&action=&startDate=&endDate=`（`logs:view`，哈希链校验） | 挂载 + 筛选/翻页 | 403 → 页面不可达（导航隐藏）；「暂无日志」 |
 | 详情弹窗（modal-log-detail） | 纯前端（列表行内数据展开，无单独端点） | 点行 | — |
 | 筛选弹窗（modal-log-filter） | 同列表端点 Query | 应用 | — |
-| 导出弹窗（modal-log-export） | ❌缺失（日志导出端点未定义）——v1.0 移除入口 | — | — |
+| 导出弹窗（modal-log-export) | `GET /api/v1/logs/export`（csv 流，api-design v1.2 新增，`logs:view`） | 弹窗确认 | 403 → 入口隐藏 |
 
 ### 全局壳（Sidebar + 顶栏，全页面共享）
 
@@ -329,4 +329,4 @@
 
 ---
 
-> **口径**: 本表覆盖 `docs/prototype/` 全部 34 个产品页（`ui-comparison-shadcn-vs-handwritten.html` 为方案对比文档、非产品页，不入表）。`❌缺失` 汇总：批量审批端点 · 审批筛选（发起人/时间）Query · 立项审批链预览 · 用户参与项目过滤 Query · 全局任务标签管理 · 日志导出。以上由后端横扫（交付计划 Phase 2.3 对账）统一决策：补端点（先改 api-design）或前端降级，禁止实现会话现场发明。
+> **口径**: 本表覆盖 `docs/prototype/` 全部 34 个产品页（`ui-comparison-shadcn-vs-handwritten.html` 为方案对比文档、非产品页，不入表）。原 `❌缺失` 6 项已随 api-design v1.2（2026-07-13）全部决策清零：批量审批与审批链预览=前端实现（api-design §3.3/§3.1 注记）；审批高级筛选、参与项目过滤=Query 补齐；日志导出、标签聚合=新端点（`GET /logs/export`、`GET /tags`）。端点增删改仍与 api-design 同 PR 同步本表，禁止实现会话现场发明。
