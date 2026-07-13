@@ -1,9 +1,142 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* shadcn 语义色 → utility 注册（Tailwind v4 @theme inline） */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* design-spec 业务语义色 */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-danger: var(--danger);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
 
 @layer base {
   :root {
     --sidebar-width: 240px;
+    --radius: 0.5rem;
+
+    /* ===== design-spec §2 深色主题（Workbit 唯一主题）=====
+       shadcn 语义变量映射 design-spec 令牌；design-spec 原令牌名 + 业务状态色（PRD §6.4）单独保留。 */
+    --background: #0f1117;          /* bg-base 页面底 */
+    --foreground: #f1f5f9;          /* text-primary */
+    --card: #1a1d26;                /* bg-surface 卡片/弹层 */
+    --card-foreground: #f1f5f9;
+    --popover: #1a1d26;
+    --popover-foreground: #f1f5f9;
+    --primary: #6366f1;             /* accent 主按钮/focus ring */
+    --primary-foreground: #ffffff;
+    --secondary: #232733;           /* bg-raised */
+    --secondary-foreground: #f1f5f9;
+    --muted: #232733;
+    --muted-foreground: #94a3b8;    /* text-secondary */
+    --accent: #222632;              /* bg-hover 悬停底（注意：shadcn accent=hover，design-spec accent(#6366f1)=primary） */
+    --accent-foreground: #f1f5f9;
+    --destructive: #ef4444;         /* danger */
+    --border: #272b36;
+    --input: #333845;               /* border-strong */
+    --ring: #6366f1;                /* focus ring = primary */
+    --chart-1: #6366f1;
+    --chart-2: #8b5cf6;
+    --chart-3: #22c55e;
+    --chart-4: #f59e0b;
+    --chart-5: #ef4444;
+    --sidebar: #0a0c12;             /* bg-sidebar */
+    --sidebar-foreground: #f1f5f9;
+    --sidebar-primary: #6366f1;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #222632;
+    --sidebar-accent-foreground: #f1f5f9;
+    --sidebar-border: #272b36;
+    --sidebar-ring: #6366f1;
+
+    /* design-spec §2 原令牌名（业务组件引用，与 shadcn 语义名共存） */
+    --bg-base: #0f1117;
+    --bg-sidebar: #0a0c12;
+    --bg-surface: #1a1d26;
+    --bg-raised: #232733;
+    --bg-hover: #222632;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-tertiary: #64748b;
+    --accent-2: #8b5cf6;
+
+    /* 业务语义色（design-spec §2） */
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+    --danger: #ef4444;
+
+    /* 任务 9 态色（PRD §6.4 唯一来源，不进 shadcn 语义名） */
+    --task-pending-approval: #a78bfa;
+    --task-unplanned: #64748b;
+    --task-pending: #eab308;
+    --task-in-progress: #3b82f6;
+    --task-paused: #f97316;
+    --task-in-review: #8b5cf6;
+    --task-completed: #22c55e;
+    --task-rejected: #ef4444;
+    --task-cancelled: #6b7280;
   }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Toast slide-in animation */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
