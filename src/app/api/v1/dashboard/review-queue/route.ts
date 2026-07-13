@@ -11,10 +11,28 @@ export async function GET(req: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1')
   const pageSize = Math.min(parseInt(searchParams.get('pageSize') || '20'), 100)
   const type = searchParams.get('type') // 'project' | 'task' | undefined
+  // 审批中心高级筛选（api-design v1.2）：发起人 + 提交时间范围
+  const initiatorId = searchParams.get('initiatorId')
+  const startDate = searchParams.get('startDate')
+  const endDate = searchParams.get('endDate')
+  const createdRange =
+    startDate || endDate
+      ? {
+          createdAt: {
+            ...(startDate ? { gte: new Date(startDate) } : {}),
+            ...(endDate ? { lte: new Date(endDate) } : {}),
+          },
+        }
+      : {}
 
   const [projects, tasks] = await Promise.all([
     prisma.project.findMany({
-      where: { currentApproverId: user.id, status: ProjectStatus.pending_approval },
+      where: {
+        currentApproverId: user.id,
+        status: ProjectStatus.pending_approval,
+        ...(initiatorId ? { creatorId: initiatorId } : {}),
+        ...createdRange,
+      },
       select: {
         id: true,
         name: true,
@@ -29,6 +47,8 @@ export async function GET(req: NextRequest) {
       where: {
         reviewerId: user.id,
         status: { in: [TaskStatus.pending_approval, TaskStatus.in_review] },
+        ...(initiatorId ? { creatorId: initiatorId } : {}),
+        ...createdRange,
       },
       select: {
         id: true,

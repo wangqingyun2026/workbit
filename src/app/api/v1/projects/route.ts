@@ -17,10 +17,13 @@ export async function GET(req: NextRequest) {
   const productLineId = searchParams.get('productLineId')
   const search = searchParams.get('search')
 
+  const memberId = searchParams.get('memberId')
+
   const where: any = {}
   if (status) where.status = status
   else where.status = { not: 'archived' }
   if (productLineId) where.productLineId = productLineId
+  if (memberId) where.members = { some: { userId: memberId } }
   if (search)
     where.OR = [
       { name: { contains: search, mode: 'insensitive' } },

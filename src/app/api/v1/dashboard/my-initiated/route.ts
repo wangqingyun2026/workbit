@@ -10,6 +10,18 @@ export async function GET(req: NextRequest) {
   if (!user) return unauthorized()
   const { searchParams } = new URL(req.url)
   const type = searchParams.get('type') // 'project' | 'task' | undefined
+  // 发起时间范围筛选（api-design v1.2）
+  const startDate = searchParams.get('startDate')
+  const endDate = searchParams.get('endDate')
+  const createdRange =
+    startDate || endDate
+      ? {
+          createdAt: {
+            ...(startDate ? { gte: new Date(startDate) } : {}),
+            ...(endDate ? { lte: new Date(endDate) } : {}),
+          },
+        }
+      : {}
 
   const [projects, tasks] = await Promise.all([
     type !== 'task'
@@ -17,6 +29,7 @@ export async function GET(req: NextRequest) {
           where: {
             creatorId: user.id,
             status: { in: [ProjectStatus.pending_approval, ProjectStatus.rejected] },
+            ...createdRange,
           },
           include: {
             owner: { select: { id: true, name: true } },
@@ -36,6 +49,7 @@ export async function GET(req: NextRequest) {
           where: {
             creatorId: user.id,
             status: { in: [TaskStatus.in_review, TaskStatus.rejected, TaskStatus.pending_approval] },
+            ...createdRange,
           },
           select: {
             id: true,

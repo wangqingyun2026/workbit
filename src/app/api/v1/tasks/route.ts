@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
   const status = searchParams.get('status')
   const assigneeId = searchParams.get('assigneeId')
   const priority = searchParams.get('priority')
+  const tagId = searchParams.get('tagId')
   const search = searchParams.get('search')
   const fields = searchParams.get('fields')
 
@@ -24,6 +25,7 @@ export async function GET(req: NextRequest) {
   if (status) where.status = status
   if (assigneeId) where.assigneeId = assigneeId
   if (priority) where.priority = priority
+  if (tagId) where.taskTags = { some: { tagId } }
   if (search) where.OR = [{ title: { contains: search, mode: 'insensitive' } }, { description: { contains: search, mode: 'insensitive' } }]
 
   const scopeFilter = await buildTaskScopeFilter(user.id, user.departmentId, user.roles)
