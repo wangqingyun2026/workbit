@@ -201,6 +201,7 @@ export default function StatsPage() {
   const [tasks, setTasks] = useState<any[]>([])
   const [members, setMembers] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [health, setHealth] = useState<any>(null)
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d')
 
   useEffect(() => {
@@ -221,6 +222,8 @@ export default function StatsPage() {
         if (m.user) memberMap.set(m.user.id, m.user)
       })
       setMembers(Array.from(memberMap.values()))
+      // Fetch health
+      fetch(`/api/v1/projects/${projectId}/health`).then(r => r.json()).then(j => setHealth(j.data)).catch(() => {})
       setLoading(false)
     }
     load()
@@ -395,6 +398,44 @@ export default function StatsPage() {
           <p className="text-2xl font-bold text-[#f1f5f9]">{members.length}</p>
         </div>
       </div>
+
+      {/* 项目健康度 */}
+      {health && (
+        <div className="rounded-xl border border-[#252833] bg-[#1a1d26] p-6">
+          <div className="flex items-center gap-2 mb-4">
+            <Activity size={18} className={
+              health.riskLevel === 'overdue' ? 'text-red-400' :
+              health.riskLevel === 'approaching' ? 'text-yellow-400' : 'text-green-400'
+            } />
+            <h2 className="text-lg font-semibold text-[#f1f5f9]">项目健康度</h2>
+            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+              health.riskLevel === 'overdue' ? 'bg-red-500/10 text-red-400' :
+              health.riskLevel === 'approaching' ? 'bg-yellow-500/10 text-yellow-400' :
+              'bg-green-500/10 text-green-400'
+            }`}>
+              {health.riskLevel === 'overdue' ? '高风险' :
+               health.riskLevel === 'approaching' ? '需关注' : '正常'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="rounded-lg bg-[#252833] p-3 text-center">
+              <p className="text-xs text-[#64748b] mb-1">进度率</p>
+              <p className="text-xl font-bold text-[#f1f5f9]">{Math.round((health.progressRate || 0) * 100)}%</p>
+            </div>
+            <div className="rounded-lg bg-[#252833] p-3 text-center">
+              <p className="text-xs text-[#64748b] mb-1">逾期任务</p>
+              <p className="text-xl font-bold text-red-400">{health.overdueTasks?.length || 0}</p>
+            </div>
+            {health.memberLoads?.slice(0, 2).map((ml: any, i: number) => (
+              <div key={i} className="rounded-lg bg-[#252833] p-3 text-center">
+                <p className="text-xs text-[#64748b] mb-1 truncate">{ml.userId?.slice(0, 8)}...</p>
+                <p className="text-sm font-medium text-[#e2e8f0]">{ml.inProgressTasks} 进行中</p>
+                <p className="text-xs text-[#64748b]">{ml.estimatedHours || 0}h 预估</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
