@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, unauthorized, notFound } from '@/lib/api-response'
+import { success, unauthorized, notFound, conflict } from '@/lib/api-response'
+import { isTerminalState } from '@/lib/task-machine'
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const user = await getAuthUser()
@@ -28,6 +29,12 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const user = await getAuthUser()
   if (!user) return unauthorized()
   const body = await req.json()
+
+  // FR-TASK-004：终态任务不可编辑，须 restart 后再编辑
+  const existing = await prisma.task.findUnique({ where: { id: params.id }, select: { status: true } })
+  if (!existing) return notFound('Task not found')
+  if (isTerminalState(existing.status)) return conflict('Task is in terminal state, restart before editing')
+
   const updateData: any = {}
   if (body.title !== undefined) updateData.title = body.title
   if (body.description !== undefined) updateData.description = body.description

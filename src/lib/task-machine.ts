@@ -1,13 +1,13 @@
 import { TaskStatus } from '@prisma/client'
 
-const VALID_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
+export const VALID_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
   pending_approval: ['unplanned', 'cancelled'],
   unplanned: ['pending', 'cancelled'],
   pending: ['in_progress', 'cancelled'],
   in_progress: ['in_review', 'paused', 'cancelled'],
   paused: ['in_progress', 'cancelled'],
   in_review: ['completed', 'rejected'],
-  rejected: ['in_progress'],
+  rejected: ['in_progress', 'cancelled'],
   completed: [],
   cancelled: [],
 }
@@ -17,5 +17,5 @@ export function canTransition(from: TaskStatus, to: TaskStatus): boolean {
 }
 
 export function isTerminalState(status: TaskStatus): boolean {
-  return ['completed', 'cancelled'].includes(status)
+  return ['completed', 'cancelled', 'rejected'].includes(status)
 }

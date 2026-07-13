@@ -51,7 +51,12 @@ export async function POST(req: NextRequest) {
   const denied = await requirePermission(user.id, 'project:create')
   if (denied) return denied
 
-  const body = await req.json()
+  let body: any
+  try {
+    body = await req.json()
+  } catch {
+    return badRequest('Invalid request body')
+  }
   const { name, description, productLineId, startDate, endDate, ownerId, memberIds } = body
   if (!name) return badRequest('Project name is required')
 
@@ -63,42 +68,50 @@ export async function POST(req: NextRequest) {
   const creator = await prisma.user.findUnique({ where: { id: user.id }, include: { department: { select: { path: true } } } })
   const deptPath = creator?.department?.path ?? null
   const chain = await generateApprovalChain(user.id, deptPath, user.roles)
-  const isExempt = chain.length === 0  // company_head 免审 → 空链
+  // company_head 免审 → 空链；其他角色空链 → 阻断（审批链未配置，PRD §FR-PROJ-013）
+  if (chain.length === 0 && !user.roles.includes('company_head'))
+    return badRequest('无法生成审批链：你所属部门未配置部门负责人且无公司最高负责人，请联系管理员')
+  const isExempt = user.roles.includes('company_head') && chain.length === 0
 
-  const project = await prisma.project.create({
-    data: {
-      name,
-      description,
-      ownerId: leaderId,
-      productLineId,
-      startDate: startDate ? new Date(startDate) : null,
-      endDate: endDate ? new Date(endDate) : null,
-      status: isExempt ? ProjectStatus.active : ProjectStatus.pending_approval,
-      currentApproverId: isExempt ? null : chain[0].approverId,
-      currentApprovalLevel: isExempt ? null : chain[0].level,
-      members: {
-        create: [
-          { userId: leaderId, role: 'owner' as const },
-          ...(memberIds || []).map((uid: string) => ({ userId: uid, role: 'member' as const })),
-        ],
+  try {
+    const project = await prisma.project.create({
+      data: {
+        name,
+        description,
+        ownerId: leaderId,
+        creatorId: user.id,
+        productLineId: productLineId || null,
+        startDate: startDate ? new Date(startDate) : null,
+        endDate: endDate ? new Date(endDate) : null,
+        status: isExempt ? ProjectStatus.active : ProjectStatus.pending_approval,
+        currentApproverId: isExempt ? null : chain[0].approverId,
+        currentApprovalLevel: isExempt ? null : chain[0].level,
+        members: {
+          create: [
+            { userId: leaderId, role: 'owner' as const },
+            ...(memberIds || []).map((uid: string) => ({ userId: uid, role: 'member' as const })),
+          ],
+        },
+        approvals: isExempt ? undefined : {
+          create: chain.map((s) => ({ approverId: s.approverId, level: s.level, action: ReviewAction.pending, comment: null })),
+        },
       },
-      approvals: isExempt ? undefined : {
-        create: chain.map((s) => ({ approverId: s.approverId, level: s.level, action: ReviewAction.approve, comment: null })),
+      include: {
+        owner: { select: { id: true, name: true } },
+        currentApprover: { select: { id: true, name: true } },
+        approvals: { include: { approver: { select: { id: true, name: true } } }, orderBy: { level: 'asc' } },
       },
-    },
-    include: {
-      owner: { select: { id: true, name: true } },
-      currentApprover: { select: { id: true, name: true } },
-      approvals: { include: { approver: { select: { id: true, name: true } } }, orderBy: { level: 'asc' } },
-    },
-  })
+    })
 
-  // 通知
-  if (isExempt) {
-    await prisma.notification.create({ data: { userId: leaderId, type: NotificationType.project_created, title: '项目已立项', content: `项目「${name}」已创建` } })
-  } else {
-    await prisma.notification.create({ data: { userId: chain[0].approverId, type: NotificationType.project_approval_request, title: '待审批项目', content: `项目「${name}」等待您的审批` } })
+    // 通知
+    if (isExempt) {
+      await prisma.notification.create({ data: { userId: leaderId, type: NotificationType.project_created, title: '项目已立项', content: `项目「${name}」已创建` } })
+    } else {
+      await prisma.notification.create({ data: { userId: chain[0].approverId, type: NotificationType.project_approval_request, title: '待审批项目', content: `项目「${name}」等待您的审批` } })
+    }
+
+    return success(project, isExempt ? 'Project created' : 'Project submitted for approval')
+  } catch (e: any) {
+    return badRequest(e?.message || '创建失败')
   }
-
-  return success(project, isExempt ? 'Project created' : 'Project submitted for approval')
 }

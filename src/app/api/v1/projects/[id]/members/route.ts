@@ -37,11 +37,11 @@ export async function POST(
     where: {
       projectId: params.id,
       userId: user.id,
-      role: { in: ['owner', 'manager'] },
+      role: { in: ['owner'] },
     },
   })
   if (!isManager)
-    return forbidden('Only owner/manager can manage members')
+    return forbidden('Only project owner can manage members')
   const { userId, role = 'member' } = await req.json()
   if (!userId) return badRequest('userId is required')
   const existing = await prisma.projectMember.findUnique({
@@ -66,11 +66,11 @@ export async function DELETE(
     where: {
       projectId: params.id,
       userId: user.id,
-      role: { in: ['owner', 'manager'] },
+      role: { in: ['owner'] },
     },
   })
   if (!isManager)
-    return forbidden('Only owner/manager can remove members')
+    return forbidden('Only project owner can remove members')
   await prisma.projectMember.delete({
     where: { projectId_userId: { projectId: params.id, userId } },
   })

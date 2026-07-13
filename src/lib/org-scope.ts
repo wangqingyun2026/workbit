@@ -1,3 +1,4 @@
+import { UserStatus } from '@prisma/client'
 import { prisma } from './prisma'
 import { redis } from './redis'
 
@@ -97,7 +98,7 @@ export async function resolveReviewer(projectId: string, assigneeId: string): Pr
       where: {
         departmentId: deptId,
         userRoles: { some: { role: { code: 'dept_leader' } } },
-        status: 'active',
+        status: UserStatus.active,
       },
     })
     if (leader) return leader.id

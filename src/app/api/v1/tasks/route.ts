@@ -63,9 +63,9 @@ export async function POST(req: NextRequest) {
     if (!canAssign && !user.roles.includes('company_head')) return forbidden('Cannot assign to this user')
   }
 
-  // Determine if creator is project owner/manager → bypass approval
+  // Determine if creator is project owner → bypass approval
   const ownerMember = await prisma.projectMember.findFirst({
-    where: { projectId, userId: user.id, role: { in: ['owner', 'manager'] } },
+    where: { projectId, userId: user.id, role: { in: ['owner'] } },
   })
   const isProjectOwner = !!ownerMember || user.roles.includes('company_head')
 

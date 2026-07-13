@@ -49,6 +49,10 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   }
 
   // action === 'approve'
+  await prisma.projectApproval.update({
+    where: { id: currentStep.id },
+    data: { action: ReviewAction.approve },
+  })
   const nextStep = project.approvals.find((a) => a.level === currentLevel + 1)
   if (!nextStep) {
     // 末级通过 → 立项

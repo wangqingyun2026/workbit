@@ -60,18 +60,18 @@ export async function PATCH(
     where: {
       projectId: params.id,
       userId: user.id,
-      role: { in: ['owner', 'manager'] },
+      role: { in: ['owner'] },
     },
   })
   if (!isOwner && !user.roles.includes('company_head'))
-    return forbidden('Only project owner/manager can edit')
+    return forbidden('Only project owner can edit')
 
   const body = await req.json()
   const updateData: any = {}
   if (body.name !== undefined) updateData.name = body.name
   if (body.description !== undefined) updateData.description = body.description
   if (body.productLineId !== undefined)
-    updateData.productLineId = body.productLineId
+    updateData.productLineId = body.productLineId || null
   if (body.startDate !== undefined)
     updateData.startDate = body.startDate ? new Date(body.startDate) : null
   if (body.endDate !== undefined)
