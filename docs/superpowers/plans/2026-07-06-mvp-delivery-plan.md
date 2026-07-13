@@ -157,6 +157,8 @@ flowchart LR
 
 **AC**：新 clone 仓库 → `npm install && npm run db:reset && npm run dev` 一次成功登录 `admin@company.com`。
 
+> **⚠️ 口径变更（2026-07-13）**：Phase 1~3 已被 [2026-07-13-ui-1to1-plan.md](2026-07-13-ui-1to1-plan.md) 取代——范围扩为全部 34 原型页 1:1 + v1.1 特性提前 + 缺失端点做通（用户已拍板）。以下 Phase 1~3 仅存档参考，执行以新计划 Phase B~E 为准；Phase 4~6 不变。
+
 ### Phase 1：全局地基（SOP §3，全功能受益，一次做对）
 
 > 结束可验证：任一页面可触发 Toast 与门禁弹窗；所有页面共享壳（侧边栏+顶栏面包屑）；范围外页面已处置。
