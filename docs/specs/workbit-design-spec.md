@@ -150,6 +150,8 @@
 
 > 所有组件默认覆盖 §9 通用 9 态。下表给出关键变体/尺寸与差异化样式。
 
+**实现库**：组件采用 **shadcn/ui**（Radix UI 源码模式），源码落 `src/components/ui/`，按需 `npx shadcn@latest add <component>` 生成。视觉令牌仍以本规范 §2~§5 为唯一来源——shadcn 语义 token（`--background`/`--card`/`--primary`/`--border` 等）已在 `src/app/globals.css` 的 `@theme inline` 映射到本规范 §2 令牌值。业务状态色（任务/项目/优先级）不进 shadcn 语义名，按 §7.7 + PRD §6.4 取色（`--task-*` 变量）。
+
 ### 7.1 按钮 Button
 | 变体 | 默认 | hover | active | disabled |
 | --- | --- | --- | --- | --- |

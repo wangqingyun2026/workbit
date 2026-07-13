@@ -2,11 +2,11 @@
 
 > **文档版本**: v1.1 | **状态**: 草稿 | **作者**: 王青云
 > **创建日期**: 2026-06-17
-> **关联 PRD**: [workbit-prd.md](./workbit-prd.md)（v4.5）
+> **关联 PRD**: [workbit-prd.md](./workbit-prd.md)（v4.6）
 > **数据信源**: [prisma/schema.prisma](../../../prisma/schema.prisma)（实体/字段/枚举）+ PRD 业务规则
 > **维护原则**: 本文档是 **API Request/Response body 的单一信源**；PRD 各 FR 接口段仅保留 `METHOD + path + 权限码` 骨架供评审，body 权威定义在此。业务规则变更先改 PRD，再同步本文档。
 >
-> ⚠️ **schema 同步 TODO**：当前 `schema.prisma` 停留 18 表旧基线，PRD §6.1 已演进至 **24 表 + 项目 6 态（pending_approval/rejected）+ 任务 9 态（pending_approval/paused）**。本文档已对齐 PRD v4.5 目标态；待 schema 同步：新增 `ProjectApproval`/`TaskWatcher`/`Tag`/`TaskTag`/`TaskProjectLink`/`TaskProgressLog` 模型、补枚举值、`seed.ts` 增 `company_head` 角色。详见 PRD §6.1 + v4.5 变更记录。
+> ✅ **schema 已对齐**：`schema.prisma` 为 24 表（项目 6 态 / 任务 9 态），`ReviewAction` 含 `pending` 初始态，`seed.ts` 已含 `company_head` 角色（迁移 `20260626054055_align_schema_prd` / `20260701000000_add_review_action_pending` / `20260703000000_add_project_creator` 已应用）。本文档 Request/Response body 与 schema + PRD §6.1 单一信源对齐。
 
 ---
 
@@ -136,11 +136,10 @@
 | METHOD | path | 权限码 | 说明 | FR |
 | --- | --- | --- | --- | --- |
 | GET | `/api/v1/projects/:id/members` | 项目成员可见 | 成员列表 | FR-PROJ-007 |
-| POST | `/api/v1/projects/:id/members` | `project:edit`（owner/manager） | 添加成员（**owner 跨部门邀请不受 org-scope**，通知被加成员） | FR-PROJ-008 |
-| PATCH | `/api/v1/projects/:id/members/:userId` | `project:edit`（owner） | 修改成员角色 | FR-PROJ-009 |
-| DELETE | `/api/v1/projects/:id/members/:userId` | `project:edit`（owner/manager） | 移除成员（不可移除 owner，需先 FR-PROJ-014 转让） | FR-PROJ-010 |
+| POST | `/api/v1/projects/:id/members` | `project:edit`（owner） | 添加成员（**owner 跨部门邀请不受 org-scope**，通知被加成员） | FR-PROJ-008 |
+| DELETE | `/api/v1/projects/:id/members/:userId` | `project:edit`（owner） | 移除成员（不可移除 owner，需先 FR-PROJ-014 转让） | FR-PROJ-010 |
 
-- **POST members** Request: `{ userId: string, role?: 'owner'|'manager'|'member'（默认 member） }`
+- **POST members** Request: `{ userId: string }`（角色固定 `member`；负责人由创建时指定或 FR-PROJ-014 转让，不经此接口）
 
 ### 3.3 审核人配置 / 审批 / 负责人 / 健康度
 
@@ -148,16 +147,15 @@
 | --- | --- | --- | --- | --- |
 | GET | `/api/v1/projects/:id/reviewers` | 项目成员可见 | 审核人配置列表（默认=owner 终审） | FR-PROJ-011 |
 | PUT | `/api/v1/projects/:id/reviewers` | `project:edit`（owner） | 全量替换审核人配置（代审人覆盖，终审权归 owner） | FR-PROJ-012 |
-| POST | `/api/v1/projects/:id/approve` | 当前级审批人（`currentApproverId`） | 三级审批通过（当前级→下一级 / 末级→active） | FR-PROJ-013 |
-| POST | `/api/v1/projects/:id/reject` | 当前级审批人（`currentApproverId`） | 三级审批驳回（→rejected） | FR-PROJ-013 |
-| PUT | `/api/v1/projects/:id/owner` | 当前 owner / dept_leader / admin | 变更项目负责人（权限转移） | FR-PROJ-014 |
+| POST | `/api/v1/projects/:id/approval` | 当前级审批人（`currentApproverId`） | 三级审批（body `{action}`：approve 当前级→下一级 / 末级→active；reject→rejected） | FR-PROJ-013 |
+| POST | `/api/v1/projects/:id/transfer` | 当前项目负责人（`company_head` 覆盖） | 变更项目负责人（权限转移） | FR-PROJ-014 |
 | GET | `/api/v1/projects/:id/health` | `project:view` | 项目健康度（v1.1） | FR-PROJ-015 |
 
-- **POST approve/reject** 运行时校验 `operator == Project.currentApproverId`（非固定权限码）；三级链 L1 直属部门负责人 → L2 上级部门负责人 → L3 公司最高负责人，去重塌缩；非当前级 403「未轮到您审批」；并发审批乐观锁 409
-- **POST reject** Request: `{ reason: string（必填） }`
+- **POST approval** 运行时校验 `operator == Project.currentApproverId`（非固定权限码）；三级链 L1 直属部门负责人 → L2 上级部门负责人 → L3 公司最高负责人，去重塌缩；非当前级 403「未轮到您审批」；并发审批乐观锁 409
+- **POST approval** Request: `{ action: 'approve'|'reject', comment?: string }`；`action=reject` 时 `comment` 必填
 - **POST cancel** Request: `{ reason: string（必填）, confirmText: '确认取消' }`；级联取消非终态任务（含 in_review 例外）
 - **GET copy** Response: 原项目可复制字段 `{ name, description, productLineId, startDate, endDate, ownerId, memberIds, rejectionReason }`（rejectionReason 来自最后一次 reject.comment）；仅 rejected + 创建人可调
-- **PUT owner** Request: `{ newOwnerId: string }`；旧 owner 降 manager，新 owner 升 owner（唯一）
+- **POST transfer** Request: `{ newOwnerId: string }`；旧 owner 降 member，新 owner 升 owner（唯一）；仅当前 owner 或 `company_head` 可调
 - **GET health** Response: `{ progressRate: float, memberLoads: [{ userId, inProgressTasks, estimatedHours }], riskLevel: 'normal'|'approaching'|'overdue', overdueTasks: [...] }`
 - **错误（审批）**: 403「未轮到您审批」/ 409 并发冲突 / 400「驳回原因必填」
 - **错误（取消）**: 400「已完成项目不可取消」/ 400「取消原因必填」/ 400「确认文字不匹配」
@@ -214,7 +212,7 @@
 | METHOD | path | 权限码 | 说明 | FR |
 | --- | --- | --- | --- | --- |
 | GET | `/api/v1/tasks/:id/subtasks` | `task:view` | 子任务列表 | FR-TASK-016 |
-| POST | `/api/v1/tasks/:id/subtasks` | `task:create` | 创建子任务（入参同 FR-TASK-002，projectId 继承；**最大 2 层**） | FR-TASK-016 |
+| POST | `/api/v1/tasks/:id/subtasks` | `task:create` | 创建子任务（入参同 FR-TASK-002，projectId 继承；**最大 3 层**） | FR-TASK-016 |
 | GET | `/api/v1/tasks/:id/reviews` | `task:view` | 审核历史（时间倒序） | FR-TASK-017~018 |
 | POST | `/api/v1/tasks/:id/collaborators` | 任务负责人/上级 | 添加协作人 | FR-TASK-019 |
 | DELETE | `/api/v1/tasks/:id/collaborators/:userId` | 任务负责人/上级 | 移除协作人 | FR-TASK-020 |
@@ -231,7 +229,7 @@
 | POST | `/api/v1/tasks/:id/linked-projects` | 项目 owner / 任务创建人 | 添加关联项目 | FR-TASK-024 |
 | DELETE | `/api/v1/tasks/:id/linked-projects/:pid` | 项目 owner / 任务创建人 | 取消关联 | FR-TASK-024 |
 | GET | `/api/v1/tasks/:id/linked-projects` | `task:view` | 关联项目列表 | FR-TASK-024 |
-| POST | `/api/v1/projects/:id/tags` | `project:edit`（owner/manager） | 创建项目标签 | FR-TASK-025 |
+| POST | `/api/v1/projects/:id/tags` | `project:edit`（owner） | 创建项目标签 | FR-TASK-025 |
 | GET | `/api/v1/projects/:id/tags` | 项目成员可见 | 项目标签列表 | FR-TASK-025 |
 | POST | `/api/v1/tasks/:id/tags` | `task:edit` | 任务打标签（多标签） | FR-TASK-025 |
 | DELETE | `/api/v1/tasks/:id/tags/:tagId` | `task:edit` | 移除标签 | FR-TASK-025 |
@@ -261,7 +259,8 @@
 | --- | --- | --- | --- | --- |
 | GET | `/api/v1/dashboard/overview` | 登录 | 概览（待办焦点/状态统计/待审核队列前5+总数/项目概览/团队动态） | FR-DASH-001 |
 | GET | `/api/v1/dashboard/my-tasks` | 登录 | 我的任务（分状态 Tab） | FR-DASH-002 |
-| GET | `/api/v1/dashboard/review-queue` | 登录（审核人） | 待我审核队列（含 pending_approval 任务） | FR-DASH-003 |
+| GET | `/api/v1/dashboard/review-queue` | 登录（审批人） | 待我审批队列，聚合项目立项 + 任务审核（Query: `type=all\|project\|task&page=&pageSize=`） | FR-DASH-003 |
+| GET | `/api/v1/dashboard/my-initiated` | 登录 | 我发起的审批追踪，项目立项 + 任务审核（Query: `type=all\|project\|task&page=&pageSize=`，按 `creatorId` 过滤） | FR-DASH-004 |
 | GET | `/api/v1/dashboard/watched-tasks` | 登录 | 我关注的任务（按最后更新倒序，不可见标注） | FR-TASK-029 |
 | GET | `/api/v1/calendar/events` | 登录 | 日历事件（Query: startDate/endDate/projectId/assigneeId/mine=1） | FR-CAL-001 |
 
@@ -330,4 +329,4 @@
 
 ---
 
-> **文档版本**: v1.1 | **作者**: 王青云 | **创建日期**: 2026-06-17 | 关联 PRD: [workbit-prd.md](./workbit-prd.md)（v4.5）
+> **文档版本**: v1.1 | **作者**: 王青云 | **创建日期**: 2026-06-17 | 关联 PRD: [workbit-prd.md](./workbit-prd.md)（v4.6）
