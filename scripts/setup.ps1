@@ -1,4 +1,4 @@
-Write-Host "=== PM System Setup ===" -ForegroundColor Cyan
+Write-Host "=== Workbit Setup ===" -ForegroundColor Cyan
 Write-Host ""
 
 Write-Host "1. Installing dependencies..." -ForegroundColor Yellow
