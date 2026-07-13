@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>立项追踪 · DID 数字身份模块升级 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="approval-result" data-crumb="审批中心 / 立项追踪">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content" style="max-width:760px">
+
+      <div class="page-head">
+        <div>
+                    <h1>立项追踪</h1>
+          <div class="desc">DID 数字身份模块升级 · 责任链路全程可见</div>
+        </div>
+      </div>
+
+      <!-- 提交结果 -->
+      <div class="card section" style="text-align:center;padding:32px 24px">
+        <div style="width:52px;height:52px;border-radius:var(--r-full);background:var(--accent-subtle);color:var(--accent);display:grid;place-items:center;margin:0 auto 16px"><i data-lucide="send" style="width:24px;height:24px"></i></div>
+        <h2 style="font-size:20px;font-weight:600">项目已提交，等待审批</h2>
+        <p class="t-sec t-sm mt-2">DID 数字身份模块升级 · 发起人 赵静 · 提交于 06-29 14:20</p>
+        <div class="flex gap-2" style="justify-content:center;margin-top:18px">
+          <span class="tag t-pending_approval"><span class="dot"></span>L2 审批中</span>
+          <span class="pill">数字身份(DID)</span>
+        </div>
+      </div>
+
+      <!-- 三级审批进度 -->
+      <div class="card section">
+        <div class="card-head">
+          <div class="card-title">三级审批进度</div>
+          <span class="t-ter t-xs mono">1 / 3 已通过</span>
+        </div>
+        <div class="card-body" style="padding:28px 24px">
+          <div class="chain" style="justify-content:center">
+            <div class="chain-node done">
+              <div class="chain-circle"><i data-lucide="check" style="width:14px;height:14px"></i></div>
+              <div class="chain-label">L1 部门</div>
+              <div class="chain-name">李志远</div>
+            </div>
+            <div class="chain-line done"></div>
+            <div class="chain-node current">
+              <div class="chain-circle">2</div>
+              <div class="chain-label">L2 上级</div>
+              <div class="chain-name">王部长</div>
+            </div>
+            <div class="chain-line"></div>
+            <div class="chain-node">
+              <div class="chain-circle">3</div>
+              <div class="chain-label">L3 公司</div>
+              <div class="chain-name">王部长</div>
+            </div>
+          </div>
+          <div class="mt-4" style="text-align:center;padding:12px 16px;background:var(--bg-raised);border-radius:var(--r-md)">
+            <div class="t-sm" style="display:flex;align-items:center;justify-content:center;gap:8px">
+              <i data-lucide="clock" style="width:14px;height:14px;color:var(--accent)"></i>
+              当前审批人：<b>王部长</b>（公司最高负责人）
+            </div>
+            <div class="t-ter t-xs mt-2">已等待 4 小时 · 末级通过后项目立项为进行中</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 审批记录 -->
+      <div class="card section">
+        <div class="card-head"><div class="card-title">审批记录</div></div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="tl-item accent">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text"><b>赵静</b> 提交立项申请，进入三级审批链</div>
+                <div class="tl-time">06-29 14:20</div>
+              </div>
+            </div>
+            <div class="tl-item accent">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text"><b>李志远</b> L1 部门负责人审批通过</div>
+                <div class="t-ter t-xs" style="margin-top:4px">意见：符合部门规划，建议推进</div>
+                <div class="tl-time">06-29 16:05</div>
+              </div>
+            </div>
+            <div class="tl-item accent">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text"><b>王部长</b> L2 上级负责人审批中</div>
+                <div class="t-ter t-xs" style="margin-top:4px">当前级 · 已通知审批人</div>
+                <div class="tl-time">进行中</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text t-ter">L3 公司最高负责人待审</div>
+                <div class="tl-time">等待中</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 动作 -->
+      <div class="flex gap-2" style="justify-content:center;margin:24px 0">
+        <a href="dashboard.html" class="btn secondary"><i data-lucide="arrow-left" class="icon"></i>返回工作台</a>
+        <a href="approvals.html" class="btn primary"><i data-lucide="inbox" class="icon"></i>查看审批中心</a>
+      </div>
+
+      <div class="t-ter t-xs" style="text-align:center;padding-bottom:24px;display:flex;align-items:center;justify-content:center;gap:6px">
+        <i data-lucide="info" style="width:12px;height:12px"></i>
+        任一级驳回则项目不立项，状态转为审批驳回（不可恢复），可复制重提
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

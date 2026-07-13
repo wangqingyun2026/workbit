@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>团队统计 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="analytics-team" data-crumb="复盘统计 / 团队统计">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>团队统计</h1>
+          <div class="desc">人均负载、完成率与部门对比，部门负责人及以上可见</div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-analytics-export')"><i data-lucide="download" class="icon"></i>导出</button>
+        </div>
+      </div>
+
+      <div class="metrics section">
+        <div class="metric"><div class="label"><i data-lucide="briefcase" style="width:13px;height:13px"></i>人均负载</div><div class="value">3.8</div><div class="delta">进行中任务/人</div></div>
+        <div class="metric accent"><div class="label"><i data-lucide="check-circle" style="width:13px;height:13px"></i>团队完成率</div><div class="value">78%</div><div class="delta up">较上月 +6%</div></div>
+        <div class="metric"><div class="label"><i data-lucide="users" style="width:13px;height:13px"></i>活跃成员</div><div class="value">6</div></div>
+        <div class="metric"><div class="label"><i data-lucide="building-2" style="width:13px;height:13px"></i>部门数</div><div class="value">3</div></div>
+      </div>
+
+      <div class="col-2-1 section">
+        <div class="card">
+          <div class="card-head"><div class="card-title">成员工时排行</div><span class="t-ter t-xs">本周</span></div>
+          <div class="card-body">
+            <div class="hbar"><span class="lbl">刘洋 · 区块链平台部</span><div class="track"><i style="width:88%"></i></div><span class="val">28.5h</span></div>
+            <div class="hbar"><span class="lbl">陈晓 · 区块链平台部</span><div class="track"><i style="width:72%"></i></div><span class="val">23h</span></div>
+            <div class="hbar"><span class="lbl">赵静 · 数字身份部</span><div class="track"><i style="width:60%"></i></div><span class="val">19h</span></div>
+            <div class="hbar"><span class="lbl">李志远 · 产品研发中心</span><div class="track"><i style="width:45%"></i></div><span class="val">14.5h</span></div>
+            <div class="hbar"><span class="lbl">张明 · 区块链平台部</span><div class="track"><i style="width:35%"></i></div><span class="val">11h</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">部门完成率对比</div></div>
+          <div class="card-body">
+            <div class="hbar"><span class="lbl">区块链平台部</span><div class="track"><i style="width:82%;background:linear-gradient(90deg,var(--success),var(--accent))"></i></div><span class="val" style="color:var(--success)">82%</span></div>
+            <div class="hbar"><span class="lbl">数字身份部</span><div class="track"><i style="width:75%"></i></div><span class="val">75%</span></div>
+            <div class="hbar"><span class="lbl">产品研发中心</span><div class="track"><i style="width:68%"></i></div><span class="val">68%</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-analytics-export">
+  <div class="modal-head"><h3><i data-lucide="download" style="width:16px;height:16px;color:var(--accent)"></i>导出团队数据</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="row-2">
+      <div class="field" style="margin:0"><label>格式</label><select class="select"><option>csv</option><option>json</option></select></div>
+      <div class="field" style="margin:0"><label>时间范围</label><select class="select"><option>本周</option><option selected>本月</option></select></div>
+    </div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>部门负责人及以上可导出团队数据</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-analytics-export');toast('导出已生成','success')">确认导出</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

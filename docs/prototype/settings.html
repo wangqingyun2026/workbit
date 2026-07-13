@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>设置 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="settings" data-crumb="设置">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>设置</h1>
+          <div class="desc">产品线、系统配置与通知偏好</div>
+        </div>
+        <div class="actions">
+          <a href="settings-files.html" class="btn secondary"><i data-lucide="folder" class="icon"></i>文件管理</a>
+          <a href="profile.html" class="btn secondary"><i data-lucide="user" class="icon"></i>个人资料</a>
+        </div>
+      </div>
+
+      <div class="tabs" data-tab-group="set">
+        <div class="tab active" data-tab="pline"><i data-lucide="tag" style="width:14px;height:14px"></i>产品线</div>
+        <div class="tab" data-tab="config"><i data-lucide="settings-2" style="width:14px;height:14px"></i>系统配置</div>
+        <div class="tab" data-tab="pref"><i data-lucide="bell" style="width:14px;height:14px"></i>通知偏好</div>
+      </div>
+
+      <!-- 产品线 -->
+      <div data-tab-content="pline" data-group="set" class="card">
+        <div class="card-head">
+          <div class="card-title">产品线标签</div>
+          <a href="settings-product-lines.html" class="btn primary sm"><i data-lucide="settings" class="icon"></i>完整管理</a>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>产品线</th><th>关联项目</th><th>创建时间</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td><b>区块链底层平台</b></td><td class="mono">3</td><td class="mono">2026-02-10</td><td><span class="tag t-completed"><span class="dot"></span>启用</span></td><td><button class="btn ghost sm">编辑</button></td></tr>
+              <tr><td><b>数字身份(DID)</b></td><td class="mono">2</td><td class="mono">2026-02-12</td><td><span class="tag t-completed"><span class="dot"></span>启用</span></td><td><button class="btn ghost sm">编辑</button></td></tr>
+              <tr><td><b>政务链解决方案</b></td><td class="mono">3</td><td class="mono">2026-02-15</td><td><span class="tag t-completed"><span class="dot"></span>启用</span></td><td><button class="btn ghost sm">编辑</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 系统配置 -->
+      <div data-tab-content="config" data-group="set" class="card hide">
+        <div class="card-head"><div class="card-title">系统配置</div><button class="btn secondary sm" onclick="openModal('modal-sysconfig-edit')"><i data-lucide="pencil" class="icon"></i>编辑</button></div>
+        <div class="card-body" style="gap:0">
+          <div class="kv"><span class="k">应用名称</span><span class="v mono">Workbit</span></div>
+          <div class="kv"><span class="k">默认通知通道</span><span class="v">站内 + 飞书 (both)</span></div>
+          <div class="kv"><span class="k">会话有效期</span><span class="v mono">7 天 (JWT)</span></div>
+          <div class="kv"><span class="k">密码策略</span><span class="v mono">bcrypt</span></div>
+          <div class="kv"><span class="k">数据保留</span><span class="v">操作日志 180 天</span></div>
+          <div class="kv"><span class="k">数据上链</span><span class="v">敏感数据哈希上链，原文链下</span></div>
+        </div>
+        <div class="card-foot compact"><span class="t-ter t-xs">仅 system_admin 可修改</span><button class="btn primary sm" onclick="toast('配置已保存','success')">保存</button></div>
+      </div>
+
+      <!-- 通知偏好 -->
+      <div data-tab-content="pref" data-group="set" class="hide">
+        <div class="card section">
+          <div class="card-head"><div class="card-title">任务标签管理</div><button class="btn secondary sm" onclick="openModal('modal-tag-manage')"><i data-lucide="tag" class="icon"></i>管理标签</button></div>
+          <div class="card-body"><div class="t-sm t-sec" style="line-height:1.6">任务标签用于分类与筛选，被任务引用的标签不可删除。</div></div>
+        </div>
+        <div class="card section">
+          <div class="card-head"><div class="card-title">飞书推送</div></div>
+          <div class="card-body">
+            <div class="kv"><span class="k">飞书 Webhook</span><span class="v"><span class="tag t-completed"><span class="dot"></span>已配置</span></span></div>
+            <div class="kv"><span class="k">推送频率</span><span class="v">实时</span></div>
+            <div class="kv"><span class="k">免打扰</span><span class="v mono">22:00 - 08:00</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">按类型订阅</div><div class="card-sub">勾选后该类型同时推送飞书</div></div>
+          <div class="card-body" style="gap:12px">
+            <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px"><span class="flex center gap-2"><i data-lucide="folder-check" style="width:15px;height:15px;color:var(--accent)"></i>项目审批结果</span><input type="checkbox" checked /></label>
+            <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px"><span class="flex center gap-2"><i data-lucide="check-square" style="width:15px;height:15px;color:#c4b5fd"></i>任务审核结果</span><input type="checkbox" checked /></label>
+            <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px"><span class="flex center gap-2"><i data-lucide="user-plus" style="width:15px;height:15px;color:#93c5fd"></i>任务指派</span><input type="checkbox" checked /></label>
+            <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px"><span class="flex center gap-2"><i data-lucide="info" style="width:15px;height:15px;color:var(--text-tertiary)"></i>系统通知</span><input type="checkbox" /></label>
+            <div class="flex gap-2 mt-2"><button class="btn primary sm" onclick="toast('偏好已保存','success')">保存</button><button class="btn ghost sm">取消</button></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal lg" id="modal-sysconfig-edit">
+  <div class="modal-head"><h3><i data-lucide="settings-2" style="width:16px;height:16px;color:var(--accent)"></i>编辑系统配置</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>应用名称</label><input class="input" value="Workbit" /></div>
+    <div class="field" style="margin-top:12px"><label>飞书 Webhook</label><input class="input mono" type="password" value="********" /><div class="helper">敏感配置，保存后脱敏显示</div></div>
+    <div class="row-2" style="margin-top:12px">
+      <div class="field" style="margin:0"><label>审批 SLA (h)</label><input class="input mono" type="number" value="24" /></div>
+      <div class="field" style="margin:0"><label>默认通知通道</label><select class="select"><option>站内</option><option>飞书</option><option selected>站内 + 飞书</option></select></div>
+    </div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>全量保存，Redis 缓存将刷新</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-sysconfig-edit');toast('配置已保存','success','Redis 缓存已刷新')">保存</button></div>
+</div>
+<div class="modal lg" id="modal-tag-manage">
+  <div class="modal-head"><h3><i data-lucide="tag" style="width:16px;height:16px;color:var(--accent)"></i>任务标签管理</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="flex gap-2 mb-3 wrap">
+      <span class="tag neutral">合约 <button class="t-ter" onclick="toast('编辑标签','info')" style="margin-left:4px;background:none;border:none;cursor:pointer">编辑</button></span>
+      <span class="tag neutral">后端 <button class="t-ter" onclick="toast('编辑标签','info')" style="margin-left:4px;background:none;border:none;cursor:pointer">编辑</button></span>
+      <span class="tag neutral">前端 <button class="t-ter" onclick="toast('编辑标签','info')" style="margin-left:4px;background:none;border:none;cursor:pointer">编辑</button></span>
+      <span class="tag accent">P0 <button class="t-ter" onclick="toast('编辑标签','info')" style="margin-left:4px;background:none;border:none;cursor:pointer">编辑</button></span>
+      <span class="tag neutral">安全 <button class="t-ter" onclick="toast('编辑标签','info')" style="margin-left:4px;background:none;border:none;cursor:pointer">编辑</button></span>
+      <span class="tag neutral">联调 <button class="t-ter" onclick="toast('编辑标签','info')" style="margin-left:4px;background:none;border:none;cursor:pointer">编辑</button></span>
+      <button class="btn ghost sm" onclick="closeModal('modal-tag-manage');openModal('modal-tag-create')"><i data-lucide="plus" class="icon"></i>新建</button>
+    </div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>被任务引用的标签不可删除，可编辑名称与颜色</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>关闭</button></div>
+</div>
+<div class="modal" id="modal-tag-create">
+  <div class="modal-head"><h3><i data-lucide="plus-circle" style="width:16px;height:16px;color:var(--accent)"></i>新建标签</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>名称 <span class="req">*</span></label><input class="input" data-validate="req" placeholder="如：测试" /><div class="error-text">请填写名称</div></div>
+    <div class="field" style="margin-top:12px"><label>颜色</label><input class="input mono" type="color" value="#6366f1" style="width:48px;height:36px;padding:2px" /></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-tag-create');toast('标签已创建','success')">创建</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

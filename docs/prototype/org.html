@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>组织架构 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+<style>
+.tree ul{list-style:none;margin:0;padding-left:22px}
+.tree>ul{padding-left:0}
+.tree .tn{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:var(--r-md);cursor:pointer;font-size:13px;color:var(--text-secondary);transition:background .12s,color .12s}
+.tree .tn:hover{background:var(--bg-hover);color:var(--text-primary)}
+.tree .tn.selected{background:var(--accent-subtle);color:#c7d2fe}
+.tree .chev{width:14px;height:14px;color:var(--text-tertiary);transition:transform .15s;flex-shrink:0}
+.tree li:not(.collapsed)>.tn .chev{transform:rotate(90deg)}
+.tree li.collapsed>ul{display:none}
+.tree .leaf-spacer{width:14px;flex-shrink:0}
+.role-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px}
+.role-card .rc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.role-card .rc-name{font-size:14px;font-weight:600}
+.role-card .rc-code{font-family:var(--font-mono);font-size:11px;color:var(--accent);background:var(--accent-subtle);padding:2px 8px;border-radius:var(--r-full)}
+.role-card .rc-duty{font-size:12.5px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px}
+.role-card .rc-meta{display:flex;gap:16px;font-size:11.5px;color:var(--text-tertiary);padding-top:10px;border-top:1px solid var(--divider)}
+.role-card .rc-meta b{color:var(--text-secondary);font-weight:500}
+</style>
+</head>
+<body data-page="org" data-crumb="组织架构">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>组织架构</h1>
+          <div class="desc">部门层级、用户与角色权限，上级可见下级数据</div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-new-dept')"><i data-lucide="git-fork" class="icon"></i>新建部门</button>
+          <button class="btn primary" onclick="openModal('modal-invite-user')"><i data-lucide="user-plus" class="icon"></i>邀请用户</button>
+        </div>
+      </div>
+
+      <div class="tabs" data-tab-group="org">
+        <div class="tab active" data-tab="dept"><i data-lucide="network" style="width:14px;height:14px"></i>部门架构</div>
+        <div class="tab" data-tab="user"><i data-lucide="users" style="width:14px;height:14px"></i>用户管理</div>
+        <div class="tab" data-tab="role"><i data-lucide="shield-check" style="width:14px;height:14px"></i>角色权限</div>
+      </div>
+
+      <!-- 部门架构 -->
+      <div data-tab-content="dept" data-group="org">
+        <div class="col-2-1">
+          <div class="card">
+            <div class="card-head"><div class="card-title">部门树</div><span class="pill">3 部门 · 6 成员</span></div>
+            <div class="card-body">
+              <div class="tree">
+                <ul>
+                  <li>
+                    <div class="tn" data-toggle><i data-lucide="chevron-right" class="chev"></i><i data-lucide="building-2" style="width:14px;height:14px"></i>总公司 <span class="t-ter t-xs">· 1 成员</span></div>
+                    <ul>
+                      <li>
+                        <div class="tn" data-toggle><i data-lucide="chevron-right" class="chev"></i><i data-lucide="building-2" style="width:14px;height:14px"></i>产品研发中心 <span class="t-ter t-xs">· 1 成员</span></div>
+                        <ul>
+                          <li><a href="dept-detail.html" class="tn selected"><span class="leaf-spacer"></span><i data-lucide="circle-dot" style="width:12px;height:12px;color:var(--accent)"></i>区块链平台部 <span class="t-ter t-xs">· 3 成员</span></a></li>
+                          <li><a href="dept-detail.html" class="tn"><span class="leaf-spacer"></span><i data-lucide="circle" style="width:12px;height:12px"></i>数字身份部 <span class="t-ter t-xs">· 1 成员</span></a></li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">部门详情</div><span class="tag accent"><span class="dot"></span>选中</span></div>
+            <div class="card-body" style="gap:0">
+              <div class="kv"><span class="k">部门名称</span><span class="v">区块链平台部</span></div>
+              <div class="kv"><span class="k">层级 path</span><span class="v mono">/1/1/</span></div>
+              <div class="kv"><span class="k">上级部门</span><span class="v">产品研发中心</span></div>
+              <div class="kv"><span class="k">负责人</span><span class="v">张明</span></div>
+              <div class="kv"><span class="k">成员数</span><span class="v mono">3</span></div>
+              <div class="kv"><span class="k">创建时间</span><span class="v mono">2026-03-12</span></div>
+            </div>
+            <div class="card-foot compact">
+              <span class="t-ter t-xs">path 用于 org-scope 数据权限回溯</span>
+              <a href="dept-detail.html" class="btn ghost sm"><i data-lucide="arrow-right" class="icon"></i>查看完整</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 用户管理 -->
+      <div data-tab-content="user" data-group="org" class="hide">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">用户列表</div>
+            <div class="search" style="max-width:240px;padding:6px 10px">
+              <i data-lucide="search" style="width:14px;height:14px;color:var(--text-tertiary)"></i>
+              <input placeholder="搜索姓名 / 邮箱" />
+            </div>
+          </div>
+          <div class="card-body" style="padding:0;overflow-x:auto">
+            <table class="table">
+              <thead><tr><th>姓名</th><th>部门</th><th>角色</th><th>状态</th><th>邮箱</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td><b>王部长</b></td><td>总公司</td><td>公司最高负责人</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">wang@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+                <tr><td><b>李志远</b></td><td>产品研发中心</td><td>部门负责人</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">li.zy@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+                <tr><td><b>张明</b></td><td>区块链平台部</td><td>部门负责人</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">zhang.m@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+                <tr><td><b>陈晓</b></td><td>区块链平台部</td><td>项目负责人</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">chen.x@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+                <tr><td><b>刘洋</b></td><td>区块链平台部</td><td>普通成员</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">liu.y@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+                <tr><td><b>赵静</b></td><td>数字身份部</td><td>普通成员</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">zhao.j@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+                <tr><td><b>系统管理员</b></td><td class="t-ter">-</td><td>系统管理员</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">admin@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 角色权限 -->
+      <div data-tab-content="role" data-group="org" class="hide">
+        <div class="flex between center mb-4">
+          <span class="t-ter t-xs">5 角色 × 22 权限码摘要</span>
+          <a href="roles.html" class="btn secondary sm"><i data-lucide="shield-check" class="icon"></i>查看完整矩阵</a>
+        </div>
+        <div class="grid grid-2">
+          <div class="role-card">
+            <div class="rc-head"><div class="rc-name">公司最高负责人</div><span class="rc-code">company_head</span></div>
+            <div class="rc-duty">公司级立项终审（L3）、全局跨部门指派与审核，全部 22 权限码自然放行。</div>
+            <div class="rc-meta"><span><b>权限码</b> 22 / 22</span><span><b>数据范围</b> 全部</span></div>
+          </div>
+          <div class="role-card">
+            <div class="rc-head"><div class="rc-name">系统管理员</div><span class="rc-code">system_admin</span></div>
+            <div class="rc-duty">组织架构 / 权限 / 审计运维，13 码运维子集，不执行业务写操作。</div>
+            <div class="rc-meta"><span><b>权限码</b> 13 / 22</span><span><b>数据范围</b> 全部（审计只读）</span></div>
+          </div>
+          <div class="role-card">
+            <div class="rc-head"><div class="rc-name">部门负责人</div><span class="rc-code">dept_leader</span></div>
+            <div class="rc-duty">本部门及下级部门的管理与审批，立项 L1/L2 审批人。</div>
+            <div class="rc-meta"><span><b>权限码</b> 11 / 22</span><span><b>数据范围</b> 本部门 + 下级</span></div>
+          </div>
+          <div class="role-card">
+            <div class="rc-head"><div class="rc-name">项目负责人</div><span class="rc-code">project_owner</span></div>
+            <div class="rc-duty">项目内全部任务 / 成员 / 审核的终审与编排，任务审核终审人。</div>
+            <div class="rc-meta"><span><b>权限码</b> 11 / 22</span><span><b>数据范围</b> 所负责项目</span></div>
+          </div>
+          <div class="role-card">
+            <div class="rc-head"><div class="rc-name">普通成员</div><span class="rc-code">member</span></div>
+            <div class="rc-duty">执行被指派任务，可发起项目创建（走三级审批），不可指派 / 审核 / 删除。</div>
+            <div class="rc-meta"><span><b>权限码</b> 7 / 22</span><span><b>数据范围</b> 本人相关</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-new-dept">
+  <div class="modal-head"><h3><i data-lucide="git-fork" style="width:16px;height:16px;color:var(--accent)"></i>新建部门</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>部门名称 <span class="req">*</span></label><input class="input" data-validate="req" placeholder="如：区块链平台部" /><div class="error-text">请填写部门名称</div></div>
+    <div class="field"><label>上级部门</label><select class="select"><option>总公司</option><option selected>产品研发中心</option><option>区块链平台部</option></select></div>
+    <div class="field"><label>负责人</label><select class="select"><option>张明</option><option>陈晓</option></select><div class="helper">可后续指派</div></div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>新建后 path 自动按上级层级生成</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-new-dept');toast('部门已创建','success')">创建</button></div>
+</div>
+<div class="modal" id="modal-invite-user">
+  <div class="modal-head"><h3><i data-lucide="user-plus" style="width:16px;height:16px;color:var(--accent)"></i>邀请用户</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>邮箱 <span class="req">*</span></label><input class="input" type="email" data-validate="req email" placeholder="user@company.com" /><div class="error-text">请输入合法邮箱</div></div>
+    <div class="field"><label>姓名 <span class="req">*</span></label><input class="input" data-validate="req" placeholder="姓名" /><div class="error-text">请填写姓名</div></div>
+    <div class="row-2">
+      <div class="field"><label>部门</label><select class="select"><option>总公司</option><option>产品研发中心</option><option selected>区块链平台部</option><option>数字身份部</option></select></div>
+      <div class="field"><label>系统角色</label><select class="select"><option selected>普通成员</option><option>项目负责人</option><option>部门负责人</option></select></div>
+    </div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>邀请将发送登录链接至邮箱，用户首次登录设置密码</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-invite-user');toast('邀请已发送','success')">发送邀请</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.tree .tn[data-toggle]').forEach(function(tn){
+    tn.addEventListener('click',function(e){e.stopPropagation();tn.parentElement.classList.toggle('collapsed');});
+  });
+  document.querySelectorAll('.tree .tn[data-select]').forEach(function(tn){
+    tn.addEventListener('click',function(e){e.stopPropagation();document.querySelectorAll('.tree .tn.selected').forEach(function(s){s.classList.remove('selected');});tn.classList.add('selected');});
+  });
+});
+</script>
+</body>
+</html>

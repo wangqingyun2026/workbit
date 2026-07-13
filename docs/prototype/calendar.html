@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>日历 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+<style>
+.cal{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border);background:var(--bg-sidebar)}
+.cal-dow div{padding:10px;text-align:center;font-size:11px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.04em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(96px,1fr)}
+.cal-cell{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 8px;display:flex;flex-direction:column;gap:4px;min-height:96px;position:relative}
+.cal-cell:nth-child(7n){border-right:none}
+.cal-cell .dnum{font-size:12px;color:var(--text-secondary);font-weight:500}
+.cal-cell.muted .dnum{color:var(--text-disabled)}
+.cal-cell.today{background:var(--accent-subtle)}
+.cal-cell.today .dnum{color:var(--accent);font-weight:700}
+.cal-ev{font-size:10.5px;padding:2px 6px;border-radius:var(--r-sm);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;display:flex;align-items:center;gap:4px}
+.cal-ev i{width:10px;height:10px;flex-shrink:0}
+.cal-more{font-size:10px;color:var(--text-tertiary);padding:0 4px}
+</style>
+</head>
+<body data-page="calendar" data-crumb="日历">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>日历</h1>
+          <div class="desc">任务按截止日排布，色条按状态着色</div>
+        </div>
+        <div class="actions">
+          <div class="tabs sub" style="margin:0">
+            <div class="tab active">月</div>
+            <a href="calendar-week.html" class="tab">周</a>
+            <a href="calendar-day.html" class="tab">日</a>
+          </div>
+          <div class="flex gap-2" style="align-items:center">
+            <button class="btn-icon" onclick="toast('上一月','info')"><i data-lucide="chevron-left"></i></button>
+            <span class="fw-600" style="font-size:14px;min-width:96px;text-align:center">2026 年 6 月</span>
+            <button class="btn-icon" onclick="toast('下一月','info')"><i data-lucide="chevron-right"></i></button>
+            <button class="btn secondary sm" onclick="toast('已跳转到今天','info')">今天</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 着色维度 -->
+      <div class="flex between wrap gap-2 mb-4">
+        <div class="flex gap-2 wrap" style="align-items:center">
+          <span class="t-ter t-xs">着色维度</span>
+          <span class="pill" style="border-color:var(--accent);color:#c7d2fe;background:var(--accent-subtle)">按状态</span>
+          <span class="pill" onclick="toast('演示：切换为按优先级着色','info')">按优先级</span>
+          <span class="pill" onclick="toast('演示：切换为按项目着色','info')">按项目</span>
+        </div>
+        <div class="flex gap-2 wrap" style="align-items:center">
+          <span class="t-ter t-xs">显示</span>
+          <span class="flex center gap-2 t-xs"><span class="status-dot" style="background:var(--task-in-progress)"></span>进行中</span>
+          <span class="flex center gap-2 t-xs"><span class="status-dot" style="background:var(--task-pending)"></span>待处理</span>
+          <span class="flex center gap-2 t-xs"><span class="status-dot" style="background:var(--task-in-review)"></span>待验收</span>
+          <span class="flex center gap-2 t-xs"><span class="status-dot" style="background:var(--task-completed)"></span>已完成</span>
+          <span class="flex center gap-2 t-xs"><span class="status-dot" style="background:var(--task-paused)"></span>已暂停</span>
+          <span class="flex center gap-2 t-xs"><span class="status-dot" style="background:var(--task-pending-approval)"></span>待审核</span>
+        </div>
+      </div>
+
+      <div class="cal">
+        <div class="cal-dow"><div>周日</div><div>周一</div><div>周二</div><div>周三</div><div>周四</div><div>周五</div><div>周六</div></div>
+        <div class="cal-grid">
+          <!-- Row1 -->
+          <div class="cal-cell muted"><span class="dnum">31</span></div>
+          <div class="cal-cell"><span class="dnum">1</span></div>
+          <div class="cal-cell"><span class="dnum">2</span></div>
+          <div class="cal-cell"><span class="dnum">3</span></div>
+          <div class="cal-cell"><span class="dnum">4</span></div>
+          <div class="cal-cell"><span class="dnum">5</span></div>
+          <div class="cal-cell"><span class="dnum">6</span></div>
+          <!-- Row2 -->
+          <div class="cal-cell"><span class="dnum">7</span></div>
+          <div class="cal-cell"><span class="dnum">8</span></div>
+          <div class="cal-cell"><span class="dnum">9</span></div>
+          <div class="cal-cell"><span class="dnum">10</span><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-in-progress)">共识引擎重构启动</a></div>
+          <div class="cal-cell"><span class="dnum">11</span></div>
+          <div class="cal-cell"><span class="dnum">12</span><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-unplanned)">跨链网关协议文档</a></div>
+          <div class="cal-cell"><span class="dnum">13</span></div>
+          <!-- Row3 -->
+          <div class="cal-cell"><span class="dnum">14</span></div>
+          <div class="cal-cell"><span class="dnum">15</span></div>
+          <div class="cal-cell"><span class="dnum">16</span></div>
+          <div class="cal-cell"><span class="dnum">17</span></div>
+          <div class="cal-cell"><span class="dnum">18</span><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-in-progress)">虚拟机升级编码</a></div>
+          <div class="cal-cell"><span class="dnum">19</span></div>
+          <div class="cal-cell"><span class="dnum">20</span><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-in-review)">分页 BUG 提交验收</a></div>
+          <!-- Row4 -->
+          <div class="cal-cell"><span class="dnum">21</span></div>
+          <div class="cal-cell"><span class="dnum">22</span></div>
+          <div class="cal-cell"><span class="dnum">23</span></div>
+          <div class="cal-cell"><span class="dnum">24</span></div>
+          <div class="cal-cell"><span class="dnum">25</span><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-in-progress)">需求规格说明书</a></div>
+          <div class="cal-cell"><span class="dnum">26</span></div>
+          <div class="cal-cell"><span class="dnum">27</span><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-completed)">性能压测报告完成</a></div>
+          <!-- Row5 -->
+          <div class="cal-cell"><span class="dnum">28</span><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-pending)">存证合约开发</a></div>
+          <div class="cal-cell"><span class="dnum">29</span></div>
+          <div class="cal-cell today"><span class="dnum">30</span><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-in-progress)"><i data-lucide="alert-triangle"></i>凭证签发逾期</a><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-paused)">P2P 联调暂停</a></div>
+          <div class="cal-cell muted"><span class="dnum">1</span></div>
+          <div class="cal-cell muted"><span class="dnum">2</span><a class="cal-ev" draggable="true" onclick="openModal('modal-calendar-task-quickview')" style="background:var(--task-pending)">节点发现实现</a></div>
+          <div class="cal-cell muted"><span class="dnum">3</span></div>
+          <div class="cal-cell muted"><span class="dnum">4</span></div>
+        </div>
+      </div>
+
+      <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:12px;height:12px"></i>点击色条预览任务，拖拽色条跨日改期；逾期任务带警示图标</div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-calendar-task-quickview">
+  <div class="modal-head"><h3><i data-lucide="calendar" style="width:16px;height:16px;color:var(--accent)"></i>任务预览</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="flex center gap-2 mb-2"><span style="font-size:15px;font-weight:600">v2.0 共识引擎重构</span><span class="tag t-in_progress"><span class="dot"></span>进行中</span></div>
+    <div class="t-ter t-xs mb-3">SBP 共享区块链平台 v2.0 · 负责人 刘洋</div>
+    <div style="gap:0">
+      <div class="kv"><span class="k">截止</span><span class="v mono">06-28</span></div>
+      <div class="kv"><span class="k">优先级</span><span class="v"><span class="tag p-high"><span class="dot"></span>高</span></span></div>
+      <div class="kv"><span class="k">工时</span><span class="v mono">8h / 6h</span></div>
+      <div class="kv"><span class="k">进度</span><span class="v mono">75%</span></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>关闭</button><a href="task-detail.html" class="btn primary"><i data-lucide="external-link" class="icon"></i>查看详情</a></div>
+</div>
+<div class="modal" id="modal-calendar-reschedule">
+  <div class="modal-head"><h3><i data-lucide="calendar-clock" style="width:16px;height:16px;color:var(--accent)"></i>拖拽改期</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="t-sm mb-3">将任务 <b>v2.0 共识引擎重构</b> 的截止日改为 <b class="mono t-acc" id="reschedule-target">06-28</b>？</div>
+    <div class="field" style="margin:0"><label>改期原因（选填）</label><input class="input" placeholder="如：依赖未就绪" /></div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>非负责人或无编辑权不可改期；改期将通知关注者与协作人</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-calendar-reschedule');toast('截止日已更新','success','已通知关注者')">确认改期</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.cal-ev').forEach(function(ev){
+    ev.addEventListener('dragstart',function(e){e.dataTransfer.setData('text','');window._dragEv=ev;});
+  });
+  document.querySelectorAll('.cal-cell').forEach(function(c){
+    c.addEventListener('dragover',function(e){e.preventDefault();c.style.outline='2px dashed var(--accent)';c.style.outlineOffset='-4px';});
+    c.addEventListener('dragleave',function(){c.style.outline='';});
+    c.addEventListener('drop',function(e){
+      e.preventDefault();c.style.outline='';
+      if(!window._dragEv)return;
+      var tgt=c.querySelector('.dnum');if(tgt){var d=tgt.textContent.padStart(2,'0');document.getElementById('reschedule-target').textContent='06-'+d;}
+      openModal('modal-calendar-reschedule');
+      window._dragEv=null;
+    });
+  });
+});
+</script>
+<script src="app.js" defer></script>
+</body>
+</html>

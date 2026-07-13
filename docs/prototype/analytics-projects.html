@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>项目统计 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="analytics-projects" data-crumb="复盘统计 / 项目统计">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>项目统计</h1>
+          <div class="desc">各项目进度、工时与完成率，点击下钻单项目</div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-analytics-export')"><i data-lucide="download" class="icon"></i>导出</button>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-head"><div class="card-title">项目进度对比</div></div>
+        <div class="card-body">
+          <a href="analytics-project-detail.html" class="hbar" style="text-decoration:none">
+            <span class="lbl">政务链存证溯源系统</span>
+            <div class="track"><i style="width:62%"></i></div>
+            <span class="val">62%</span>
+          </a>
+          <a href="analytics-project-detail.html" class="hbar" style="text-decoration:none">
+            <span class="lbl">SBP 共享区块链平台 v2.0</span>
+            <div class="track"><i style="width:45%"></i></div>
+            <span class="val">45%</span>
+          </a>
+          <a href="analytics-project-detail.html" class="hbar" style="text-decoration:none">
+            <span class="lbl">DID 数字身份模块升级</span>
+            <div class="track"><i style="width:18%;background:var(--task-pending-approval)"></i></div>
+            <span class="val" style="color:var(--task-pending-approval)">待审</span>
+          </a>
+          <a href="analytics-project-detail.html" class="hbar" style="text-decoration:none">
+            <span class="lbl">跨链网关原型验证</span>
+            <div class="track"><i style="width:100%;background:var(--success)"></i></div>
+            <span class="val" style="color:var(--success)">100%</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">项目明细</div></div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>项目</th><th>状态</th><th>任务数</th><th>完成率</th><th>工时</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td><b>政务链存证溯源系统</b></td><td><span class="tag t-in_progress"><span class="dot"></span>进行中</span></td><td class="mono">8</td><td class="mono">62%</td><td class="mono">42h</td><td><a href="analytics-project-detail.html" class="btn ghost sm">下钻</a></td></tr>
+              <tr><td><b>SBP 共享区块链平台 v2.0</b></td><td><span class="tag t-in_progress"><span class="dot"></span>进行中</span></td><td class="mono">10</td><td class="mono">33%</td><td class="mono">28h</td><td><a href="analytics-project-detail.html" class="btn ghost sm">下钻</a></td></tr>
+              <tr><td><b>DID 数字身份模块升级</b></td><td><span class="tag t-pending_approval"><span class="dot"></span>待审批</span></td><td class="mono">2</td><td class="mono t-ter">-</td><td class="mono t-ter">-</td><td><a href="analytics-project-detail.html" class="btn ghost sm">下钻</a></td></tr>
+              <tr><td><b>跨链网关原型验证</b></td><td><span class="tag t-completed"><span class="dot"></span>已完成</span></td><td class="mono">6</td><td class="mono">100%</td><td class="mono">36h</td><td><a href="analytics-project-detail.html" class="btn ghost sm">下钻</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-analytics-export">
+  <div class="modal-head"><h3><i data-lucide="download" style="width:16px;height:16px;color:var(--accent)"></i>导出数据</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="row-2">
+      <div class="field" style="margin:0"><label>格式</label><select class="select"><option>csv</option><option>json</option></select></div>
+      <div class="field" style="margin:0"><label>时间范围</label><select class="select"><option>本月</option><option>近 3 个月</option></select></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-analytics-export');toast('导出已生成','success')">确认导出</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

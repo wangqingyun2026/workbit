@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>新建任务 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="task-new" data-crumb="任务 / 新建">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>新建任务</h1>
+          <div class="desc">任务须归属项目，非项目负责人创建进入待审核</div>
+        </div>
+      </div>
+
+      <div class="col-2-1">
+        <form id="task-new-form" class="card" style="padding:24px" autocomplete="off">
+          <div class="field">
+            <label>所属项目 <span class="req">*</span></label>
+            <select class="select" data-validate="req">
+              <option value="">请选择</option>
+              <option selected>SBP 共享区块链平台 v2.0</option>
+              <option>政务链存证溯源系统</option>
+              <option>DID 数字身份模块升级</option>
+            </select>
+            <div class="error-text">请选择所属项目</div>
+          </div>
+
+          <div class="field">
+            <label>任务标题 <span class="req">*</span></label>
+            <input class="input" data-validate="req" placeholder="简明描述任务目标（1-200 字）" />
+            <div class="error-text">请填写任务标题</div>
+          </div>
+
+          <div class="field">
+            <label>描述</label>
+            <textarea class="textarea" placeholder="任务背景、验收标准（≤5000 字）"></textarea>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>优先级</label>
+              <select class="select"><option>低</option><option selected>中</option><option>高</option><option>紧急</option></select>
+            </div>
+            <div class="field">
+              <label>负责人</label>
+              <select class="select"><option>刘洋</option><option>赵静</option><option>陈晓</option><option>待认领</option></select>
+              <div class="helper">可搜索项目成员（combobox）</div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>截止日期</label>
+              <input class="input" type="date" />
+              <div class="helper">不早于今天</div>
+            </div>
+            <div class="field">
+              <label>预估工时 (h)</label>
+              <input class="input mono" type="number" step="0.5" min="0.1" placeholder="0.5" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>父任务</label>
+            <select class="select"><option value="">无（顶级任务）</option><option>v2.0 共识引擎重构</option><option>智能合约虚拟机升级</option></select>
+            <div class="helper">同项目内，最多 3 层嵌套</div>
+          </div>
+
+          <div class="flex gap-2 mt-4" style="border-top:1px solid var(--border);padding-top:16px">
+            <a href="tasks.html" class="btn secondary">取消</a>
+            <button type="submit" class="btn primary"><i data-lucide="plus" class="icon"></i>创建任务</button>
+          </div>
+        </form>
+
+        <div>
+          <div class="card section">
+            <div class="card-head"><div class="card-title">创建规则</div></div>
+            <div class="card-body">
+              <div class="t-sm t-sec" style="line-height:1.7">
+                <div class="flex gap-2 mb-3"><i data-lucide="check" style="width:14px;height:14px;color:var(--success);flex-shrink:0;margin-top:3px"></i><span>项目负责人创建：免审，直接进入未排期</span></div>
+                <div class="flex gap-2 mb-3"><i data-lucide="clock" style="width:14px;height:14px;color:var(--warning);flex-shrink:0;margin-top:3px"></i><span>非项目负责人创建：进入待审核，项目负责人通过后转未排期</span></div>
+                <div class="flex gap-2 mb-3"><i data-lucide="users" style="width:14px;height:14px;color:var(--info);flex-shrink:0;margin-top:3px"></i><span>指派经 org-scope + canAssignTo 校验，跨部门指派需上级权限</span></div>
+                <div class="flex gap-2"><i data-lucide="alert-triangle" style="width:14px;height:14px;color:var(--danger);flex-shrink:0;margin-top:3px"></i><span>越权指派返回 403，非项目成员返回 400</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">字段约束</div></div>
+            <div class="card-body" style="gap:0">
+              <div class="kv"><span class="k">标题</span><span class="v">1-200 字</span></div>
+              <div class="kv"><span class="k">描述</span><span class="v">≤5000 字</span></div>
+              <div class="kv"><span class="k">截止</span><span class="v">≥ 今天</span></div>
+              <div class="kv"><span class="k">预估工时</span><span class="v">≥0.1，步长 0.5</span></div>
+              <div class="kv"><span class="k">父任务</span><span class="v">同项目，≤3 层</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var form=document.getElementById('task-new-form');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!validateForm(form))return;
+    var btn=form.querySelector('button[type=submit]');
+    btn.disabled=true;btn.innerHTML='<i data-lucide="loader-2" class="icon" style="animation:spin .8s linear infinite"></i>创建中...';
+    lucide.createIcons();
+    toast('任务已创建，状态：未排期','success','项目负责人创建免审');
+    setTimeout(function(){window.location.href='task-detail.html';},900);
+  });
+});
+</script>
+</body>
+</html>

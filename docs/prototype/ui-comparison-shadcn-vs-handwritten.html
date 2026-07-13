@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Workbit · shadcn/ui vs 手写组件 对比</title>
+<style>
+  :root {
+    /* design-spec §2 令牌（唯一视觉来源，两方案共用） */
+    --bg-base:#0f1117; --bg-sidebar:#0a0c12; --bg-surface:#1a1d26;
+    --bg-raised:#232733; --bg-hover:#222632;
+    --text-primary:#f1f5f9; --text-secondary:#94a3b8; --text-tertiary:#64748b;
+    --border:#272b36; --border-strong:#333845;
+    --accent:#6366f1; --accent-hover:#5558e3; --accent-subtle:rgba(99,102,241,.12);
+    --success:#22c55e; --warning:#f59e0b; --danger:#ef4444; --info:#3b82f6;
+    --violet:#8b5cf6; --orange:#f97316; --yellow:#eab308; --slate:#64748b;
+    --radius:.5rem;
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg-base);color:var(--text-primary);font-size:14px;line-height:1.5}
+  .wrap{max-width:1280px;margin:0 auto;padding:32px 24px}
+  h1{font-size:22px;margin:0 0 6px}
+  .lede{color:var(--text-secondary);margin:0 0 28px;font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+  .panel{background:var(--bg-sidebar);border:1px solid var(--border);border-radius:12px;padding:20px}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .tag-plan{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;letter-spacing:.02em}
+  .tag-a{background:var(--accent-subtle);color:#a5b4fc;border:1px solid rgba(99,102,241,.3)}
+  .tag-b{background:rgba(100,116,139,.15);color:var(--text-secondary);border:1px solid var(--border-strong)}
+  .panel h2{font-size:15px;margin:4px 0 0}
+  .panel .sub{color:var(--text-tertiary);font-size:12px;margin-top:4px}
+
+  .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+
+  /* ========== 方案 A · shadcn/ui 组件体系 ========== */
+  /* Card：分层结构 + shadow + hover 上浮 + focus ring */
+  .a-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:0 1px 3px rgba(0,0,0,.3);transition:box-shadow .2s,transform .2s,border-color .2s}
+  .a-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translateY(-2px);border-color:var(--border-strong)}
+  .a-card-header{padding:16px 20px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .a-card-title{font-size:15px;font-weight:600;color:var(--text-primary)}
+  .a-card-desc{font-size:12px;color:var(--text-tertiary);margin-top:3px}
+  .a-card-content{padding:12px 20px 16px;display:flex;flex-direction:column;gap:14px}
+  .a-card-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.15);border-radius:0 0 var(--radius) var(--radius)}
+
+  /* Badge：标准 rounded-full + border + transition */
+  .a-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:2px 9px;
+    border-radius:999px;border:1px solid transparent;transition:color .15s,background .15s;line-height:1.5;white-space:nowrap}
+  .a-badge.green{background:rgba(34,197,94,.12);color:#86efac;border-color:rgba(34,197,94,.25)}
+  .a-badge.violet{background:rgba(139,92,246,.12);color:#c4b5fd;border-color:rgba(139,92,246,.25)}
+  .a-badge.yellow{background:rgba(234,179,8,.12);color:#fde047;border-color:rgba(234,179,8,.25)}
+  .a-badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+  /* Button：variant 体系 + focus-visible ring + disabled */
+  .a-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;height:34px;padding:0 14px;
+    border-radius:calc(var(--radius) - 2px);border:1px solid transparent;cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+    outline:none;font-family:inherit}
+  .a-btn:focus-visible{box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px rgba(99,102,241,.5)}
+  .a-btn.default{background:var(--accent);color:#fff}
+  .a-btn.default:hover{background:var(--accent-hover)}
+  .a-btn.outline{background:transparent;border-color:var(--border-strong);color:var(--text-primary)}
+  .a-btn.outline:hover{background:var(--bg-hover);border-color:var(--text-tertiary)}
+  .a-btn.ghost{background:transparent;color:var(--text-secondary)}
+  .a-btn.ghost:hover{background:var(--bg-hover);color:var(--text-primary)}
+  .a-btn.sm{height:30px;padding:0 10px;font-size:12px}
+
+  /* Avatar：标准圆形 + fallback 首字 + overlap group（flex + margin） */
+  .a-avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:600;background:var(--bg-raised);border:2px solid var(--bg-surface);color:var(--text-primary)}
+  .a-avatars{display:flex}
+  .a-avatars .a-avatar:not(:first-child){margin-left:-8px;transition:transform .15s}
+  .a-avatars:hover .a-avatar:not(:first-child){margin-left:-4px}
+  .a-more{font-size:11px;color:var(--text-tertiary);margin-left:8px;align-self:center}
+
+  /* Progress：bg-secondary track + bg-primary fill + transition */
+  .a-progress{height:6px;background:var(--bg-raised);border-radius:999px;overflow:hidden}
+  .a-progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--violet));border-radius:999px;transition:width .4s ease}
+
+  .a-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-tertiary)}
+  .a-meta b{color:var(--text-secondary);font-weight:500}
+
+  /* ========== 方案 B · 当前手写组件 ========== */
+  .b-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;margin-bottom:12px}
+  .b-card-body{padding:14px 16px}
+  .b-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .b-title{font-size:14px;font-weight:600;color:var(--text-primary);margin:0}
+  .b-sub{font-size:12px;color:var(--text-tertiary);margin:3px 0 10px}
+  .b-badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;background:var(--bg-raised);color:var(--text-secondary)}
+  .b-badge.green{color:#86efac;background:rgba(34,197,94,.1)}
+  .b-badge.violet{color:#c4b5fd;background:rgba(139,92,246,.1)}
+  .b-badge.yellow{color:#fde047;background:rgba(234,179,8,.1)}
+  .b-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--text-tertiary)}
+  .b-avatars{display:flex}
+  .b-av{width:24px;height:24px;border-radius:50%;background:var(--bg-raised);border:1px solid var(--bg-surface);
+    display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-secondary);font-weight:600}
+  .b-av:not(:first-child){margin-left:-6px}
+  .b-bar{height:5px;background:var(--bg-raised);border-radius:3px;margin:10px 0 4px}
+  .b-bar > i{display:block;height:100%;background:var(--accent);border-radius:3px}
+  .b-btn{font-size:13px;padding:6px 12px;border-radius:4px;border:1px solid var(--border-strong);background:var(--accent);
+    color:#fff;cursor:pointer;font-family:inherit}
+  .b-btn.link{background:none;color:var(--text-secondary);border:none;padding:6px 8px}
+  .b-btn.link:hover{color:var(--text-primary)}
+
+  /* 差异表 */
+  .diff{margin-top:28px;background:var(--bg-sidebar);border:1px solid var(--border);border-radius:12px;padding:20px}
+  .diff h3{margin:0 0 12px;font-size:15px}
+  .diff table{width:100%;border-collapse:collapse;font-size:13px}
+  .diff th,.diff td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  .diff th{color:var(--text-tertiary);font-weight:500;font-size:12px}
+  .diff td:first-child{color:var(--text-secondary)}
+  .yes{color:#86efac}.no{color:#fca5a5}
+  code{background:var(--bg-raised);padding:1px 6px;border-radius:4px;font-size:12px;color:#c4b5fd}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Workbit · UI 方案对比</h1>
+  <p class="lede">同一「项目列表页」两种实现 · 共用 design-spec 深色令牌（§2）· 真实数据。对比引入 shadcn/ui（方案 A）与维持当前手写（方案 B）的视觉质量与规范性差异。</p>
+
+  <div class="grid">
+    <!-- ============ 方案 A ============ -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="tag-plan tag-a">方案 A · shadcn/ui</span>
+          <h2>组件体系 + 令牌映射</h2>
+          <div class="sub">Card/Button/Badge/Avatar/Progress 标准组件，源码进 src/components/ui/</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="a-btn default">+ 新建项目</button>
+        <button class="a-btn outline">筛选</button>
+        <span style="flex:1"></span>
+        <button class="a-btn ghost sm">归档</button>
+      </div>
+
+      <!-- 卡片 1 -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+      <article class="a-card">
+        <header class="a-card-header">
+          <div>
+            <div class="a-card-title">区块链政务身份认证平台</div>
+            <div class="a-card-desc">SBP-DI · DID/W3C + PKI 证书体系</div>
+          </div>
+          <span class="a-badge green"><i class="dot"></i>进行中</span>
+        </header>
+        <div class="a-card-content">
+          <div class="a-meta"><span>负责人 <b>王青云</b></span><span>截止 2026-09-30</span></div>
+          <div>
+            <div class="a-meta" style="margin-bottom:6px"><span>进度</span><b>65%</b></div>
+            <div class="a-progress"><i style="width:65%"></i></div>
+          </div>
+        </div>
+        <footer class="a-card-footer">
+          <div class="a-avatars">
+            <span class="a-avatar" style="background:#4f46e5">王</span>
+            <span class="a-avatar" style="background:#0891b2">李</span>
+            <span class="a-avatar" style="background:#db2777">张</span>
+            <span class="a-more">+5 成员</span>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button class="a-btn ghost sm">查看</button>
+            <button class="a-btn outline sm">编辑</button>
+          </div>
+        </footer>
+      </article>
+
+      <!-- 卡片 2 -->
+      <article class="a-card">
+        <header class="a-card-header">
+          <div>
+            <div class="a-card-title">SBP 共享区块链平台</div>
+            <div class="a-card-desc">联盟链 · Fabric + FISCO BCOS 兼容</div>
+          </div>
+          <span class="a-badge violet"><i class="dot"></i>待立项</span>
+        </header>
+        <div class="a-card-content">
+          <div class="a-meta"><span>负责人 <b>李四</b></span><span>审批中 · L2 上级部门</span></div>
+          <div>
+            <div class="a-meta" style="margin-bottom:6px"><span>进度</span><b>待启动</b></div>
+            <div class="a-progress"><i style="width:8%;background:var(--text-tertiary)"></i></div>
+          </div>
+        </div>
+        <footer class="a-card-footer">
+          <div class="a-avatars">
+            <span class="a-avatar" style="background:#0891b2">李</span>
+            <span class="a-avatar" style="background:#65a30d">陈</span>
+            <span class="a-more">+10 成员</span>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button class="a-btn ghost sm">查看</button>
+            <button class="a-btn outline sm">审批</button>
+          </div>
+        </footer>
+      </article>
+
+      <!-- 卡片 3 -->
+      <article class="a-card">
+        <header class="a-card-header">
+          <div>
+            <div class="a-card-title">RDCloud 分布式云管平台</div>
+            <div class="a-card-desc">多云纳管 · 资源调度与监控</div>
+          </div>
+          <span class="a-badge yellow"><i class="dot"></i>待审核</span>
+        </header>
+        <div class="a-card-content">
+          <div class="a-meta"><span>负责人 <b>张三</b></span><span>截止 2026-11-15</span></div>
+          <div>
+            <div class="a-meta" style="margin-bottom:6px"><span>进度</span><b>40%</b></div>
+            <div class="a-progress"><i style="width:40%;background:linear-gradient(90deg,var(--warning),var(--orange))"></i></div>
+          </div>
+        </div>
+        <footer class="a-card-footer">
+          <div class="a-avatars">
+            <span class="a-avatar" style="background:#db2777">张</span>
+            <span class="a-avatar" style="background:#7c3aed">王</span>
+            <span class="a-more">+3 成员</span>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button class="a-btn ghost sm">查看</button>
+            <button class="a-btn outline sm">编辑</button>
+          </div>
+        </footer>
+      </article>
+      </div>
+    </section>
+
+    <!-- ============ 方案 B ============ -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="tag-plan tag-b">方案 B · 当前手写</span>
+          <h2>扁平 div + 自定义类</h2>
+          <div class="sub">每个组件各写一套，无统一 API，九态覆盖靠人工记忆</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="b-btn">+ 新建项目</button>
+        <button class="b-btn link">筛选</button>
+        <span style="flex:1"></span>
+        <button class="b-btn link">归档</button>
+      </div>
+
+      <article class="b-card">
+        <div class="b-card-body">
+          <div class="b-row">
+            <div>
+              <div class="b-title">区块链政务身份认证平台</div>
+              <div class="b-sub">SBP-DI · DID/W3C + PKI 证书体系</div>
+            </div>
+            <span class="b-badge green">进行中</span>
+          </div>
+          <div class="b-foot"><span>负责人 王青云 · 截止 2026-09-30</span></div>
+          <div class="b-bar"><i style="width:65%"></i></div>
+          <div style="color:var(--text-tertiary);font-size:12px">进度 65%</div>
+          <div class="b-foot">
+            <div class="b-avatars">
+              <span class="b-av">王</span><span class="b-av">李</span><span class="b-av">张</span>
+              <span style="font-size:11px;color:var(--text-tertiary);align-self:center;margin-left:6px">+5</span>
+            </div>
+            <div>
+              <button class="b-btn link">查看</button>
+              <button class="b-btn link">编辑</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="b-card">
+        <div class="b-card-body">
+          <div class="b-row">
+            <div>
+              <div class="b-title">SBP 共享区块链平台</div>
+              <div class="b-sub">联盟链 · Fabric + FISCO BCOS 兼容</div>
+            </div>
+            <span class="b-badge violet">待立项</span>
+          </div>
+          <div class="b-foot"><span>负责人 李四 · 审批中 L2</span></div>
+          <div class="b-bar"><i style="width:8%;background:var(--text-tertiary)"></i></div>
+          <div style="color:var(--text-tertiary);font-size:12px">待启动</div>
+          <div class="b-foot">
+            <div class="b-avatars">
+              <span class="b-av">李</span><span class="b-av">陈</span>
+              <span style="font-size:11px;color:var(--text-tertiary);align-self:center;margin-left:6px">+10</span>
+            </div>
+            <div>
+              <button class="b-btn link">查看</button>
+              <button class="b-btn link">审批</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="b-card">
+        <div class="b-card-body">
+          <div class="b-row">
+            <div>
+              <div class="b-title">RDCloud 分布式云管平台</div>
+              <div class="b-sub">多云纳管 · 资源调度与监控</div>
+            </div>
+            <span class="b-badge yellow">待审核</span>
+          </div>
+          <div class="b-foot"><span>负责人 张三 · 截止 2026-11-15</span></div>
+          <div class="b-bar"><i style="width:40%;background:var(--warning)"></i></div>
+          <div style="color:var(--text-tertiary);font-size:12px">进度 40%</div>
+          <div class="b-foot">
+            <div class="b-avatars">
+              <span class="b-av">张</span><span class="b-av">王</span>
+              <span style="font-size:11px;color:var(--text-tertiary);align-self:center;margin-left:6px">+3</span>
+            </div>
+            <div>
+              <button class="b-btn link">查看</button>
+              <button class="b-btn link">编辑</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <!-- 差异说明 -->
+  <section class="diff">
+    <h3>关键差异（同一深色令牌下的实现质量）</h3>
+    <table>
+      <tr><th>维度</th><th>方案 A · shadcn/ui</th><th>方案 B · 当前手写</th></tr>
+      <tr><td>组件分层</td><td>Card = Header/Content/Footer 三段，语义清晰</td><td>扁平 div，结构靠各人习惯</td></tr>
+      <tr><td>Button variant</td><td><code>default/outline/ghost/destructive</code> × <code>sm/default/lg</code> 标准体系</td><td>每种按钮各写一套 class，无统一</td></tr>
+      <tr><td>交互态（§9 九态）</td><td class="yes">hover 上浮 / focus ring / disabled / loading 全覆盖，组件自带</td><td class="no">需逐组件手写，易遗漏（当前缺 focus/disabled）</td></tr>
+      <tr><td>Avatar</td><td>圆形 + 首字 fallback + overlap 动画 + 图片加载失败兜底</td><td>方框占位，无 fallback 规范</td></tr>
+      <tr><td>新增组件成本</td><td><code>npx shadcn add dialog</code> 一键生成，源码可控</td><td>从零手写或复制改，风格易漂移</td></tr>
+      <tr><td>无障碍 a11y</td><td class="yes">Radix 底层，键盘/aria/焦点陷阱开箱即用（§11）</td><td class="no">需手写 aria + 键盘逻辑，现状不全</td></tr>
+      <tr><td>令牌一致性</td><td>强制走 <code>bg-card/primary</code> 语义 token（映射 design-spec）</td><td>易混用裸色 <code>bg-indigo-500</code>，已漂移</td></tr>
+      <tr><td>一次性引入成本</td><td class="no">需 <code>shadcn init</code> + 装 cva/tailwind-merge + 令牌映射</td><td class="yes">零成本（维持现状）</td></tr>
+    </table>
+  </section>
+</div>
+</body>
+</html>

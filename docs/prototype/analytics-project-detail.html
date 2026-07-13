@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>项目统计 · SBP v2.0 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="analytics-project-detail" data-crumb="复盘统计 / 项目统计 / SBP v2.0">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>SBP 共享区块链平台 v2.0</h1>
+          <div class="desc">单项目深度统计 · 06-10 至 07-10</div>
+        </div>
+        <div class="actions">
+          <a href="project-stats.html" class="btn secondary"><i data-lucide="kanban-square" class="icon"></i>项目看板统计</a>
+        </div>
+      </div>
+
+      <div class="metrics section">
+        <div class="metric"><div class="label"><i data-lucide="check-square" style="width:13px;height:13px"></i>总任务</div><div class="value">10</div></div>
+        <div class="metric accent"><div class="label"><i data-lucide="check-circle" style="width:13px;height:13px"></i>完成率</div><div class="value">33%</div></div>
+        <div class="metric"><div class="label"><i data-lucide="clock" style="width:13px;height:13px"></i>累计工时</div><div class="value">28<span class="t-ter" style="font-size:13px;font-weight:400"> h</span></div></div>
+        <div class="metric"><div class="label"><i data-lucide="alarm-clock" style="width:13px;height:13px"></i>逾期</div><div class="value" style="color:var(--danger)">1</div></div>
+      </div>
+
+      <div class="col-2-1 section">
+        <div class="card">
+          <div class="card-head"><div class="card-title">任务状态分布</div></div>
+          <div class="card-body" style="align-items:center;justify-content:center">
+            <div class="donut" style="background:conic-gradient(var(--task-in-progress) 0 20%,var(--task-completed) 20% 30%,var(--task-pending) 30% 40%,var(--task-in-review) 40% 50%,var(--task-paused) 50% 60%,var(--task-unplanned) 60% 70%,var(--task-pending-approval) 70% 80%,var(--task-rejected) 80% 90%,var(--task-cancelled) 90% 100%)">
+              <div class="dc"><b>10</b><span>总任务</span></div>
+            </div>
+            <div class="flex wrap gap-2 mt-3" style="justify-content:center">
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-in-progress)"></span>进行中 2</span>
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-completed)"></span>已完成 1</span>
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-paused)"></span>已暂停 1</span>
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-in-review)"></span>待验收 1</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">成员工时明细</div></div>
+          <div class="card-body">
+            <div class="hbar"><span class="lbl">刘洋</span><div class="track"><i style="width:100%"></i></div><span class="val">12h</span></div>
+            <div class="hbar"><span class="lbl">陈晓</span><div class="track"><i style="width:67%"></i></div><span class="val">8h</span></div>
+            <div class="hbar"><span class="lbl">赵静</span><div class="track"><i style="width:42%"></i></div><span class="val">5h</span></div>
+            <div class="hbar"><span class="lbl">张明</span><div class="track"><i style="width:25%"></i></div><span class="val">3h</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-head"><div class="card-title">完成率趋势</div><span class="t-ter t-xs">近 5 周</span></div>
+        <div class="card-body">
+          <div class="bars">
+            <div class="bar-col"><span class="bar-val">10%</span><div class="bar" style="height:12%"></div><span class="bar-lbl">W1</span></div>
+            <div class="bar-col"><span class="bar-val">18%</span><div class="bar" style="height:22%"></div><span class="bar-lbl">W2</span></div>
+            <div class="bar-col"><span class="bar-val">25%</span><div class="bar" style="height:30%"></div><span class="bar-lbl">W3</span></div>
+            <div class="bar-col"><span class="bar-val">30%</span><div class="bar" style="height:36%"></div><span class="bar-lbl">W4</span></div>
+            <div class="bar-col"><span class="bar-val">33%</span><div class="bar" style="height:40%"></div><span class="bar-lbl">W5</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

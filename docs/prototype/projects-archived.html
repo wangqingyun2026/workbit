@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>归档项目 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="projects-archived" data-crumb="项目 / 归档">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>归档项目</h1>
+          <div class="desc">归档后任务只读，可随时恢复</div>
+        </div>
+        <div class="actions">
+          <a href="projects.html" class="btn secondary"><i data-lucide="arrow-left" class="icon"></i>返回项目</a>
+        </div>
+      </div>
+
+      <div class="grid grid-proj">
+        <div class="card hover">
+          <div class="card-head">
+            <div><div class="card-title">联盟链运维监控看板</div><div class="card-sub">区块链底层平台</div></div>
+            <span class="tag t-cancelled"><span class="dot"></span>已归档</span>
+          </div>
+          <div class="card-body">
+            <div class="desc-block" style="font-size:12.5px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden">联盟链节点运维监控与告警看板，已完成一期交付后归档。</div>
+            <div class="flex between center">
+              <div class="ava-stack"><div class="ava xs ava-c3">张</div><div class="ava xs ava-c1">刘</div></div>
+              <span class="t-ter t-xs mono">8 任务</span>
+            </div>
+            <div class="t-ter t-xs flex between"><span class="mono">归档 06-20</span><span>张明</span></div>
+          </div>
+          <div class="card-foot compact">
+            <span class="t-ter t-xs">恢复后状态转为进行中</span>
+            <button class="btn primary sm" onclick="toast('项目已恢复','success','状态转为进行中')"><i data-lucide="rotate-ccw" class="icon"></i>恢复</button>
+          </div>
+        </div>
+
+        <div class="card hover">
+          <div class="card-head">
+            <div><div class="card-title">跨链网关原型验证</div><div class="card-sub">区块链底层平台</div></div>
+            <span class="tag t-cancelled"><span class="dot"></span>已归档</span>
+          </div>
+          <div class="card-body">
+            <div class="desc-block" style="font-size:12.5px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden">异构联盟链跨链协议原型，验证完成后归档。</div>
+            <div class="flex between center">
+              <div class="ava-stack"><div class="ava xs ava-c3">张</div></div>
+              <span class="t-ter t-xs mono">6 任务</span>
+            </div>
+            <div class="t-ter t-xs flex between"><span class="mono">归档 06-22</span><span>张明</span></div>
+          </div>
+          <div class="card-foot compact">
+            <span class="t-ter t-xs">恢复后状态转为进行中</span>
+            <button class="btn primary sm" onclick="toast('项目已恢复','success')"><i data-lucide="rotate-ccw" class="icon"></i>恢复</button>
+          </div>
+        </div>
+
+        <div class="card hover">
+          <div class="card-head">
+            <div><div class="card-title">智能合约审计工具</div><div class="card-sub">政务链解决方案</div></div>
+            <span class="tag t-rejected"><span class="dot"></span>审批驳回</span>
+          </div>
+          <div class="card-body">
+            <div style="padding:10px 12px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:var(--r-md);font-size:12px;color:#fca5a5;display:flex;gap:8px;align-items:flex-start">
+              <i data-lucide="message-square-warning" style="width:14px;height:14px;flex-shrink:0;margin-top:1px"></i>
+              <span>驳回原因：与现有项目重复，建议合并</span>
+            </div>
+            <div class="t-ter t-xs flex between"><span class="mono">驳回 06-22</span><span>张明</span></div>
+            <button class="btn ghost sm" style="justify-content:flex-start;padding:4px 2px" onclick="toast('已复制项目信息，可重提','success')"><i data-lucide="copy" class="icon"></i>复制重提</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

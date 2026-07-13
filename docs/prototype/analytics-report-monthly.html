@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>月报 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="analytics-report-monthly" data-crumb="复盘统计 / 月报">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>月报</h1>
+          <div class="desc">2026-06 · 06-01 至 06-30 · 自动生成</div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-analytics-export')"><i data-lucide="download" class="icon"></i>导出</button>
+        </div>
+      </div>
+
+      <div class="metrics section">
+        <div class="metric"><div class="label"><i data-lucide="check-circle" style="width:13px;height:13px"></i>本月完成</div><div class="value" style="color:var(--success)">18</div><div class="delta up">较上月 +4</div></div>
+        <div class="metric"><div class="label"><i data-lucide="plus-circle" style="width:13px;height:13px"></i>新建任务</div><div class="value">12</div></div>
+        <div class="metric"><div class="label"><i data-lucide="alarm-clock" style="width:13px;height:13px"></i>逾期</div><div class="value" style="color:var(--danger)">3</div><div class="delta down">较上月 +1</div></div>
+        <div class="metric"><div class="label"><i data-lucide="clock" style="width:13px;height:13px"></i>本月工时</div><div class="value">96<span class="t-ter" style="font-size:13px;font-weight:400"> h</span></div></div>
+      </div>
+
+      <div class="col-2-1 section">
+        <div class="card">
+          <div class="card-head"><div class="card-title">月度交付率</div></div>
+          <div class="card-body" style="align-items:center;justify-content:center">
+            <div class="donut" style="background:conic-gradient(var(--success) 0 78%,var(--danger) 78% 91%,var(--bg-raised) 91% 100%)">
+              <div class="dc"><b>78%</b><span>交付率</span></div>
+            </div>
+            <div class="flex wrap gap-2 mt-3" style="justify-content:center">
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--success)"></span>准时 78%</span>
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--danger)"></span>逾期 13%</span>
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--bg-raised)"></span>取消 9%</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">月度工时趋势</div></div>
+          <div class="card-body">
+            <div class="bars">
+              <div class="bar-col"><span class="bar-val">18h</span><div class="bar" style="height:45%"></div><span class="bar-lbl">W1</span></div>
+              <div class="bar-col"><span class="bar-val">24h</span><div class="bar" style="height:60%"></div><span class="bar-lbl">W2</span></div>
+              <div class="bar-col"><span class="bar-val">28h</span><div class="bar" style="height:70%"></div><span class="bar-lbl">W3</span></div>
+              <div class="bar-col"><span class="bar-val">26h</span><div class="bar" style="height:65%"></div><span class="bar-lbl">W4</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-head"><div class="card-title">项目交付分布</div></div>
+        <div class="card-body">
+          <div class="hbar"><span class="lbl">SBP 共享区块链平台 v2.0</span><div class="track"><i style="width:33%"></i></div><span class="val">33%</span></div>
+          <div class="hbar"><span class="lbl">政务链存证溯源系统</span><div class="track"><i style="width:62%"></i></div><span class="val">62%</span></div>
+          <div class="hbar"><span class="lbl">跨链网关原型验证</span><div class="track"><i style="width:100%;background:var(--success)"></i></div><span class="val" style="color:var(--success)">100%</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-analytics-export">
+  <div class="modal-head"><h3><i data-lucide="download" style="width:16px;height:16px;color:var(--accent)"></i>导出月报</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>格式</label><select class="select"><option>csv</option><option>json</option></select></div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>月报周期 06-01 至 06-30</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-analytics-export');toast('月报已导出','success')">确认导出</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

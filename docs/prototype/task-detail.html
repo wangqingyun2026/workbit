@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>任务详情 · v2.0 共识引擎重构 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="task-detail" data-crumb="任务 / v2.0 共识引擎重构">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <!-- 任务头 -->
+      <div class="page-head">
+        <div>
+                    <div class="flex center gap-2 wrap mb-2">
+            <h1>v2.0 共识引擎重构</h1>
+            <span id="task-status-tag" class="tag t-in_progress"><span class="dot"></span>进行中</span>
+            <span class="tag p-high"><span class="dot"></span>高</span>
+          </div>
+          <div class="desc flex center gap-2 wrap">
+            <span class="flex center gap-2"><i data-lucide="hash" style="width:13px;height:13px"></i><span class="mono">T-2026-0118</span></span>
+            <span class="t-ter">|</span>
+            <span class="flex center gap-2"><i data-lucide="user" style="width:13px;height:13px"></i>负责人 刘洋</span>
+            <span class="t-ter">|</span>
+            <span class="flex center gap-2"><i data-lucide="user-check" style="width:13px;height:13px"></i>审核人 陈晓</span>
+            <span class="t-ter">|</span>
+            <span class="flex center gap-2"><i data-lucide="calendar" style="width:13px;height:13px"></i>截止 06-28</span>
+          </div>
+        </div>
+        <div class="flex gap-2" style="align-items:flex-start">
+          <button class="btn secondary sm" onclick="openModal('modal-task-edit')"><i data-lucide="pencil" class="icon"></i>编辑</button>
+          <button class="btn secondary sm" onclick="openModal('modal-task-assign')"><i data-lucide="user-cog" class="icon"></i>指派</button>
+          <button class="btn-icon" onclick="toast('已关注任务','success','状态变更将通知你')" aria-label="关注"><i data-lucide="star"></i></button>
+          <button class="btn-icon" onclick="toast('更多操作菜单','info')" aria-label="更多"><i data-lucide="more-horizontal"></i></button>
+        </div>
+      </div>
+
+      <!-- 状态流转操作（按当前状态动态显示）-->
+      <div id="task-actions" class="flex gap-2 wrap mb-4" style="padding:12px 16px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-lg)">
+        <span class="t-ter t-xs" style="align-self:center;margin-right:auto;display:flex;align-items:center;gap:6px"><i data-lucide="git-branch" style="width:13px;height:13px"></i>状态流转</span>
+
+        <div data-actions="in_progress" class="flex gap-2 wrap">
+          <button class="btn primary" onclick="openModal('modal-submit-t')"><i data-lucide="upload" class="icon"></i>提交审核</button>
+          <button class="btn secondary" onclick="openModal('modal-pause-t')"><i data-lucide="pause" class="icon"></i>暂停</button>
+          <button class="btn secondary" onclick="openModal('modal-cancel-t')"><i data-lucide="x" class="icon"></i>取消任务</button>
+          <button class="btn ghost" onclick="openModal('modal-log-time')"><i data-lucide="clock" class="icon"></i>记录工时</button>
+        </div>
+
+        <div data-actions="in_review" class="hide flex gap-2 wrap">
+          <button class="btn primary" onclick="openModal('modal-approve-t')"><i data-lucide="check" class="icon"></i>通过验收</button>
+          <button class="btn danger" onclick="openModal('modal-reject-t')"><i data-lucide="x" class="icon"></i>驳回</button>
+        </div>
+
+        <div data-actions="paused" class="hide flex gap-2 wrap">
+          <button class="btn primary" onclick="setTaskStatus('in_progress',{log:'王部长 恢复了任务，转入进行中'})"><i data-lucide="play" class="icon"></i>恢复任务</button>
+          <button class="btn secondary" onclick="openModal('modal-cancel-t')"><i data-lucide="x" class="icon"></i>取消任务</button>
+        </div>
+
+        <div data-actions="rejected" class="hide flex gap-2 wrap">
+          <button class="btn primary" onclick="setTaskStatus('in_progress',{log:'王部长 重启了任务，转入进行中'})"><i data-lucide="rotate-ccw" class="icon"></i>重启任务</button>
+          <button class="btn secondary" onclick="openModal('modal-cancel-t')"><i data-lucide="x" class="icon"></i>取消任务</button>
+        </div>
+
+        <div data-actions="completed" class="hide t-ter t-sm" style="align-self:center;display:flex;align-items:center;gap:6px"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success)"></i>任务已完成，终态不可流转</div>
+        <div data-actions="cancelled" class="hide t-ter t-sm" style="align-self:center;display:flex;align-items:center;gap:6px"><i data-lucide="x-circle" style="width:14px;height:14px"></i>任务已取消，不可恢复</div>
+        <div data-actions="pending_approval" class="hide t-ter t-sm" style="align-self:center">待项目负责人审核</div>
+        <div data-actions="unplanned" class="hide flex gap-2 wrap"><button class="btn primary" onclick="setTaskStatus('pending',{log:'王部长 排期任务，转入待处理'})"><i data-lucide="calendar-plus" class="icon"></i>排期</button></div>
+        <div data-actions="pending" class="hide flex gap-2 wrap"><button class="btn primary" onclick="setTaskStatus('in_progress',{log:'刘洋 开始执行任务，转入进行中'})"><i data-lucide="play" class="icon"></i>开始执行</button></div>
+      </div>
+
+      <!-- 主体 -->
+      <div class="col-3-2">
+        <div>
+          <!-- 工时对比卡 -->
+          <div class="card section">
+            <div class="card-head"><div class="card-title">工时与进度</div></div>
+            <div class="card-body">
+              <div class="grid grid-3" style="text-align:left">
+                <div>
+                  <div class="t-ter t-xs">预估工时</div>
+                  <div class="mono" style="font-size:22px;font-weight:700;margin-top:4px">8.0<span class="t-ter" style="font-size:13px;font-weight:400"> h</span></div>
+                </div>
+                <div>
+                  <div class="t-ter t-xs">累计实际</div>
+                  <div class="mono" style="font-size:22px;font-weight:700;margin-top:4px;color:var(--accent)">6.0<span class="t-ter" style="font-size:13px;font-weight:400"> h</span></div>
+                </div>
+                <div>
+                  <div class="t-ter t-xs">偏差</div>
+                  <div class="mono" style="font-size:22px;font-weight:700;margin-top:4px;color:var(--success)">-25%<span class="t-ter" style="font-size:13px;font-weight:400"> 预算内</span></div>
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="flex between center mb-2"><span class="t-ter t-xs">进度</span><span class="mono t-sm fw-600">75%</span></div>
+                <div class="progress"><i style="width:75%"></i></div>
+                <div class="t-ter t-xs mt-2" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:12px;height:12px"></i>有子任务，父进度按子任务完成率自动汇总</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 描述 -->
+          <div class="card section">
+            <div class="card-head"><div class="card-title">任务描述</div></div>
+            <div class="card-body">
+              <div class="desc-block">重构 v2.0 共识模块的投票引擎与节点状态机，解决 v1.0 在 32 节点以上场景下的投票吞吐瓶颈。
+
+验收标准：
+1. 三节点本地环境联调通过
+2. 节点状态机单测覆盖率 ≥ 80%
+3. 跨节点一致性验证在 100ms 内收敛
+4. 性能压测基线：TPS 较 v1.0 提升 1.5 倍以上</div>
+            </div>
+          </div>
+
+          <!-- Tab -->
+          <div class="tabs" data-tab-group="task">
+            <div class="tab active" data-tab="progress"><i data-lucide="activity" style="width:14px;height:14px"></i>进度日志</div>
+            <div class="tab" data-tab="review"><i data-lucide="clipboard-check" style="width:14px;height:14px"></i>审核历史</div>
+            <div class="tab" data-tab="project"><i data-lucide="folder" style="width:14px;height:14px"></i>关联项目</div>
+            <div class="tab" data-tab="tags"><i data-lucide="tag" style="width:14px;height:14px"></i>标签</div>
+          </div>
+
+          <!-- 进度日志 -->
+          <div data-tab-content="progress" data-group="task" class="card">
+            <div class="card-body">
+              <div class="timeline" id="progress-log">
+                <div class="tl-item accent"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>刘洋</b> 记录工时 3h：完成共识投票主流程编码</div><div class="tl-time">今天 14:20</div></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>刘洋</b> 记录工时 2h：补齐节点状态机单元测试</div><div class="tl-time">今天 11:05</div></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>刘洋</b> 记录工时 1h：搭建本地三节点调试环境</div><div class="tl-time">昨天 18:30</div></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>陈晓</b> 创建任务，预估工时 8h，指派给刘洋</div><div class="tl-time">06-25 09:00</div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 审核历史 -->
+          <div data-tab-content="review" data-group="task" class="card hide">
+            <div class="card-body">
+              <div class="timeline">
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>陈晓</b> 创建任务并指派，审核人 = 项目负责人</div><div class="tl-time">06-25 09:00</div></div></div>
+                <div class="tl-item accent"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text">等待负责人提交审核</div><div class="tl-time">进行中</div></div></div>
+              </div>
+              <div class="empty" style="padding:24px"><i data-lucide="clipboard-check" class="e-icon"></i><div class="e-title">尚无审核记录</div><div class="e-desc">负责人提交审核后，审核意见将记录于此</div></div>
+            </div>
+          </div>
+
+          <!-- 关联项目 -->
+          <div data-tab-content="project" data-group="task" class="card hide">
+            <div class="card-body">
+              <a href="project-board.html" class="list-row">
+                <div style="width:36px;height:36px;border-radius:var(--r-md);background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:#fff"><i data-lucide="folder-kanban" style="width:18px;height:18px"></i></div>
+                <div class="lr-main"><div class="lr-title">SBP 共享区块链平台 v2.0</div><div class="lr-meta">进行中 · 负责人 陈晓 · 10 任务</div></div>
+                <i data-lucide="arrow-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- 标签 -->
+          <div data-tab-content="tags" data-group="task" class="card hide">
+            <div class="card-body">
+              <div class="flex gap-2 wrap">
+                <span class="tag neutral">合约</span>
+                <span class="tag accent">P0</span>
+                <span class="tag neutral">联调</span>
+                <span class="tag neutral">共识</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 侧栏 -->
+        <div>
+          <div class="card section">
+            <div class="card-head"><div class="card-title">子任务</div><span class="pill">3/4</span></div>
+            <div class="card-body" style="gap:8px">
+              <label class="checkbox"><input type="checkbox" checked /><span style="text-decoration:line-through;color:var(--text-tertiary)">投票主流程编码</span></label>
+              <label class="checkbox"><input type="checkbox" checked /><span style="text-decoration:line-through;color:var(--text-tertiary)">节点状态机单测</span></label>
+              <label class="checkbox"><input type="checkbox" /><span>性能压测基线</span></label>
+              <label class="checkbox"><input type="checkbox" /><span>跨节点一致性验证</span></label>
+              <button class="btn ghost sm" style="justify-content:flex-start;padding:6px 4px" onclick="openModal('modal-subtask')"><i data-lucide="plus" class="icon"></i>添加子任务</button>
+            </div>
+          </div>
+
+          <div class="card section">
+            <div class="card-head"><div class="card-title">关注者</div><span class="pill">2</span></div>
+            <div class="card-body">
+              <div class="ava-stack">
+                <div class="ava sm ava-c4">陈</div>
+                <div class="ava sm ava-c1">王</div>
+              </div>
+              <span class="t-ter t-xs">陈晓、王部长</span>
+            </div>
+          </div>
+
+          <div class="card section">
+            <div class="card-head"><div class="card-title">协作人</div><button class="btn-icon" onclick="openModal('modal-collaborator')"><i data-lucide="plus"></i></button></div>
+            <div class="card-body">
+              <div class="ava-stack"><div class="ava sm ava-c2">赵</div></div>
+              <span class="t-ter t-xs">赵静</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">字段属性</div></div>
+            <div class="card-body" style="gap:0">
+              <div class="kv"><span class="k">所属项目</span><span class="v">SBP v2.0</span></div>
+              <div class="kv"><span class="k">负责人</span><span class="v">刘洋</span></div>
+              <div class="kv"><span class="k">审核人</span><span class="v">陈晓</span></div>
+              <div class="kv"><span class="k">优先级</span><span class="v"><span class="tag p-high"><span class="dot"></span>高</span></span></div>
+              <div class="kv"><span class="k">截止日期</span><span class="v mono">2026-06-28</span></div>
+              <div class="kv"><span class="k">创建时间</span><span class="v mono">06-25 09:00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="overlay" id="overlay"></div>
+
+<!-- 提交审核 -->
+<div class="modal" id="modal-submit-t">
+  <div class="modal-head"><h3><i data-lucide="upload" style="width:16px;height:16px;color:var(--accent)"></i>提交审核</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>实际工时 (h) <span class="req">*</span></label><input class="input mono" type="number" step="0.5" min="0.1" data-req="实际工时" placeholder="本次累计实际工时" /><div class="error-text">工时需大于 0</div></div>
+    <div class="field"><label>完成事项</label><textarea class="textarea" placeholder="说明本次完成内容与验收准备"></textarea></div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>提交后通知审核人陈晓，预估 8h / 累计实际将自动对比</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="confirmTask('modal-submit-t','in_review','王部长 提交审核，登记工时 {v}h，待陈晓验收')">提交审核</button></div>
+</div>
+
+<!-- 通过验收 -->
+<div class="modal" id="modal-approve-t">
+  <div class="modal-head"><h3><i data-lucide="check-circle" style="width:16px;height:16px;color:var(--success)"></i>通过验收</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="hr-label">工时对比</div>
+    <div class="grid grid-3" style="text-align:left;margin-bottom:8px">
+      <div><div class="t-ter t-xs">预估</div><div class="mono fw-600" style="font-size:18px">8.0 h</div></div>
+      <div><div class="t-ter t-xs">实际</div><div class="mono fw-600" style="font-size:18px;color:var(--accent)">6.0 h</div></div>
+      <div><div class="t-ter t-xs">偏差</div><div class="mono fw-600" style="font-size:18px;color:var(--success)">-25%</div></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>验收意见</label><textarea class="textarea" placeholder="可填写验收备注（选填）"></textarea></div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>通过后任务转为已完成（终态），不可再流转</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="confirmTask('modal-approve-t','completed','陈晓 通过验收，任务转为已完成')">确认通过</button></div>
+</div>
+
+<!-- 驳回 -->
+<div class="modal" id="modal-reject-t">
+  <div class="modal-head"><h3><i data-lucide="x-circle" style="width:16px;height:16px" class="warn-icon"></i>驳回任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>驳回意见 <span class="req">*</span></label><textarea class="textarea" data-req="驳回意见" placeholder="说明需补充或修正的内容"></textarea><div class="error-text">请填写驳回意见</div><div class="helper">意见不可改删，负责人可重启任务后重新提交</div></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn danger" onclick="confirmTask('modal-reject-t','rejected','陈晓 驳回：{v}')">确认驳回</button></div>
+</div>
+
+<!-- 暂停 -->
+<div class="modal" id="modal-pause-t">
+  <div class="modal-head"><h3><i data-lucide="pause-circle" style="width:16px;height:16px" class="warn-icon"></i>暂停任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>暂停原因 <span class="req">*</span></label><textarea class="textarea" data-req="暂停原因" placeholder="如：等待外部依赖交付"></textarea><div class="error-text">请填写暂停原因</div><div class="helper">暂停期间进度冻结，不计入逾期扫描</div></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="confirmTask('modal-pause-t','paused','王部长 暂停任务：{v}')">确认暂停</button></div>
+</div>
+
+<!-- 取消 -->
+<div class="modal" id="modal-cancel-t">
+  <div class="modal-head"><h3><i data-lucide="x-circle" style="width:16px;height:16px" class="warn-icon"></i>取消任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:var(--r-md);padding:10px 12px;margin-bottom:14px;font-size:12.5px;color:#fca5a5;display:flex;gap:8px;align-items:flex-start"><i data-lucide="alert-triangle" style="width:15px;height:15px;flex-shrink:0;margin-top:1px"></i><span>取消后任务不可恢复，将通知所有关注者与协作人。</span></div>
+    <div class="field"><label>取消原因 <span class="req">*</span></label><textarea class="textarea" data-req="取消原因" placeholder="如：需求变更并入其他项目"></textarea><div class="error-text">请填写取消原因</div></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn danger" onclick="confirmTask('modal-cancel-t','cancelled','王部长 取消任务：{v}')">确认取消</button></div>
+</div>
+
+<!-- 记录工时 -->
+<div class="modal" id="modal-log-time">
+  <div class="modal-head"><h3><i data-lucide="clock" style="width:16px;height:16px;color:var(--accent)"></i>记录工时</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>本次工时 (h) <span class="req">*</span></label><input class="input mono" type="number" step="0.5" min="0.1" id="pf-hours" data-req="工时" placeholder="0.5" /><div class="error-text">工时需大于 0</div></div>
+    <div class="field" style="margin-top:12px"><label>完成事项</label><textarea class="textarea" id="pf-note" placeholder="简述本次完成内容"></textarea></div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>工时累计计入「累计实际」，与预估自动对比偏差</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="confirmLogTime('modal-log-time')">提交记录</button></div>
+</div>
+
+<div class="modal lg" id="modal-task-edit">
+  <div class="modal-head"><h3><i data-lucide="pencil" style="width:16px;height:16px;color:var(--accent)"></i>编辑任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>任务标题 <span class="req">*</span></label><input class="input" data-validate="req" value="v2.0 共识引擎重构" /><div class="error-text">请填写任务标题</div></div>
+    <div class="field" style="margin-top:12px"><label>描述</label><textarea class="textarea">重构 v2.0 共识模块的投票引擎与节点状态机，解决 32 节点以上投票吞吐瓶颈。</textarea></div>
+    <div class="row-2" style="margin-top:12px">
+      <div class="field" style="margin:0"><label>优先级</label><select class="select"><option>低</option><option>中</option><option selected>高</option><option>紧急</option></select></div>
+      <div class="field" style="margin:0"><label>截止日期</label><input class="input" type="date" value="2026-06-28" /></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>预估工时 (h)</label><input class="input mono" type="number" step="0.5" value="8" /></div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>已过初始审核的任务编辑后自动回退待审核，项目负责人重审通过恢复</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-task-edit');toast('任务已保存','success');appendProgressLog('王部长 编辑了任务信息')">保存</button></div>
+</div>
+
+<div class="modal" id="modal-task-assign">
+  <div class="modal-head"><h3><i data-lucide="user-cog" style="width:16px;height:16px;color:var(--accent)"></i>指派任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>新负责人 <span class="req">*</span></label><select class="select" data-validate="req"><option value="">请选择</option><option>刘洋（区块链平台部）</option><option>赵静（数字身份部）</option><option>陈晓（区块链平台部）</option></select><div class="error-text">请选择负责人</div></div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>跨部门指派经 org-scope + canAssignTo 校验</div>
+    <div style="margin-top:14px;padding:12px;background:var(--bg-raised);border-radius:var(--r-md);border:1px solid var(--border)">
+      <div class="hr-label" style="margin:0 0 8px">冲突检测</div>
+      <div class="t-xs flex center gap-2 mb-2"><i data-lucide="check-circle" style="width:13px;height:13px;color:var(--success)"></i><span class="t-sec">刘洋 当前负载 4 任务，可承接</span></div>
+      <div class="t-xs flex center gap-2 mb-2"><i data-lucide="check-circle" style="width:13px;height:13px;color:var(--success)"></i><span class="t-sec">同项目成员，org-scope 通过</span></div>
+      <div class="t-xs flex center gap-2"><i data-lucide="alert-triangle" style="width:13px;height:13px;color:var(--warning)"></i><span class="t-sec">赵静 跨部门（数字身份部），需上级权限</span></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-task-assign');toast('任务已指派','success','已通知新负责人')">确认指派</button></div>
+</div>
+
+<div class="modal" id="modal-subtask">
+  <div class="modal-head"><h3><i data-lucide="git-branch" style="width:16px;height:16px;color:var(--accent)"></i>添加子任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>子任务标题 <span class="req">*</span></label><input class="input" data-validate="req" placeholder="子任务目标" /><div class="error-text">请填写子任务标题</div></div>
+    <div class="row-2" style="margin-top:12px">
+      <div class="field" style="margin:0"><label>负责人</label><select class="select"><option>刘洋</option><option>赵静</option></select></div>
+      <div class="field" style="margin:0"><label>截止日期</label><input class="input" type="date" /></div>
+    </div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>父任务进度按子任务完成率自动汇总，最多 3 层</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-subtask');toast('子任务已添加','success')">添加</button></div>
+</div>
+
+<div class="modal" id="modal-collaborator">
+  <div class="modal-head"><h3><i data-lucide="user-plus" style="width:16px;height:16px;color:var(--accent)"></i>添加协作人</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>协作人 <span class="req">*</span></label><select class="select" data-validate="req"><option value="">请选择</option><option>刘洋</option><option>张明</option><option>李志远</option></select><div class="error-text">请选择协作人</div><div class="helper">项目活跃成员</div></div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>协作人可查看与更新进度，不可代替负责人提交审核</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-collaborator');toast('协作人已添加','success')">添加</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

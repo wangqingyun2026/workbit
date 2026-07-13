@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>角色权限 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+<style>
+.matrix{width:100%;border-collapse:collapse;font-size:12.5px}
+.matrix th,.matrix td{padding:9px 10px;border-bottom:1px solid var(--divider);text-align:center}
+.matrix th{font-size:11px;color:var(--text-tertiary);font-weight:600;background:var(--bg-sidebar)}
+.matrix td:first-child,.matrix th:first-child{text-align:left;color:var(--text-secondary);font-family:var(--font-mono);font-size:12px}
+.matrix .grp td{background:var(--bg-sidebar);color:var(--text-tertiary);font-size:11px;font-weight:600;text-align:left;font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.04em}
+.matrix .yes{color:var(--success)}
+.matrix .no{color:var(--text-disabled)}
+.role-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px}
+.role-card .rc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.role-card .rc-name{font-size:14px;font-weight:600}
+.role-card .rc-code{font-family:var(--font-mono);font-size:11px;color:var(--accent);background:var(--accent-subtle);padding:2px 8px;border-radius:var(--r-full)}
+.role-card .rc-duty{font-size:12.5px;color:var(--text-secondary);line-height:1.6}
+.role-card .rc-meta{display:flex;gap:16px;font-size:11.5px;color:var(--text-tertiary);padding-top:10px;border-top:1px solid var(--divider);margin-top:10px}
+</style>
+</head>
+<body data-page="roles" data-crumb="组织架构 / 角色权限">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>角色权限</h1>
+          <div class="desc">5 角色 × 22 权限码矩阵，company_head 持全部</div>
+        </div>
+      </div>
+
+      <div class="grid grid-proj section">
+        <div class="role-card"><div class="rc-head"><div class="rc-name">公司最高负责人</div><span class="rc-code">company_head</span></div><div class="rc-duty">公司级立项终审，全局跨部门指派与审核</div><div class="rc-meta"><span>22 / 22 码</span><span>全部数据</span></div></div>
+        <div class="role-card"><div class="rc-head"><div class="rc-name">系统管理员</div><span class="rc-code">system_admin</span></div><div class="rc-duty">组织 / 权限 / 审计运维，不执行业务写</div><div class="rc-meta"><span>13 / 22 码</span><span>审计只读</span></div></div>
+        <div class="role-card"><div class="rc-head"><div class="rc-name">部门负责人</div><span class="rc-code">dept_leader</span></div><div class="rc-duty">本部门及下级管理与审批，立项 L1/L2</div><div class="rc-meta"><span>11 / 22 码</span><span>本部门 + 下级</span></div></div>
+        <div class="role-card"><div class="rc-head"><div class="rc-name">项目负责人</div><span class="rc-code">project_owner</span></div><div class="rc-duty">项目内任务 / 成员 / 审核终审</div><div class="rc-meta"><span>11 / 22 码</span><span>所负责项目</span></div></div>
+        <div class="role-card"><div class="rc-head"><div class="rc-name">普通成员</div><span class="rc-code">member</span></div><div class="rc-duty">执行任务，可发起项目创建（走审批）</div><div class="rc-meta"><span>7 / 22 码</span><span>本人相关</span></div></div>
+      </div>
+
+      <div class="card section">
+        <div class="card-head"><div class="card-title">权限码矩阵</div><span class="t-ter t-xs">命中可执行，company_head 自然放行全部</span></div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="matrix">
+            <thead><tr><th>权限码</th><th>company_head</th><th>system_admin</th><th>dept_leader</th><th>project_owner</th><th>member</th></tr></thead>
+            <tbody>
+              <tr class="grp"><td colspan="6">项目管理</td></tr>
+              <tr><td>project:create</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td></tr>
+              <tr><td>project:view</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td></tr>
+              <tr><td>project:edit</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>project:delete</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>project:archive</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>project:restore</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>project:transfer</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>project:approve</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr class="grp"><td colspan="6">任务管理</td></tr>
+              <tr><td>task:create</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td></tr>
+              <tr><td>task:view</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td></tr>
+              <tr><td>task:edit</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td></tr>
+              <tr><td>task:delete</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>task:assign</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>task:review</td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>task:progress</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td></tr>
+              <tr class="grp"><td colspan="6">组织 / 审批 / 系统</td></tr>
+              <tr><td>org:user</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>org:dept</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>org:role</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>approval:view</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td></tr>
+              <tr><td>system:config</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>logs:view</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+              <tr><td>notification:manage</td><td class="yes"><i data-lucide="check"></i></td><td class="yes"><i data-lucide="check"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td><td class="no"><i data-lucide="minus"></i></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

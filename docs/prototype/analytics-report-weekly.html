@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>周报 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="analytics-report-weekly" data-crumb="复盘统计 / 周报">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>周报</h1>
+          <div class="desc">2026-W26 · 06-24 至 06-30 · 自动生成</div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-analytics-export')"><i data-lucide="download" class="icon"></i>导出</button>
+        </div>
+      </div>
+
+      <div class="metrics section">
+        <div class="metric"><div class="label"><i data-lucide="check-circle" style="width:13px;height:13px"></i>本周完成</div><div class="value" style="color:var(--success)">5</div></div>
+        <div class="metric"><div class="label"><i data-lucide="plus-circle" style="width:13px;height:13px"></i>新建任务</div><div class="value">3</div></div>
+        <div class="metric"><div class="label"><i data-lucide="briefcase" style="width:13px;height:13px"></i>进行中</div><div class="value">4</div></div>
+        <div class="metric"><div class="label"><i data-lucide="clock" style="width:13px;height:13px"></i>本周工时</div><div class="value">24.5<span class="t-ter" style="font-size:13px;font-weight:400"> h</span></div></div>
+      </div>
+
+      <div class="card section">
+        <div class="card-head"><div class="card-title">本周完成任务</div><span class="pill">5</span></div>
+        <div class="card-body" style="padding:0">
+          <a href="task-detail.html" class="list-row" style="padding:12px 16px"><span class="status-dot" style="background:var(--task-completed)"></span><div class="lr-main"><div class="lr-title">联盟链节点性能压测报告</div><div class="lr-meta mono">实际 12h · 陈晓</div></div></a>
+          <a href="task-detail.html" class="list-row" style="padding:12px 16px"><span class="status-dot" style="background:var(--task-completed)"></span><div class="lr-main"><div class="lr-title">跨链网关接口设计</div><div class="lr-meta mono">实际 6h · 张明</div></div></a>
+          <a href="task-detail.html" class="list-row" style="padding:12px 16px"><span class="status-dot" style="background:var(--task-completed)"></span><div class="lr-main"><div class="lr-title">存证合约单元测试</div><div class="lr-meta mono">实际 4h · 刘洋</div></div></a>
+        </div>
+      </div>
+
+      <div class="col-2-1 section">
+        <div class="card">
+          <div class="card-head"><div class="card-title">工时与偏差</div></div>
+          <div class="card-body" style="gap:0">
+            <div class="kv"><span class="k">预估工时</span><span class="v mono">32h</span></div>
+            <div class="kv"><span class="k">实际工时</span><span class="v mono">24.5h</span></div>
+            <div class="kv"><span class="k">偏差</span><span class="v" style="color:var(--success)">-23%（预算内）</span></div>
+            <div class="kv"><span class="k">准时率</span><span class="v mono">92%</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">每日工时</div></div>
+          <div class="card-body">
+            <div class="bars">
+              <div class="bar-col"><span class="bar-val">2.5h</span><div class="bar" style="height:32%"></div><span class="bar-lbl">周一</span></div>
+              <div class="bar-col"><span class="bar-val">4h</span><div class="bar" style="height:52%"></div><span class="bar-lbl">周二</span></div>
+              <div class="bar-col"><span class="bar-val">3.5h</span><div class="bar" style="height:45%"></div><span class="bar-lbl">周三</span></div>
+              <div class="bar-col"><span class="bar-val">5h</span><div class="bar" style="height:65%"></div><span class="bar-lbl">周四</span></div>
+              <div class="bar-col"><span class="bar-val">4.5h</span><div class="bar" style="height:58%"></div><span class="bar-lbl">周五</span></div>
+              <div class="bar-col"><span class="bar-val">3h</span><div class="bar" style="height:38%"></div><span class="bar-lbl">周六</span></div>
+              <div class="bar-col"><span class="bar-val">2h</span><div class="bar" style="height:26%"></div><span class="bar-lbl">周日</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-analytics-export">
+  <div class="modal-head"><h3><i data-lucide="download" style="width:16px;height:16px;color:var(--accent)"></i>导出周报</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>格式</label><select class="select"><option>csv</option><option>json</option></select></div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>周报周期 06-24 至 06-30</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-analytics-export');toast('周报已导出','success')">确认导出</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

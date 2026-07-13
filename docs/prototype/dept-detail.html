@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>部门详情 · 区块链平台部 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="dept-detail" data-crumb="组织架构 / 区块链平台部">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <div class="flex center gap-2 wrap">
+            <h1>区块链平台部</h1>
+            <span class="pill mono">path /1/1/</span>
+            <span class="tag accent"><span class="dot"></span>启用</span>
+          </div>
+          <div class="desc flex center gap-2 wrap mt-2">
+            <span class="flex center gap-2"><i data-lucide="building-2" style="width:13px;height:13px"></i>上级 产品研发中心</span>
+            <span class="t-ter">|</span>
+            <span class="flex center gap-2"><i data-lucide="user" style="width:13px;height:13px"></i>负责人 张明</span>
+            <span class="t-ter">|</span>
+            <span class="flex center gap-2"><i data-lucide="users" style="width:13px;height:13px"></i>3 成员</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-edit-dept')"><i data-lucide="pencil" class="icon"></i>编辑部门</button>
+          <button class="btn primary" onclick="toast('新建子部门','info')"><i data-lucide="git-fork" class="icon"></i>新建子部门</button>
+        </div>
+      </div>
+
+      <div class="col-2-1">
+        <div>
+          <div class="card section">
+            <div class="card-head"><div class="card-title">成员列表</div><span class="pill">3</span></div>
+            <div class="card-body" style="padding:0;overflow-x:auto">
+              <table class="table">
+                <thead><tr><th>姓名</th><th>角色</th><th>状态</th><th>邮箱</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td><b>张明</b></td><td>部门负责人</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">zhang.m@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+                  <tr><td><b>陈晓</b></td><td>项目负责人</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">chen.x@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+                  <tr><td><b>刘洋</b></td><td>普通成员</td><td><span class="tag t-completed"><span class="dot"></span>active</span></td><td class="mono">liu.y@company.com</td><td><a href="user-detail.html" class="btn ghost sm">详情</a></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">子部门</div></div>
+            <div class="card-body">
+              <div class="empty" style="padding:24px"><i data-lucide="git-fork" class="e-icon"></i><div class="e-title">暂无子部门</div><div class="e-desc">点击右上角「新建子部门」创建下级</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card section">
+            <div class="card-head"><div class="card-title">部门信息</div></div>
+            <div class="card-body" style="gap:0">
+              <div class="kv"><span class="k">部门名称</span><span class="v">区块链平台部</span></div>
+              <div class="kv"><span class="k">层级 path</span><span class="v mono">/1/1/</span></div>
+              <div class="kv"><span class="k">上级部门</span><span class="v">产品研发中心</span></div>
+              <div class="kv"><span class="k">负责人</span><span class="v">张明</span></div>
+              <div class="kv"><span class="k">成员数</span><span class="v mono">3</span></div>
+              <div class="kv"><span class="k">创建时间</span><span class="v mono">2026-03-12</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">数据权限</div></div>
+            <div class="card-body">
+              <div class="t-sm t-sec" style="line-height:1.6">部门负责人可见本部门及所有下级部门数据；普通成员仅见本人相关任务，同项目组成员任务互相可见。</div>
+              <div class="divider"></div>
+              <div class="t-ter t-xs" style="display:flex;gap:8px;align-items:flex-start"><i data-lucide="info" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"></i><span>path 用于 org-scope 回溯，跨部门指派经 canAssignTo 校验</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-edit-dept">
+  <div class="modal-head"><h3><i data-lucide="pencil" style="width:16px;height:16px;color:var(--accent)"></i>编辑部门</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>部门名称 <span class="req">*</span></label><input class="input" data-validate="req" value="区块链平台部" /><div class="error-text">请填写部门名称</div></div>
+    <div class="field"><label>上级部门</label><select class="select"><option>总公司</option><option selected>产品研发中心</option></select></div>
+    <div class="field"><label>负责人</label><select class="select"><option selected>张明</option><option>陈晓</option></select></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-edit-dept');toast('部门已更新','success')">保存</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

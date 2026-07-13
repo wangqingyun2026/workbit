@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>项目设置 · SBP v2.0 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="project-settings" data-crumb="项目 / SBP v2.0 / 设置">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>项目设置</h1>
+          <div class="desc">成员、审核人、产品线与生命周期操作</div>
+        </div>
+        <div class="actions">
+          <a href="project-board.html" class="btn secondary"><i data-lucide="kanban-square" class="icon"></i>返回看板</a>
+        </div>
+      </div>
+
+      <!-- 成员管理 -->
+      <div class="card section">
+        <div class="card-head">
+          <div><div class="card-title">成员管理</div><div class="card-sub">角色：owner 项目负责人 / member 成员</div></div>
+          <button class="btn primary sm" onclick="openModal('modal-members')"><i data-lucide="user-plus" class="icon"></i>添加成员</button>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>姓名</th><th>部门</th><th>项目角色</th><th>加入时间</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td><div class="flex center gap-2"><div class="ava xs ava-c4">陈</div><b>陈晓</b></div></td><td>区块链平台部</td><td><span class="tag accent"><span class="dot"></span>owner</span></td><td class="mono">06-10</td><td><button class="btn ghost sm" onclick="toast('项目负责人不可在此移除','warning','转让后由新 owner 操作')">移除</button></td></tr>
+              <tr><td><div class="flex center gap-2"><div class="ava xs ava-c1">刘</div><b>刘洋</b></div></td><td>区块链平台部</td><td><span class="tag neutral">member</span></td><td class="mono">06-10</td><td><button class="btn ghost sm" onclick="toast('已改为 owner','info')">改角色</button> <button class="btn ghost sm" onclick="toast('已移除','success')">移除</button></td></tr>
+              <tr><td><div class="flex center gap-2"><div class="ava xs ava-c2">赵</div><b>赵静</b></div></td><td>数字身份部</td><td><span class="tag neutral">member</span></td><td class="mono">06-12</td><td><button class="btn ghost sm">改角色</button> <button class="btn ghost sm">移除</button></td></tr>
+              <tr><td><div class="flex center gap-2"><div class="ava xs ava-c3">张</div><b>张明</b></div></td><td>区块链平台部</td><td><span class="tag neutral">member</span></td><td class="mono">06-15</td><td><button class="btn ghost sm">改角色</button> <button class="btn ghost sm">移除</button></td></tr>
+              <tr><td><div class="flex center gap-2"><div class="ava xs ava-c5">李</div><b>李志远</b></div></td><td>产品研发中心</td><td><span class="tag neutral">member</span></td><td class="mono">06-18</td><td><button class="btn ghost sm">改角色</button> <button class="btn ghost sm">移除</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-foot compact"><span class="t-ter t-xs">共 8 成员 · 跨部门 3 人</span><span class="t-ter t-xs">添加成员经 org-scope 校验</span></div>
+      </div>
+
+      <div class="col-2-1">
+        <!-- 审核人配置 -->
+        <div class="card">
+          <div class="card-head"><div class="card-title">审核人配置</div><span class="pill">v1.1</span></div>
+          <div class="card-body">
+            <div class="kv"><span class="k">默认审核人</span><span class="v">陈晓（项目负责人）</span></div>
+            <div class="kv"><span class="k">代审人</span><span class="v t-ter">未配置</span></div>
+            <div class="t-ter t-xs mt-2" style="display:flex;gap:8px;align-items:flex-start"><i data-lucide="info" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"></i><span>代审人可代为执行任务审核，但终审权仍归项目负责人</span></div>
+            <button class="btn secondary sm mt-3" onclick="openModal('modal-reviewer-config')"><i data-lucide="user-check" class="icon"></i>配置代审人</button>
+          </div>
+        </div>
+
+        <!-- 产品线 -->
+        <div class="card">
+          <div class="card-head"><div class="card-title">产品线</div></div>
+          <div class="card-body">
+            <div class="field" style="margin:0"><label>所属产品线</label><select class="select"><option selected>区块链底层平台</option><option>数字身份(DID)</option><option>政务链解决方案</option></select><div class="helper">用于项目分类与统计筛选</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 危险操作 -->
+      <div class="card section" style="border-color:rgba(239,68,68,.3)">
+        <div class="card-head"><div class="card-title" style="color:#fca5a5">危险操作</div></div>
+        <div class="card-body" style="gap:14px">
+          <div class="flex between center wrap gap-2">
+            <div><div class="fw-500 t-sm">转让项目</div><div class="t-ter t-xs">将项目负责人转给其他活跃成员，原 owner 转为 member</div></div>
+            <button class="btn secondary sm" onclick="openModal('modal-transfer-owner')"><i data-lucide="user-cog" class="icon"></i>转让</button>
+          </div>
+          <div class="divider" style="margin:0"></div>
+          <div class="flex between center wrap gap-2">
+            <div><div class="fw-500 t-sm">归档项目</div><div class="t-ter t-xs">归档后项目下任务变为只读，可随时恢复</div></div>
+            <button class="btn secondary sm" onclick="openModal('modal-archive-confirm')"><i data-lucide="archive" class="icon"></i>归档</button>
+          </div>
+          <div class="divider" style="margin:0"></div>
+          <div class="flex between center wrap gap-2">
+            <div><div class="fw-500 t-sm" style="color:#fca5a5">取消项目</div><div class="t-ter t-xs">级联取消项目下所有非终态任务，不可恢复</div></div>
+            <button class="btn danger sm" onclick="openModal('modal-cancel-project')"><i data-lucide="x-circle" class="icon"></i>取消项目</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="modal" id="modal-members">
+  <div class="modal-head"><h3><i data-lucide="user-plus" style="width:16px;height:16px;color:var(--accent)"></i>添加成员</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>搜索用户 <span class="req">*</span></label><input class="input" data-validate="req" placeholder="姓名 / 邮箱，跨部门可选" /><div class="error-text">请输入搜索关键词</div></div>
+    <div class="field"><label>项目角色</label><select class="select"><option selected>member</option><option>owner（转让后生效）</option></select></div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>跨部门添加经 canAssignTo 校验，非项目成员返回 400</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-members');toast('成员已添加','success')">添加</button></div>
+</div>
+
+<div class="modal" id="modal-reviewer-config">
+  <div class="modal-head"><h3><i data-lucide="user-check" style="width:16px;height:16px;color:var(--accent)"></i>配置代审人</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>代审人</label><select class="select"><option value="">不配置（默认项目负责人）</option><option>刘洋</option><option>张明</option><option>赵静</option></select><div class="helper">仅可选项目活跃成员</div></div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>代审人可执行任务审核，终审权仍归项目负责人陈晓</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-reviewer-config');toast('代审人已配置','success')">保存</button></div>
+</div>
+
+<div class="modal" id="modal-transfer-owner">
+  <div class="modal-head"><h3><i data-lucide="user-cog" style="width:16px;height:16px;color:var(--accent)"></i>转让项目负责人</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>新负责人 <span class="req">*</span></label><select class="select" data-validate="req"><option value="">请选择</option><option>刘洋</option><option>张明</option><option>李志远</option></select><div class="error-text">请选择新负责人</div></div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>转让后你将变为 member，新负责人获 owner 权限与终审权</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-transfer-owner');toast('负责人已转让','success','你已转为 member')">确认转让</button></div>
+</div>
+
+<div class="modal" id="modal-archive-confirm">
+  <div class="modal-head"><h3><i data-lucide="archive" style="width:16px;height:16px" class="warn-icon"></i>归档项目</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:var(--r-md);padding:10px 12px;margin-bottom:14px;font-size:12.5px;color:#fcd34d;display:flex;gap:8px;align-items:flex-start"><i data-lucide="alert-triangle" style="width:15px;height:15px;flex-shrink:0;margin-top:1px"></i><span>归档后项目下任务变为只读，可随时恢复。</span></div>
+    <div class="field" style="margin:0"><label>确认备注</label><textarea class="textarea" placeholder="归档原因（选填）"></textarea></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-archive-confirm');toast('项目已归档','success','可从归档列表恢复')">确认归档</button></div>
+</div>
+
+<div class="modal" id="modal-cancel-project">
+  <div class="modal-head"><h3><i data-lucide="x-circle" style="width:16px;height:16px" class="warn-icon"></i>取消项目</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:var(--r-md);padding:10px 12px;margin-bottom:14px;font-size:12.5px;color:#fca5a5;display:flex;gap:8px;align-items:flex-start"><i data-lucide="alert-triangle" style="width:15px;height:15px;flex-shrink:0;margin-top:1px"></i><span>取消后项目不可恢复，将级联取消项目下所有非终态任务（当前 4 个），并通知所有成员。</span></div>
+    <div class="field" style="margin:0"><label>取消原因 <span class="req">*</span></label><textarea class="textarea" data-req="取消原因" placeholder="如：需求变更 / 重复立项"></textarea><div class="error-text">请填写取消原因</div></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn danger" onclick="var m=document.getElementById('modal-cancel-project');var r=m.querySelector('[data-req]');if(!r.value.trim()){toast('请填写取消原因','warning');r.focus();return;}closeModal('modal-cancel-project');toast('项目已取消','warning','已级联取消 4 个任务')">确认取消</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

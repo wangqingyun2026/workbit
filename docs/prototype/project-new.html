@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>新建项目 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="project-new" data-crumb="项目 / 新建项目">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>新建项目</h1>
+          <div class="desc">填写项目信息，提交后进入三级立项审批</div>
+        </div>
+      </div>
+
+      <div class="col-2-1">
+        <!-- 表单 -->
+        <form id="project-new-form" class="card" style="padding:24px" autocomplete="off">
+          <div class="field">
+            <label>项目名称 <span class="req">*</span></label>
+            <input class="input" data-validate="req" placeholder="如：DID 数字身份模块升级" />
+            <div class="error-text">请填写项目名称</div>
+            <div class="helper">1-100 字，简明识别项目</div>
+          </div>
+
+          <div class="field">
+            <label>描述</label>
+            <textarea class="textarea" placeholder="项目背景、目标、交付范围（≤2000 字）"></textarea>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>产品线 <span class="req">*</span></label>
+              <select class="select" data-validate="req">
+                <option value="">请选择</option>
+                <option>区块链底层平台</option>
+                <option selected>数字身份(DID)</option>
+                <option>政务链解决方案</option>
+              </select>
+              <div class="error-text">请选择产品线</div>
+            </div>
+            <div class="field">
+              <label>项目负责人 <span class="req">*</span></label>
+              <select class="select" data-validate="req">
+                <option>陈晓</option>
+                <option selected>赵静</option>
+                <option>李志远</option>
+                <option>张明</option>
+              </select>
+              <div class="error-text">请选择负责人</div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>开始日期 <span class="req">*</span></label>
+              <input class="input" type="date" data-validate="req" value="2026-07-01" />
+              <div class="error-text">请选择开始日期</div>
+            </div>
+            <div class="field">
+              <label>结束日期 <span class="req">*</span></label>
+              <input class="input" type="date" data-validate="req" value="2026-08-15" />
+              <div class="error-text">请选择结束日期</div>
+              <div class="helper">结束日期须不早于开始日期</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>初始成员</label>
+            <div class="helper">跨部门可选，默认角色为成员</div>
+            <div class="flex gap-2 wrap mt-2" id="member-list">
+              <label class="checkbox" style="border:1px solid var(--border);border-radius:var(--r-full);padding:6px 12px;cursor:pointer"><input type="checkbox" checked style="display:none" /><span class="ava xs ava-c1" style="display:inline-flex;vertical-align:middle;margin-right:6px">刘</span>刘洋</label>
+              <label class="checkbox" style="border:1px solid var(--border);border-radius:var(--r-full);padding:6px 12px;cursor:pointer"><input type="checkbox" style="display:none" /><span class="ava xs ava-c2" style="display:inline-flex;vertical-align:middle;margin-right:6px">赵</span>赵静</label>
+              <label class="checkbox" style="border:1px solid var(--accent);background:var(--accent-subtle);border-radius:var(--r-full);padding:6px 12px;cursor:pointer;color:#c7d2fe"><input type="checkbox" checked style="display:none" /><span class="ava xs ava-c4" style="display:inline-flex;vertical-align:middle;margin-right:6px">陈</span>陈晓</label>
+              <label class="checkbox" style="border:1px solid var(--border);border-radius:var(--r-full);padding:6px 12px;cursor:pointer"><input type="checkbox" style="display:none" /><span class="ava xs ava-c3" style="display:inline-flex;vertical-align:middle;margin-right:6px">张</span>张明</label>
+            </div>
+          </div>
+
+          <div class="flex gap-2 mt-4" style="border-top:1px solid var(--border);padding-top:16px">
+            <a href="projects.html" class="btn secondary">取消</a>
+            <button type="submit" class="btn primary"><i data-lucide="send" class="icon"></i>提交立项审批</button>
+          </div>
+        </form>
+
+        <!-- 审批链说明 -->
+        <div>
+          <div class="card section">
+            <div class="card-head"><div class="card-title">立项审批链</div></div>
+            <div class="card-body">
+              <p class="t-sm t-sec" style="line-height:1.6">项目需经直属部门负责人、上级部门负责人、公司最高负责人三级审批，全部通过后立项。</p>
+              <div class="divider"></div>
+              <div class="timeline">
+                <div class="tl-item accent"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>L1 部门负责人</b><br /><span class="t-ter t-xs">李志远 · 产品研发中心</span></div></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>L2 上级部门负责人</b><br /><span class="t-ter t-xs">王部长 · 总公司</span></div></div></div>
+                <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>L3 公司最高负责人</b><br /><span class="t-ter t-xs">王部长 · 总公司</span></div></div></div>
+              </div>
+              <div class="divider"></div>
+              <div class="t-ter t-xs" style="display:flex;gap:8px;align-items:flex-start"><i data-lucide="info" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"></i><span>审批链按提交时部门快照固化，不随后续调动重算。相邻级同人自动去重，本人不参与自审。</span></div>
+              <div class="t-ter t-xs mt-3" style="display:flex;gap:8px;align-items:flex-start"><i data-lucide="zap" style="width:13px;height:13px;flex-shrink:0;margin-top:1px;color:var(--accent)"></i><span>公司最高负责人创建免审，直接立项为进行中。</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">字段约束</div></div>
+            <div class="card-body" style="gap:0">
+              <div class="kv"><span class="k">项目名称</span><span class="v">1-100 字</span></div>
+              <div class="kv"><span class="k">描述</span><span class="v">≤2000 字</span></div>
+              <div class="kv"><span class="k">日期</span><span class="v">开始 ≤ 结束</span></div>
+              <div class="kv"><span class="k">负责人</span><span class="v">须为 active 用户</span></div>
+              <div class="kv"><span class="k">成员</span><span class="v">跨部门可选</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('#member-list label').forEach(function(lb){
+    lb.addEventListener('click',function(){
+      var inp=lb.querySelector('input');inp.checked=!inp.checked;
+      if(inp.checked){lb.style.borderColor='var(--accent)';lb.style.background='var(--accent-subtle)';lb.style.color='#c7d2fe';}
+      else{lb.style.borderColor='var(--border)';lb.style.background='transparent';lb.style.color='';}
+    });
+  });
+});
+</script>
+</body>
+</html>

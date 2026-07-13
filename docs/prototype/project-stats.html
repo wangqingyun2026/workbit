@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>项目统计 · SBP v2.0 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+<style>
+.bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding:0 4px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:32px;background:linear-gradient(180deg,var(--accent),var(--accent-2));border-radius:var(--r-sm) var(--r-sm) 0 0;min-height:4px}
+.bar-col .bar-val{font-size:10.5px;color:var(--text-secondary);font-family:var(--font-mono)}
+.bar-col .bar-lbl{font-size:10.5px;color:var(--text-tertiary)}
+.hbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.hbar .lbl{width:120px;font-size:12.5px;color:var(--text-secondary);flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .track{flex:1;height:8px;background:var(--bg-raised);border-radius:var(--r-full);overflow:hidden}
+.hbar .track > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:var(--r-full)}
+.hbar .val{width:48px;text-align:right;font-family:var(--font-mono);font-size:12px;font-weight:600}
+.donut{width:110px;height:110px;border-radius:50%;display:grid;place-items:center}
+.donut::before{content:'';width:66px;height:66px;border-radius:50%;background:var(--bg-surface)}
+.donut .dc{grid-area:1/1;text-align:center;font-family:var(--font-mono)}
+.donut .dc b{font-size:18px;font-weight:700}
+.donut .dc span{display:block;font-size:10px;color:var(--text-tertiary)}
+.health-ring{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--success) 0 72%,var(--bg-raised) 72% 100%)}
+.health-ring::before{content:'';width:60px;height:60px;border-radius:50%;background:var(--bg-surface)}
+.health-ring .hc{grid-area:1/1;text-align:center;font-family:var(--font-mono)}
+.health-ring .hc b{font-size:20px;font-weight:700;color:var(--success)}
+</style>
+</head>
+<body data-page="project-stats" data-crumb="项目 / SBP v2.0 / 统计">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>项目统计</h1>
+          <div class="desc">SBP 共享区块链平台 v2.0 · 06-10 至 07-10</div>
+        </div>
+        <div class="actions">
+          <a href="project-board.html" class="btn secondary"><i data-lucide="kanban-square" class="icon"></i>返回看板</a>
+        </div>
+      </div>
+
+      <div class="metrics section">
+        <div class="metric"><div class="label"><i data-lucide="check-square" style="width:13px;height:13px"></i>总任务</div><div class="value">10</div></div>
+        <div class="metric accent"><div class="label"><i data-lucide="check-circle" style="width:13px;height:13px"></i>完成率</div><div class="value">33%</div><div class="delta">completed / (total - cancelled)</div></div>
+        <div class="metric"><div class="label"><i data-lucide="clock" style="width:13px;height:13px"></i>累计工时</div><div class="value">28<span class="t-ter" style="font-size:13px;font-weight:400"> h</span></div></div>
+        <div class="metric"><div class="label"><i data-lucide="alarm-clock" style="width:13px;height:13px"></i>逾期</div><div class="value" style="color:var(--danger)">1</div></div>
+      </div>
+
+      <div class="col-2-1 section">
+        <div class="card">
+          <div class="card-head"><div class="card-title">任务状态分布</div></div>
+          <div class="card-body" style="align-items:center;justify-content:center">
+            <div class="donut" style="background:conic-gradient(var(--task-in-progress) 0 20%,var(--task-completed) 20% 30%,var(--task-pending) 30% 40%,var(--task-in-review) 40% 50%,var(--task-paused) 50% 60%,var(--task-unplanned) 60% 70%,var(--task-pending-approval) 70% 80%,var(--task-rejected) 80% 90%,var(--task-cancelled) 90% 100%)">
+              <div class="dc"><b>10</b><span>总任务</span></div>
+            </div>
+            <div class="flex wrap gap-2 mt-3" style="justify-content:center">
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-in-progress)"></span>进行中 2</span>
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-completed)"></span>已完成 1</span>
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-pending)"></span>待处理 1</span>
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-in-review)"></span>待验收 1</span>
+              <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-paused)"></span>已暂停 1</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">项目健康度</div></div>
+          <div class="card-body" style="align-items:center;justify-content:center">
+            <div class="health-ring"><div class="hc"><b>72</b></div></div>
+            <div class="t-sm fw-500 mt-3" style="color:var(--success)">良好</div>
+            <div class="t-ter t-xs mt-2" style="text-align:center">完成率 33% · 准时率 88% · 工时偏差 -8% · 1 逾期</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-2-1 section">
+        <div class="card">
+          <div class="card-head"><div class="card-title">成员工时排行</div></div>
+          <div class="card-body">
+            <div class="hbar"><span class="lbl">刘洋</span><div class="track"><i style="width:100%"></i></div><span class="val">12h</span></div>
+            <div class="hbar"><span class="lbl">陈晓</span><div class="track"><i style="width:67%"></i></div><span class="val">8h</span></div>
+            <div class="hbar"><span class="lbl">赵静</span><div class="track"><i style="width:42%"></i></div><span class="val">5h</span></div>
+            <div class="hbar"><span class="lbl">张明</span><div class="track"><i style="width:25%"></i></div><span class="val">3h</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">工时趋势</div><span class="t-ter t-xs">近 5 周</span></div>
+          <div class="card-body">
+            <div class="bars">
+              <div class="bar-col"><span class="bar-val">8h</span><div class="bar" style="height:40%"></div><span class="bar-lbl">W1</span></div>
+              <div class="bar-col"><span class="bar-val">12h</span><div class="bar" style="height:60%"></div><span class="bar-lbl">W2</span></div>
+              <div class="bar-col"><span class="bar-val">15h</span><div class="bar" style="height:75%"></div><span class="bar-lbl">W3</span></div>
+              <div class="bar-col"><span class="bar-val">10h</span><div class="bar" style="height:50%"></div><span class="bar-lbl">W4</span></div>
+              <div class="bar-col"><span class="bar-val">6h</span><div class="bar" style="height:30%"></div><span class="bar-lbl">W5</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

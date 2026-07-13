@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>我的任务看板 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="tasks-board" data-crumb="任务">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>我的任务看板</h1>
+          <div class="desc">跨项目汇总指派给我与我关注的任务，按 9 态分列，可拖拽流转</div>
+        </div>
+        <div class="actions">
+          <a href="tasks.html" class="btn secondary"><i data-lucide="list" class="icon"></i>列表视图</a>
+          <a href="task-new.html" class="btn primary"><i data-lucide="plus" class="icon"></i>创建任务</a>
+        </div>
+      </div>
+
+      <div class="board-toolbar">
+        <span class="pill"><i data-lucide="folder-kanban" style="width:12px;height:12px;vertical-align:-2px"></i> 项目：全部</span>
+        <span class="pill"><i data-lucide="flag" style="width:12px;height:12px;vertical-align:-2px"></i> 优先级：全部</span>
+        <span class="pill"><i data-lucide="eye" style="width:12px;height:12px;vertical-align:-2px"></i> 含我关注</span>
+        <div class="search" style="max-width:220px;margin-left:auto;padding:6px 10px">
+          <i data-lucide="search" style="width:14px;height:14px;color:var(--text-tertiary)"></i>
+          <input placeholder="搜索任务" />
+        </div>
+        <span class="t-ter" style="font-size:11px">拖拽任务卡跨列流转，受 9 态状态机规则约束</span>
+      </div>
+
+      <div class="board">
+
+        <div class="col" data-col="pending_approval">
+          <div class="col-head"><span class="status-dot" style="background:var(--task-pending-approval)"></span><span class="name">待审核</span><span class="cnt">1</span></div>
+          <div class="col-body">
+            <div class="task-card" data-status="pending_approval">
+              <div class="tc-tags"><span class="tag p-high"><span class="dot"></span>高</span><span class="tag accent">DID 模块升级</span></div>
+              <div class="tc-title">DID 模块身份注册流程评审</div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs ava-c2">赵</div></div><div class="tc-due"><i data-lucide="clock" style="width:12px;height:12px"></i>07-05</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col" data-col="unplanned">
+          <div class="col-head"><span class="status-dot" style="background:var(--task-unplanned)"></span><span class="name">未排期</span><span class="cnt">1</span></div>
+          <div class="col-body">
+            <div class="task-card" data-status="unplanned">
+              <div class="tc-tags"><span class="tag p-medium"><span class="dot"></span>中</span><span class="tag accent">SBP v2.0</span></div>
+              <div class="tc-title">设计跨链网关接口协议</div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs" style="background:var(--bg-raised);color:var(--text-tertiary)">?</div></div><div class="tc-due"><i data-lucide="hand" style="width:12px;height:12px"></i>待认领</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col" data-col="pending">
+          <div class="col-head"><span class="status-dot" style="background:var(--task-pending)"></span><span class="name">待处理</span><span class="cnt">1</span></div>
+          <div class="col-body">
+            <div class="task-card" data-status="pending">
+              <div class="tc-tags"><span class="tag p-high"><span class="dot"></span>高</span><span class="tag accent">政务链存证</span></div>
+              <div class="tc-title">政务链存证合约开发</div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs ava-c1">刘</div></div><div class="tc-due"><i data-lucide="clock" style="width:12px;height:12px"></i>06-28</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col" data-col="in_progress">
+          <div class="col-head"><span class="status-dot" style="background:var(--task-in-progress)"></span><span class="name">进行中</span><span class="cnt">2</span></div>
+          <div class="col-body">
+            <div class="task-card" data-status="in_progress">
+              <div class="tc-tags"><span class="tag p-high"><span class="dot"></span>高</span><span class="tag accent">SBP v2.0</span></div>
+              <div class="tc-title">v2.0 共识引擎重构</div>
+              <div class="tc-prog"><i style="width:75%"></i></div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs ava-c1">刘</div></div><div class="tc-due mono"><i data-lucide="clock" style="width:12px;height:12px"></i>8h/6h · 06-28</div></div>
+            </div>
+            <div class="task-card" data-status="in_progress">
+              <div class="tc-tags"><span class="tag p-urgent"><span class="dot"></span>紧急</span><span class="tag accent">DID 模块升级</span></div>
+              <div class="tc-title">DID 可验证凭证签发实现</div>
+              <div class="tc-prog"><i style="width:40%"></i></div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs ava-c2">赵</div></div><div class="tc-due over"><i data-lucide="alert-triangle" style="width:12px;height:12px"></i>逾期 06-30</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col" data-col="paused">
+          <div class="col-head"><span class="status-dot" style="background:var(--task-paused)"></span><span class="name">已暂停</span><span class="cnt">1</span></div>
+          <div class="col-body">
+            <div class="task-card" data-status="paused">
+              <div class="tc-tags"><span class="tag p-medium"><span class="dot"></span>中</span><span class="tag accent">SBP v2.0</span></div>
+              <div class="tc-title">P2P 网络层联调</div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs ava-c1">刘</div></div><div class="tc-due" style="color:var(--task-paused)"><i data-lucide="pause" style="width:12px;height:12px"></i>等待外部依赖</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col" data-col="in_review">
+          <div class="col-head"><span class="status-dot" style="background:var(--task-in-review)"></span><span class="name">待验收</span><span class="cnt">1</span></div>
+          <div class="col-body">
+            <div class="task-card" data-status="in_review">
+              <div class="tc-tags"><span class="tag p-high"><span class="dot"></span>高</span><span class="tag accent">SBP v2.0</span></div>
+              <div class="tc-title">修复区块同步分页 BUG</div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs ava-c1">刘</div></div><div class="tc-due mono"><i data-lucide="check-circle" style="width:12px;height:12px"></i>提交 3h · 待陈晓验收</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col" data-col="completed">
+          <div class="col-head"><span class="status-dot" style="background:var(--task-completed)"></span><span class="name">已完成</span><span class="cnt">1</span></div>
+          <div class="col-body">
+            <div class="task-card" data-status="completed" style="opacity:.7">
+              <div class="tc-tags"><span class="tag p-medium"><span class="dot"></span>中</span><span class="tag accent">跨链网关</span></div>
+              <div class="tc-title" style="text-decoration:line-through;text-decoration-color:var(--text-tertiary)">联盟链节点性能压测报告</div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs ava-c4">陈</div></div><div class="tc-due mono"><i data-lucide="check" style="width:12px;height:12px"></i>12h · 06-27 完成</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col" data-col="rejected">
+          <div class="col-head"><span class="status-dot" style="background:var(--task-rejected)"></span><span class="name">已驳回</span><span class="cnt">1</span></div>
+          <div class="col-body">
+            <div class="task-card" data-status="rejected">
+              <div class="tc-tags"><span class="tag p-urgent"><span class="dot"></span>紧急</span><span class="tag accent">合约审计工具</span></div>
+              <div class="tc-title">智能合约安全审计</div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs ava-c1">刘</div></div><div class="tc-due" style="color:var(--danger)"><i data-lucide="rotate-ccw" style="width:12px;height:12px"></i>需补充边界用例</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col" data-col="cancelled">
+          <div class="col-head"><span class="status-dot" style="background:var(--task-cancelled)"></span><span class="name">已取消</span><span class="cnt">1</span></div>
+          <div class="col-body">
+            <div class="task-card" data-status="cancelled" style="opacity:.6">
+              <div class="tc-tags"><span class="tag p-low"><span class="dot"></span>低</span><span class="tag accent">运维监控看板</span></div>
+              <div class="tc-title" style="text-decoration:line-through;text-decoration-color:var(--text-tertiary)">编写运维监控告警规则</div>
+              <div class="tc-meta"><div class="ava-stack"><div class="ava xs ava-c2">赵</div></div><div class="tc-due"><i data-lucide="x" style="width:12px;height:12px"></i>需求变更</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card section mt-6" style="background:var(--bg-sidebar)">
+        <div class="card-body" style="flex-direction:row;gap:24px;flex-wrap:wrap;align-items:center">
+          <div class="flex center gap-2" style="font-size:12.5px;color:var(--text-secondary)"><i data-lucide="git-branch" style="width:15px;height:15px;color:var(--accent)"></i><b class="t-pri">跨项目看板</b></div>
+          <span class="t-ter t-xs">任务卡标注所属项目，点击进入任务详情</span>
+          <span class="t-ter t-xs">拖拽流转门禁与项目看板一致</span>
+          <span class="t-ter t-xs" style="color:var(--danger)">不可直接拖到已完成，须先提交审核</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-submit">
+  <div class="modal-head"><h3><i data-lucide="check-circle" style="width:16px;height:16px;color:var(--accent)"></i>提交审核</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>实际工时 (h) <span class="req">*</span></label><input class="input mono" type="number" step="0.5" min="0.1" data-req="实际工时" data-validate="hours" placeholder="登记本次完成工时" /><div class="error-text">工时需大于 0</div><div class="helper">将通知审核人验收，预估与累计实际自动对比</div></div>
+    <div class="field"><label>完成事项</label><textarea class="textarea" placeholder="本次完成了哪些内容"></textarea></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="confirmBoardMove('modal-submit')">提交审核</button></div>
+</div>
+<div class="modal" id="modal-pause">
+  <div class="modal-head"><h3><i data-lucide="pause-circle" style="width:16px;height:16px" class="warn-icon"></i>暂停任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>暂停原因 <span class="req">*</span></label><textarea class="textarea" data-req="暂停原因" placeholder="如：等待外部依赖交付"></textarea><div class="error-text">请填写暂停原因</div><div class="helper">暂停期间进度冻结，不计入逾期扫描</div></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="confirmBoardMove('modal-pause')">确认暂停</button></div>
+</div>
+<div class="modal" id="modal-reject">
+  <div class="modal-head"><h3><i data-lucide="x-circle" style="width:16px;height:16px" class="warn-icon"></i>驳回任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>驳回意见 <span class="req">*</span></label><textarea class="textarea" data-req="驳回意见" placeholder="说明需补充或修正的内容"></textarea><div class="error-text">请填写驳回意见</div><div class="helper">意见不可改删，负责人可重启后重新提交</div></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn danger" onclick="confirmBoardMove('modal-reject')">确认驳回</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>任务 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="tasks" data-crumb="任务">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>任务</h1>
+          <div class="desc">按状态分组，点击进入任务详情</div>
+        </div>
+        <div class="actions">
+          <a href="tasks-board.html" class="btn secondary"><i data-lucide="kanban-square" class="icon"></i>看板视图</a>
+          <a href="task-new.html" class="btn primary"><i data-lucide="plus" class="icon"></i>新建任务</a>
+        </div>
+      </div>
+
+      <div class="flex between wrap gap-2 mb-4">
+        <div class="tabs sub" data-tab-group="tk" style="margin:0">
+          <div class="tab active" data-tab="todo">待我处理 <span class="count">4</span></div>
+          <div class="tab" data-tab="doing">进行中 <span class="count">4</span></div>
+          <div class="tab" data-tab="done">已结束 <span class="count">2</span></div>
+        </div>
+        <div class="flex gap-2">
+          <span class="pill"><i data-lucide="user" style="width:12px;height:12px;vertical-align:-2px"></i> 负责人</span>
+          <span class="pill"><i data-lucide="flag" style="width:12px;height:12px;vertical-align:-2px"></i> 优先级</span>
+          <div class="search" style="max-width:220px;padding:6px 10px">
+            <i data-lucide="search" style="width:14px;height:14px;color:var(--text-tertiary)"></i>
+            <input placeholder="搜索任务" />
+          </div>
+        </div>
+      </div>
+
+      <div data-tab-content="todo" data-group="tk" class="card">
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>任务</th><th>项目</th><th>状态</th><th>优先级</th><th>负责人</th><th>截止</th><th>工时</th></tr></thead>
+            <tbody>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>政务链存证合约开发</b></td><td>政务链存证溯源系统</td><td><span class="tag t-pending"><span class="dot"></span>待处理</span></td><td><span class="tag p-high">高</span></td><td>刘洋</td><td class="mono">06-28</td><td class="mono t-ter">-</td></tr>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>设计跨链网关接口协议</b></td><td>SBP 共享区块链平台 v2.0</td><td><span class="tag t-unplanned"><span class="dot"></span>未排期</span></td><td><span class="tag p-medium">中</span></td><td class="t-ter">待认领</td><td class="mono t-ter">-</td><td class="mono t-ter">-</td></tr>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>DID 模块身份注册流程评审</b></td><td>DID 数字身份模块升级</td><td><span class="tag t-pending_approval"><span class="dot"></span>待审核</span></td><td><span class="tag p-high">高</span></td><td>赵静</td><td class="mono">07-05</td><td class="mono t-ter">-</td></tr>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>智能合约安全审计</b></td><td>智能合约审计工具</td><td><span class="tag t-rejected"><span class="dot"></span>已驳回</span></td><td><span class="tag p-urgent">紧急</span></td><td>刘洋</td><td class="mono t-ter">-</td><td class="mono t-ter">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div data-tab-content="doing" data-group="tk" class="card hide">
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>任务</th><th>项目</th><th>状态</th><th>优先级</th><th>负责人</th><th>截止</th><th>工时</th></tr></thead>
+            <tbody>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>v2.0 共识引擎重构</b></td><td>SBP 共享区块链平台 v2.0</td><td><span class="tag t-in_progress"><span class="dot"></span>进行中</span></td><td><span class="tag p-high">高</span></td><td>刘洋</td><td class="mono">06-28</td><td class="mono">8h/6h</td></tr>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>DID 可验证凭证签发实现</b></td><td>DID 数字身份模块升级</td><td><span class="tag t-in_progress"><span class="dot"></span>进行中</span></td><td><span class="tag p-urgent">紧急</span></td><td>赵静</td><td class="mono" style="color:var(--danger)">06-30 逾期</td><td class="mono">10h/4h</td></tr>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>P2P 网络层联调</b></td><td>SBP 共享区块链平台 v2.0</td><td><span class="tag t-paused"><span class="dot"></span>已暂停</span></td><td><span class="tag p-medium">中</span></td><td>刘洋</td><td class="mono t-ter">-</td><td class="mono">6h/3h</td></tr>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>修复区块同步分页 BUG</b></td><td>SBP 共享区块链平台 v2.0</td><td><span class="tag t-in_review"><span class="dot"></span>待验收</span></td><td><span class="tag p-high">高</span></td><td>刘洋</td><td class="mono t-ter">-</td><td class="mono">3h/3h</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div data-tab-content="done" data-group="tk" class="card hide">
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>任务</th><th>项目</th><th>状态</th><th>优先级</th><th>负责人</th><th>完成</th><th>工时</th></tr></thead>
+            <tbody>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>联盟链节点性能压测报告</b></td><td>跨链网关原型验证</td><td><span class="tag t-completed"><span class="dot"></span>已完成</span></td><td><span class="tag p-medium">中</span></td><td>陈晓</td><td class="mono">06-27</td><td class="mono">12h/12h</td></tr>
+              <tr style="cursor:pointer" onclick="window.location.href='task-detail.html'"><td><b>编写运维监控告警规则</b></td><td>联盟链运维监控看板</td><td><span class="tag t-cancelled"><span class="dot"></span>已取消</span></td><td><span class="tag p-low">低</span></td><td>赵静</td><td class="mono t-ter">-</td><td class="mono t-ter">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

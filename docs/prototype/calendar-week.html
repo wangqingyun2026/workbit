@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>日历 · 周视图 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+<style>
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day-col{background:var(--bg-base);border:1px solid var(--border);border-radius:var(--r-lg);min-height:240px;display:flex;flex-direction:column}
+.day-col.today{border-color:var(--accent)}
+.day-head{padding:8px 10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.day-head .dn{font-size:12px;color:var(--text-tertiary);font-weight:600}
+.day-head .dd{font-size:14px;font-weight:600}
+.day-col.today .dd{color:var(--accent)}
+.day-body{padding:6px;display:flex;flex-direction:column;gap:6px;flex:1}
+.week-ev{font-size:11px;padding:4px 8px;border-radius:var(--r-sm);color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-ev i{width:10px;height:10px;flex-shrink:0}
+@media(max-width:900px){.week-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body data-page="calendar-week" data-crumb="日历 / 周视图">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>日历 · 周视图</h1>
+          <div class="desc">2026-W26 · 06-29 至 07-05</div>
+        </div>
+        <div class="actions">
+          <div class="tabs sub" style="margin:0">
+            <a href="calendar.html" class="tab">月</a>
+            <div class="tab active">周</div>
+            <a href="calendar-day.html" class="tab">日</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex between wrap gap-2 mb-4">
+        <div class="flex gap-2" style="align-items:center">
+          <button class="btn-icon" onclick="toast('上一周','info')"><i data-lucide="chevron-left"></i></button>
+          <span class="fw-600 t-sm">06-29 → 07-05</span>
+          <button class="btn-icon" onclick="toast('下一周','info')"><i data-lucide="chevron-right"></i></button>
+          <a href="calendar.html" class="btn secondary sm">今天</a>
+        </div>
+        <span class="t-ter t-xs">点击色条预览，拖拽跨日改期</span>
+      </div>
+
+      <div class="week-grid">
+        <div class="day-col"><div class="day-head"><span class="dn">周一</span><span class="dd">29</span></div><div class="day-body"></div></div>
+        <div class="day-col today"><div class="day-head"><span class="dn">周二</span><span class="dd">30</span></div><div class="day-body">
+          <div class="week-ev" style="background:var(--task-in_progress)" draggable="true" onclick="openModal('modal-calendar-task-quickview')"><i data-lucide="alert-triangle"></i> 凭证签发逾期</div>
+          <div class="week-ev" style="background:var(--task-paused)" onclick="openModal('modal-calendar-task-quickview')">P2P 联调暂停</div>
+        </div></div>
+        <div class="day-col"><div class="day-head"><span class="dn">周三</span><span class="dd">01</span></div><div class="day-body"></div></div>
+        <div class="day-col"><div class="day-head"><span class="dn">周四</span><span class="dd">02</span></div><div class="day-body">
+          <div class="week-ev" style="background:var(--task-pending)" draggable="true" onclick="openModal('modal-calendar-task-quickview')">节点发现实现</div>
+        </div></div>
+        <div class="day-col"><div class="day-head"><span class="dn">周五</span><span class="dd">03</span></div><div class="day-body"></div></div>
+        <div class="day-col"><div class="day-head"><span class="dn">周六</span><span class="dd">04</span></div><div class="day-body"></div></div>
+        <div class="day-col"><div class="day-head"><span class="dn">周日</span><span class="dd">05</span></div><div class="day-body">
+          <div class="week-ev" style="background:var(--task-pending-approval)" draggable="true" onclick="openModal('modal-calendar-task-quickview')">共识模块评审</div>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-calendar-task-quickview">
+  <div class="modal-head"><h3><i data-lucide="calendar" style="width:16px;height:16px;color:var(--accent)"></i>任务预览</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="flex center gap-2 mb-2"><span style="font-size:15px;font-weight:600">DID 可验证凭证签发实现</span><span class="tag t-in_progress"><span class="dot"></span>进行中</span></div>
+    <div class="t-ter t-xs mb-3">DID 数字身份模块升级 · 负责人 赵静</div>
+    <div style="gap:0">
+      <div class="kv"><span class="k">截止</span><span class="v mono" style="color:var(--danger)">06-30 已逾期</span></div>
+      <div class="kv"><span class="k">优先级</span><span class="v"><span class="tag p-urgent"><span class="dot"></span>紧急</span></span></div>
+      <div class="kv"><span class="k">工时</span><span class="v mono">10h / 4h</span></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>关闭</button><a href="task-detail.html" class="btn primary"><i data-lucide="external-link" class="icon"></i>查看详情</a></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

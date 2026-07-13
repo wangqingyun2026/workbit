@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>文件管理 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+<style>
+.upload{border:2px dashed var(--border-strong);border-radius:var(--r-lg);padding:32px 20px;text-align:center;transition:border-color .15s,background .15s;cursor:pointer}
+.upload:hover{border-color:var(--accent);background:var(--accent-subtle)}
+.upload .u-icon{width:36px;height:36px;color:var(--text-tertiary);margin:0 auto 10px}
+</style>
+</head>
+<body data-page="settings-files" data-crumb="设置 / 文件管理">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <h1>文件管理</h1>
+          <div class="desc">任务附件汇总，单文件上限 50MB</div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <div class="card-body">
+          <div class="upload" onclick="toast('点击选择文件','info','或拖拽至此上传')">
+            <i data-lucide="upload-cloud" class="u-icon"></i>
+            <div class="fw-500 t-sm">点击或拖拽文件至此上传</div>
+            <div class="t-ter t-xs mt-2">支持文档 / 图片 / 压缩包，单文件 ≤50MB</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">文件列表</div><span class="pill">5</span></div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>名称</th><th>大小</th><th>上传人</th><th>关联任务</th><th>时间</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td><div class="flex center gap-2"><i data-lucide="file-text" style="width:14px;height:14px;color:var(--text-tertiary)"></i><b>共识模块设计文档.pdf</b></div></td><td class="mono">2.4 MB</td><td>陈晓</td><td>v2.0 共识引擎重构</td><td class="mono">06-25 09:30</td><td><button class="btn ghost sm" onclick="toast('下载中','success')"><i data-lucide="download" class="icon"></i></button> <button class="btn ghost sm" onclick="toast('已删除','success')"><i data-lucide="trash-2" class="icon"></i></button></td></tr>
+              <tr><td><div class="flex center gap-2"><i data-lucide="file-image" style="width:14px;height:14px;color:var(--text-tertiary)"></i><b>架构图_v2.png</b></div></td><td class="mono">880 KB</td><td>刘洋</td><td>v2.0 共识引擎重构</td><td class="mono">06-26 14:00</td><td><button class="btn ghost sm"><i data-lucide="download" class="icon"></i></button> <button class="btn ghost sm"><i data-lucide="trash-2" class="icon"></i></button></td></tr>
+              <tr><td><div class="flex center gap-2"><i data-lucide="file-code" style="width:14px;height:14px;color:var(--text-tertiary)"></i><b>压测报告.xlsx</b></div></td><td class="mono">1.1 MB</td><td>陈晓</td><td>性能压测基线</td><td class="mono">06-27 16:00</td><td><button class="btn ghost sm"><i data-lucide="download" class="icon"></i></button> <button class="btn ghost sm"><i data-lucide="trash-2" class="icon"></i></button></td></tr>
+              <tr><td><div class="flex center gap-2"><i data-lucide="file" style="width:14px;height:14px;color:var(--text-tertiary)"></i><b>跨链协议规范.docx</b></div></td><td class="mono">560 KB</td><td>张明</td><td>跨链网关原型验证</td><td class="mono">06-20 11:00</td><td><button class="btn ghost sm"><i data-lucide="download" class="icon"></i></button> <button class="btn ghost sm"><i data-lucide="trash-2" class="icon"></i></button></td></tr>
+              <tr><td><div class="flex center gap-2"><i data-lucide="file-archive" style="width:14px;height:14px;color:var(--text-tertiary)"></i><b>存证合约代码.zip</b></div></td><td class="mono">3.2 MB</td><td>刘洋</td><td>政务链存证合约开发</td><td class="mono">06-28 10:00</td><td><button class="btn ghost sm"><i data-lucide="download" class="icon"></i></button> <button class="btn ghost sm"><i data-lucide="trash-2" class="icon"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-foot compact"><span class="t-ter t-xs">已用 8.1 MB / 1 GB</span><span class="t-ter t-xs">关联任务已删除则禁删</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>操作日志 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="logs" data-crumb="操作日志">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>操作日志</h1>
+          <div class="desc">全量审计留痕，保留 180 天</div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-log-filter')"><i data-lucide="filter" class="icon"></i>高级筛选</button>
+          <button class="btn secondary" onclick="openModal('modal-log-export')"><i data-lucide="download" class="icon"></i>导出</button>
+        </div>
+      </div>
+
+      <!-- 筛选 -->
+      <div class="flex between wrap gap-2 mb-4">
+        <div class="flex gap-2 wrap">
+          <span class="pill"><i data-lucide="user" style="width:12px;height:12px;vertical-align:-2px"></i> 操作人：全部</span>
+          <span class="pill"><i data-lucide="filter" style="width:12px;height:12px;vertical-align:-2px"></i> 类型：全部</span>
+          <span class="pill"><i data-lucide="calendar" style="width:12px;height:12px;vertical-align:-2px"></i> 近 7 天</span>
+        </div>
+        <div class="search" style="max-width:240px;padding:6px 10px">
+          <i data-lucide="search" style="width:14px;height:14px;color:var(--text-tertiary)"></i>
+          <input placeholder="搜索对象 / IP" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>时间</th><th>操作人</th><th>操作类型</th><th>对象</th><th>详情</th><th>IP</th></tr></thead>
+            <tbody>
+              <tr style="cursor:pointer" onclick="openModal('modal-log-detail')"><td class="mono">06-30 14:20</td><td><b>刘洋</b></td><td><span class="tag t-in_review">任务提交</span></td><td>修复区块同步分页 BUG</td><td class="t-sec">提交审核，登记工时 3h</td><td class="mono t-ter">192.168.1.23</td></tr>
+              <tr style="cursor:pointer" onclick="openModal('modal-log-detail')"><td class="mono">06-30 14:05</td><td><b>陈晓</b></td><td><span class="tag t-completed">任务审核</span></td><td>联盟链节点性能压测报告</td><td class="t-sec">通过验收，转为已完成</td><td class="mono t-ter">192.168.1.18</td></tr>
+              <tr style="cursor:pointer" onclick="openModal('modal-log-detail')"><td class="mono">06-30 10:15</td><td><b>赵静</b></td><td><span class="tag t-pending_approval">任务创建</span></td><td>DID 模块身份注册流程评审</td><td class="t-sec">非负责人创建，进入待审核</td><td class="mono t-ter">192.168.1.31</td></tr>
+              <tr style="cursor:pointer" onclick="openModal('modal-log-detail')"><td class="mono">06-30 09:15</td><td><b>王部长</b></td><td><span class="tag t-in_progress">任务指派</span></td><td>政务链存证合约开发</td><td class="t-sec">指派给刘洋，经 org-scope 校验</td><td class="mono t-ter">192.168.1.5</td></tr>
+              <tr style="cursor:pointer" onclick="openModal('modal-log-detail')"><td class="mono">06-29 16:05</td><td><b>李志远</b></td><td><span class="tag accent">项目审批</span></td><td>DID 数字身份模块升级</td><td class="t-sec">L1 部门审批通过，推进 L2</td><td class="mono t-ter">192.168.1.12</td></tr>
+              <tr style="cursor:pointer" onclick="openModal('modal-log-detail')"><td class="mono">06-29 14:20</td><td><b>赵静</b></td><td><span class="tag t-pending_approval">项目创建</span></td><td>DID 数字身份模块升级</td><td class="t-sec">提交立项，进入三级审批</td><td class="mono t-ter">192.168.1.31</td></tr>
+              <tr style="cursor:pointer" onclick="openModal('modal-log-detail')"><td class="mono">06-28 18:30</td><td class="t-ter">系统</td><td><span class="tag t-paused">任务暂停</span></td><td>P2P 网络层联调</td><td class="t-sec">暂停原因：等待外部依赖交付</td><td class="mono t-ter">-</td></tr>
+              <tr style="cursor:pointer" onclick="openModal('modal-log-detail')"><td class="mono">06-27 14:00</td><td><b>陈晓</b></td><td><span class="tag t-completed">任务审核</span></td><td>联盟链节点性能压测报告</td><td class="t-sec">提交验收申请</td><td class="mono t-ter">192.168.1.18</td></tr>
+              <tr style="cursor:pointer" onclick="openModal('modal-log-detail')"><td class="mono">06-25 09:00</td><td><b>陈晓</b></td><td><span class="tag t-in_progress">任务指派</span></td><td>v2.0 共识引擎重构</td><td class="t-sec">指派给刘洋，预估 8h</td><td class="mono t-ter">192.168.1.18</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-foot compact">
+          <span class="t-ter t-xs">共 47 条 · 每页 20</span>
+          <div class="flex gap-2" style="align-items:center">
+            <button class="btn-icon" disabled style="opacity:.4"><i data-lucide="chevron-left"></i></button>
+            <span class="btn primary sm" style="pointer-events:none">1</span>
+            <button class="btn secondary sm" onclick="toast('第 2 页','info')">2</button>
+            <button class="btn secondary sm" onclick="toast('第 3 页','info')">3</button>
+            <button class="btn-icon" onclick="toast('第 2 页','info')"><i data-lucide="chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal lg" id="modal-log-detail">
+  <div class="modal-head"><h3><i data-lucide="scroll-text" style="width:16px;height:16px;color:var(--accent)"></i>日志详情</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="flex center gap-2 mb-2"><span style="font-size:15px;font-weight:600">任务提交 · 修复区块同步分页 BUG</span><span class="tag t-completed"><span class="dot"></span>正常</span></div>
+    <div class="t-ter t-xs mb-4">操作人 刘洋 · 06-30 14:20 · IP 192.168.1.23</div>
+    <div class="hr-label">操作上下文</div>
+    <div style="gap:0;margin-bottom:16px">
+      <div class="kv"><span class="k">操作类型</span><span class="v mono" style="font-size:11.5px">update (status: in_progress → in_review)</span></div>
+      <div class="kv"><span class="k">实体</span><span class="v mono">Task / T-2026-0118</span></div>
+      <div class="kv"><span class="k">User-Agent</span><span class="v mono" style="font-size:11px">Mozilla/5.0 Chrome/120</span></div>
+      <div class="kv"><span class="k">哈希</span><span class="v mono" style="font-size:11px">a3f9c1d2...e72b</span></div>
+      <div class="kv"><span class="k">prevHash</span><span class="v mono" style="font-size:11px">8b2d04f7...f91a</span></div>
+    </div>
+    <div class="hr-label">字段变更</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:var(--r-md);padding:10px"><div class="t-ter t-xs mb-2">变更前</div><div class="mono t-sm" style="color:#fca5a5">status: in_progress<br />actualHours: 3h</div></div>
+      <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:var(--r-md);padding:10px"><div class="t-ter t-xs mb-2">变更后</div><div class="mono t-sm" style="color:#86efac">status: in_review<br />actualHours: 6h</div></div>
+    </div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="shield-check" style="width:13px;height:13px;color:var(--success)"></i>哈希链验证通过，记录未被篡改</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>关闭</button><a href="task-detail.html" class="btn secondary"><i data-lucide="external-link" class="icon"></i>查看任务</a></div>
+</div>
+<div class="modal" id="modal-log-filter">
+  <div class="modal-head"><h3><i data-lucide="filter" style="width:16px;height:16px;color:var(--accent)"></i>高级筛选</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="row-2">
+      <div class="field" style="margin:0"><label>操作人</label><select class="select"><option>全部</option><option>王部长</option><option>陈晓</option><option>刘洋</option><option>赵静</option></select></div>
+      <div class="field" style="margin:0"><label>操作类型</label><select class="select"><option>全部</option><option>create</option><option>update</option><option>delete</option><option>approve</option><option>reject</option></select></div>
+    </div>
+    <div class="row-2 mt-3">
+      <div class="field" style="margin:0"><label>实体类型</label><select class="select"><option>全部</option><option>项目</option><option>任务</option><option>用户</option></select></div>
+      <div class="field" style="margin:0"><label>时间范围</label><select class="select"><option>今天</option><option selected>近 7 天</option><option>近 30 天</option></select></div>
+    </div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>部门负责人仅见本部门操作（org-scope）</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>重置</button><button class="btn primary" onclick="closeModal('modal-log-filter');toast('筛选已应用','success')">应用筛选</button></div>
+</div>
+<div class="modal" id="modal-log-export">
+  <div class="modal-head"><h3><i data-lucide="download" style="width:16px;height:16px;color:var(--accent)"></i>导出日志</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field" style="margin:0"><label>格式</label><select class="select"><option>csv</option><option>json</option></select></div>
+    <div class="t-sm t-sec mt-3" style="line-height:1.6">按当前筛选条件导出，含哈希与前后值，便于外部审计。</div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>导出操作本身也会记入操作日志</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-log-export');toast('日志已导出','success')">确认导出</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

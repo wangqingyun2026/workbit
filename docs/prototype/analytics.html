@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>复盘统计 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+<style>
+.bars{display:flex;align-items:flex-end;gap:12px;height:180px;padding:0 4px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:36px;background:linear-gradient(180deg,var(--accent),var(--accent-2));border-radius:var(--r-sm) var(--r-sm) 0 0;transition:height .4s var(--ease-out);min-height:4px}
+.bar-col .bar-val{font-size:11px;color:var(--text-secondary);font-family:var(--font-mono)}
+.bar-col .bar-lbl{font-size:11px;color:var(--text-tertiary)}
+.hbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hbar .lbl{width:160px;font-size:12.5px;color:var(--text-secondary);flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .track{flex:1;height:8px;background:var(--bg-raised);border-radius:var(--r-full);overflow:hidden}
+.hbar .track > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:var(--r-full)}
+.hbar .val{width:54px;text-align:right;font-family:var(--font-mono);font-size:12.5px;font-weight:600}
+.donut{width:120px;height:120px;border-radius:50%;display:grid;place-items:center}
+.donut::before{content:'';width:72px;height:72px;border-radius:50%;background:var(--bg-surface)}
+.donut .dc{grid-area:1/1;text-align:center;font-family:var(--font-mono)}
+.donut .dc b{font-size:20px;font-weight:700}
+.donut .dc span{display:block;font-size:10px;color:var(--text-tertiary)}
+</style>
+</head>
+<body data-page="analytics" data-crumb="复盘统计">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>复盘统计</h1>
+          <div class="desc">个人 / 项目 / 团队三维数据，支持周报月报导出</div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-analytics-export')"><i data-lucide="download" class="icon"></i>导出</button>
+        </div>
+      </div>
+
+      <div class="tabs" data-tab-group="an">
+        <div class="tab active" data-tab="personal"><i data-lucide="user" style="width:14px;height:14px"></i>个人效率</div>
+        <div class="tab" data-tab="project"><i data-lucide="folder-kanban" style="width:14px;height:14px"></i>项目统计</div>
+        <div class="tab" data-tab="team"><i data-lucide="users" style="width:14px;height:14px"></i>团队统计</div>
+        <div class="tab" data-tab="report"><i data-lucide="file-text" style="width:14px;height:14px"></i>报表导出</div>
+      </div>
+
+      <!-- 个人效率 -->
+      <div data-tab-content="personal" data-group="an">
+        <div class="metrics section">
+          <div class="metric"><div class="label"><i data-lucide="clock" style="width:13px;height:13px"></i>本周工时</div><div class="value">24.5<span class="t-ter" style="font-size:13px;font-weight:400"> h</span></div><div class="delta up">较上周 +3.2h</div></div>
+          <div class="metric"><div class="label"><i data-lucide="check-circle" style="width:13px;height:13px"></i>完成任务</div><div class="value">5</div><div class="delta">本周累计</div></div>
+          <div class="metric"><div class="label"><i data-lucide="trending-down" style="width:13px;height:13px"></i>平均偏差</div><div class="value" style="color:var(--success)">-8%</div><div class="delta up">工时在预算内</div></div>
+          <div class="metric"><div class="label"><i data-lucide="target" style="width:13px;height:13px"></i>准时率</div><div class="value">92%</div><div class="delta up">较上月 +4%</div></div>
+        </div>
+        <div class="flex between center mb-4"><span class="t-ter t-xs">个人效率概览</span><a href="analytics-personal.html" class="btn ghost sm">查看完整 <i data-lucide="arrow-right" class="icon"></i></a></div>
+
+        <div class="col-2-1 section">
+          <div class="card">
+            <div class="card-head"><div class="card-title">工时趋势</div><span class="t-ter t-xs">最近 7 天</span></div>
+            <div class="card-body">
+              <div class="bars">
+                <div class="bar-col"><span class="bar-val">2.5h</span><div class="bar" style="height:32%"></div><span class="bar-lbl">周一</span></div>
+                <div class="bar-col"><span class="bar-val">4h</span><div class="bar" style="height:52%"></div><span class="bar-lbl">周二</span></div>
+                <div class="bar-col"><span class="bar-val">3.5h</span><div class="bar" style="height:45%"></div><span class="bar-lbl">周三</span></div>
+                <div class="bar-col"><span class="bar-val">5h</span><div class="bar" style="height:65%"></div><span class="bar-lbl">周四</span></div>
+                <div class="bar-col"><span class="bar-val">4.5h</span><div class="bar" style="height:58%"></div><span class="bar-lbl">周五</span></div>
+                <div class="bar-col"><span class="bar-val">3h</span><div class="bar" style="height:38%"></div><span class="bar-lbl">周六</span></div>
+                <div class="bar-col"><span class="bar-val">2h</span><div class="bar" style="height:26%"></div><span class="bar-lbl">周日</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">任务状态分布</div></div>
+            <div class="card-body" style="align-items:center;justify-content:center">
+              <div class="donut" style="background:conic-gradient(var(--task-in-progress) 0 38%,var(--task-completed) 38% 63%,var(--task-pending) 63% 81%,var(--task-in-review) 81% 95%,var(--accent-2) 95% 100%);cursor:pointer" onclick="openModal('modal-analytics-drilldown')" title="点击下钻明细">
+                <div class="dc"><b>10</b><span>总任务</span></div>
+              </div>
+              <div class="flex wrap gap-2 mt-3" style="justify-content:center">
+                <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-in-progress)"></span>进行中 4</span>
+                <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-completed)"></span>已完成 3</span>
+                <span class="t-xs flex center gap-2"><span class="status-dot" style="background:var(--task-pending)"></span>待处理 2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 项目统计 -->
+      <div data-tab-content="project" data-group="an" class="hide">
+        <div class="card section">
+          <div class="card-head"><div class="card-title">项目进度对比</div><a href="analytics-projects.html" class="btn ghost sm">查看完整 <i data-lucide="arrow-right" class="icon"></i></a></div>
+          <div class="card-body">
+            <div class="hbar"><span class="lbl">政务链存证溯源系统</span><div class="track"><i style="width:62%"></i></div><span class="val">62%</span></div>
+            <div class="hbar"><span class="lbl">SBP 共享区块链平台 v2.0</span><div class="track"><i style="width:45%"></i></div><span class="val">45%</span></div>
+            <div class="hbar"><span class="lbl">DID 数字身份模块升级</span><div class="track"><i style="width:18%;background:var(--task-pending-approval)"></i></div><span class="val" style="color:var(--task-pending-approval)">待审</span></div>
+            <div class="hbar"><span class="lbl">跨链网关原型验证</span><div class="track"><i style="width:100%;background:var(--success)"></i></div><span class="val" style="color:var(--success)">100%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 团队统计 -->
+      <div data-tab-content="team" data-group="an" class="hide">
+        <div class="card section">
+          <div class="card-head"><div class="card-title">成员工时排行</div><a href="analytics-team.html" class="btn ghost sm">查看完整 <i data-lucide="arrow-right" class="icon"></i></a></div>
+          <div class="card-body">
+            <div class="hbar"><span class="lbl">刘洋 · 区块链平台部</span><div class="track"><i style="width:88%"></i></div><span class="val">28.5h</span></div>
+            <div class="hbar"><span class="lbl">陈晓 · 区块链平台部</span><div class="track"><i style="width:72%"></i></div><span class="val">23h</span></div>
+            <div class="hbar"><span class="lbl">赵静 · 数字身份部</span><div class="track"><i style="width:60%"></i></div><span class="val">19h</span></div>
+            <div class="hbar"><span class="lbl">李志远 · 产品研发中心</span><div class="track"><i style="width:45%"></i></div><span class="val">14.5h</span></div>
+            <div class="hbar"><span class="lbl">张明 · 区块链平台部</span><div class="track"><i style="width:35%"></i></div><span class="val">11h</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 报表导出 -->
+      <div data-tab-content="report" data-group="an" class="hide">
+        <div class="grid grid-2 section">
+          <div class="card hover">
+            <div class="card-head"><div class="card-title">周报</div><span class="pill">本周</span></div>
+            <div class="card-body">
+              <div class="desc-block" style="font-size:12.5px">汇总本周个人 / 项目 / 团队工时、完成情况与偏差分析。</div>
+              <div class="t-ter t-xs mono">周期 06-24 → 06-30</div>
+            </div>
+            <div class="card-foot"><span class="t-ter t-xs">PDF / CSV</span><a href="analytics-report-weekly.html" class="btn ghost sm">查看</a><button class="btn primary sm" onclick="openModal('modal-analytics-export')"><i data-lucide="download" class="icon"></i>导出</button></div>
+          </div>
+          <div class="card hover">
+            <div class="card-head"><div class="card-title">月报</div><span class="pill">本月</span></div>
+            <div class="card-body">
+              <div class="desc-block" style="font-size:12.5px">汇总本月任务交付率、审批时效、逾期分布与团队效率趋势。</div>
+              <div class="t-ter t-xs mono">周期 06-01 → 06-30</div>
+            </div>
+            <div class="card-foot"><span class="t-ter t-xs">PDF / CSV</span><a href="analytics-report-monthly.html" class="btn ghost sm">查看</a><button class="btn primary sm" onclick="openModal('modal-analytics-export')"><i data-lucide="download" class="icon"></i>导出</button></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-analytics-export">
+  <div class="modal-head"><h3><i data-lucide="download" style="width:16px;height:16px;color:var(--accent)"></i>导出数据</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="row-2">
+      <div class="field" style="margin:0"><label>类型</label><select class="select"><option>personal</option><option>project</option><option>team</option></select></div>
+      <div class="field" style="margin:0"><label>格式</label><select class="select"><option>csv</option><option>json</option></select></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>时间范围</label><select class="select"><option>本周</option><option selected>本月</option><option>近 3 个月</option></select></div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>仅支持 csv / json，导出含工时、任务完成、偏差分析</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-analytics-export');toast('导出已生成','success')">确认导出</button></div>
+</div>
+<div class="modal lg" id="modal-analytics-drilldown">
+  <div class="modal-head"><h3><i data-lucide="search" style="width:16px;height:16px;color:var(--accent)"></i>数据下钻 · 进行中任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <a href="task-detail.html" class="list-row" style="padding:10px 4px"><span class="status-dot" style="background:var(--task-in_progress)"></span><div class="lr-main"><div class="lr-title">v2.0 共识引擎重构</div><div class="lr-meta">SBP v2.0 · 刘洋 · 8h/6h</div></div><i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i></a>
+    <a href="task-detail.html" class="list-row" style="padding:10px 4px"><span class="status-dot" style="background:var(--task-in_progress)"></span><div class="lr-main"><div class="lr-title">DID 可验证凭证签发实现</div><div class="lr-meta">DID 模块 · 赵静 · 逾期</div></div><i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i></a>
+    <a href="task-detail.html" class="list-row" style="padding:10px 4px"><span class="status-dot" style="background:var(--task-in_progress)"></span><div class="lr-main"><div class="lr-title">智能合约虚拟机升级</div><div class="lr-meta">SBP v2.0 · 赵静 · 40%</div></div><i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i></a>
+    <a href="task-detail.html" class="list-row" style="padding:10px 4px"><span class="status-dot" style="background:var(--task-in_progress)"></span><div class="lr-main"><div class="lr-title">节点发现机制实现</div><div class="lr-meta">SBP v2.0 · 刘洋</div></div><i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i></a>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>关闭</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

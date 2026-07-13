@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>用户详情 · 陈晓 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="user-detail" data-crumb="组织架构 / 用户 / 陈晓">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+                    <div class="flex center gap-3 wrap">
+            <div class="ava md ava-c4">陈</div>
+            <div>
+              <div class="flex center gap-2"><h1>陈晓</h1><span class="tag accent"><span class="dot"></span>项目负责人</span><span class="tag t-completed"><span class="dot"></span>active</span></div>
+              <div class="desc">区块链平台部 · chen.x@company.com</div>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-edit-user')"><i data-lucide="pencil" class="icon"></i>编辑</button>
+          <button class="btn danger" onclick="toast('停用需该用户无在途负责任务','warning','owner 阻断校验')"><i data-lucide="user-x" class="icon"></i>停用</button>
+        </div>
+      </div>
+
+      <div class="metrics section">
+        <div class="metric"><div class="label"><i data-lucide="list-checks" style="width:13px;height:13px"></i>负责任务</div><div class="value">4</div></div>
+        <div class="metric"><div class="label"><i data-lucide="users" style="width:13px;height:13px"></i>协作任务</div><div class="value">1</div></div>
+        <div class="metric"><div class="label"><i data-lucide="check-circle" style="width:13px;height:13px"></i>已完成</div><div class="value" style="color:var(--success)">2</div></div>
+        <div class="metric"><div class="label"><i data-lucide="alarm-clock" style="width:13px;height:13px"></i>逾期</div><div class="value">0</div></div>
+      </div>
+
+      <div class="col-2-1">
+        <div>
+          <div class="card section">
+            <div class="card-head"><div class="card-title">基本信息</div></div>
+            <div class="card-body" style="gap:0">
+              <div class="kv"><span class="k">姓名</span><span class="v">陈晓</span></div>
+              <div class="kv"><span class="k">邮箱</span><span class="v mono">chen.x@company.com</span></div>
+              <div class="kv"><span class="k">部门</span><span class="v"><a href="dept-detail.html" class="t-acc">区块链平台部</a></span></div>
+              <div class="kv"><span class="k">系统角色</span><span class="v">项目负责人</span></div>
+              <div class="kv"><span class="k">职位</span><span class="v">高级工程师</span></div>
+              <div class="kv"><span class="k">手机</span><span class="v mono">138-0013-8888</span></div>
+              <div class="kv"><span class="k">状态</span><span class="v"><span class="tag t-completed"><span class="dot"></span>active</span></span></div>
+              <div class="kv"><span class="k">加入时间</span><span class="v mono">2026-03-12</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">参与项目</div><span class="pill">2</span></div>
+            <div class="card-body" style="padding:0">
+              <a href="project-board.html" class="list-row" style="padding:12px 16px">
+                <div style="width:34px;height:34px;border-radius:var(--r-md);background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:#fff"><i data-lucide="folder-kanban" style="width:16px;height:16px"></i></div>
+                <div class="lr-main"><div class="lr-title">SBP 共享区块链平台 v2.0</div><div class="lr-meta">项目负责人 owner</div></div>
+                <i data-lucide="arrow-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+              <a href="project-board.html" class="list-row" style="padding:12px 16px">
+                <div style="width:34px;height:34px;border-radius:var(--r-md);background:var(--bg-raised);display:grid;place-items:center;color:var(--text-secondary)"><i data-lucide="folder" style="width:16px;height:16px"></i></div>
+                <div class="lr-main"><div class="lr-title">跨链网关原型验证</div><div class="lr-meta">成员 member</div></div>
+                <i data-lucide="arrow-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card section">
+            <div class="card-head"><div class="card-title">权限说明</div></div>
+            <div class="card-body">
+              <div class="t-sm t-sec" style="line-height:1.6">项目负责人：项目内全部任务、成员、审核的终审与编排，任务审核终审人。</div>
+              <div class="divider"></div>
+              <div class="flex between center"><span class="t-sm">权限码</span><span class="pill mono">11 / 22</span></div>
+              <div class="flex between center mt-2"><span class="t-sm">数据范围</span><span class="t-sm t-sec">所负责项目</span></div>
+              <div class="divider"></div>
+              <a href="roles.html" class="btn ghost sm" style="justify-content:flex-start;padding:4px 2px"><i data-lucide="shield-check" class="icon"></i>查看完整权限矩阵</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">最近操作</div></div>
+            <div class="card-body" style="padding:0">
+              <div class="list-row" style="padding:12px 16px"><div class="lr-main"><div class="lr-title">通过「联盟链节点性能压测报告」验收</div><div class="lr-meta mono">06-30 14:05</div></div></div>
+              <div class="list-row" style="padding:12px 16px"><div class="lr-main"><div class="lr-title">指派「v2.0 共识引擎重构」给刘洋</div><div class="lr-meta mono">06-25 09:00</div></div></div>
+              <div class="list-row" style="padding:12px 16px"><div class="lr-main"><div class="lr-title">加入项目 SBP v2.0</div><div class="lr-meta mono">06-10 10:00</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-edit-user">
+  <div class="modal-head"><h3><i data-lucide="pencil" style="width:16px;height:16px;color:var(--accent)"></i>编辑用户</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="row-2">
+      <div class="field"><label>姓名 <span class="req">*</span></label><input class="input" data-validate="req" value="陈晓" /><div class="error-text">请填写姓名</div></div>
+      <div class="field"><label>职位</label><input class="input" value="高级工程师" /></div>
+    </div>
+    <div class="field"><label>邮箱</label><input class="input" value="chen.x@company.com" disabled style="opacity:.6" /><div class="helper">邮箱为登录账号，不可修改</div></div>
+    <div class="row-2">
+      <div class="field"><label>部门</label><select class="select"><option selected>区块链平台部</option><option>数字身份部</option><option>产品研发中心</option></select><div class="helper">调动后 org-scope 随之变化</div></div>
+      <div class="field"><label>系统角色</label><select class="select"><option>普通成员</option><option selected>项目负责人</option><option>部门负责人</option></select></div>
+    </div>
+    <div class="field"><label>手机</label><input class="input mono" value="138-0013-8888" /></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-edit-user');toast('用户已更新','success')">保存</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

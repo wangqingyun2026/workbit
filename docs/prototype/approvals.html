@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>审批中心 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="approvals" data-crumb="审批中心">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>审批中心</h1>
+          <div class="desc">项目立项三级审批 + 任务审核，责任链路全程留痕</div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="openModal('modal-approval-filter')"><i data-lucide="filter" class="icon"></i>高级筛选</button>
+        </div>
+      </div>
+
+      <!-- 一级 Tab -->
+      <div class="tabs" data-tab-group="apv">
+        <div class="tab active" data-tab="mine"><i data-lucide="inbox" style="width:14px;height:14px"></i>待我审批 <span class="count">3</span></div>
+        <div class="tab" data-tab="initiated"><i data-lucide="send" style="width:14px;height:14px"></i>我发起的 <span class="count">2</span></div>
+      </div>
+
+      <!-- 待我审批 -->
+      <div data-tab-content="mine" data-group="apv">
+        <div class="tabs sub" data-filter-group="mine">
+          <div class="tab active" data-filter="all">全部 <span class="count">3</span></div>
+          <div class="tab" data-filter="proj">项目立项 <span class="count">2</span></div>
+          <div class="tab" data-filter="task">任务审核 <span class="count">1</span></div>
+        </div>
+
+        <div id="batch-bar" class="flex between center mb-3 hide" style="padding:10px 16px;background:var(--bg-raised);border:1px solid var(--accent);border-radius:var(--r-md)">
+          <span class="t-sm">已选 <b id="batch-count" class="mono t-acc">0</b> 项</span>
+          <div class="flex gap-2">
+            <button class="btn secondary sm" onclick="openModal('modal-batch-approval')" style="border-color:rgba(239,68,68,.4);color:#fca5a5"><i data-lucide="x" class="icon"></i>批量驳回</button>
+            <button class="btn primary sm" onclick="openModal('modal-batch-approval')"><i data-lucide="check" class="icon"></i>批量通过</button>
+          </div>
+        </div>
+        <div data-filter-list="mine" class="flex" style="flex-direction:column;gap:12px">
+
+          <!-- 项目立项 · L2 待审 -->
+          <div class="approval-card" data-type="proj" style="border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;background:var(--bg-surface)">
+            <div class="flex between gap-2 wrap">
+              <div style="flex:1;min-width:220px">
+                <div class="flex center gap-2 mb-3">
+                  <div style="width:34px;height:34px;border-radius:var(--r-md);background:var(--accent-subtle);color:var(--accent);display:grid;place-items:center;flex-shrink:0"><i data-lucide="folder-plus" style="width:17px;height:17px"></i></div>
+                  <div>
+                    <div style="font-size:14px;font-weight:500">DID 数字身份模块升级</div>
+                    <div class="t-ter t-xs">项目立项 · 发起人 赵静 · 提交于 06-29 14:20</div>
+                  </div>
+                </div>
+                <div class="chain">
+                  <div class="chain-node done"><div class="chain-circle"><i data-lucide="check" style="width:13px;height:13px"></i></div><div class="chain-label">L1 部门</div><div class="chain-name">李志远</div></div>
+                  <div class="chain-line done"></div>
+                  <div class="chain-node current"><div class="chain-circle">2</div><div class="chain-label">L2 上级</div><div class="chain-name">王部长</div></div>
+                  <div class="chain-line"></div>
+                  <div class="chain-node"><div class="chain-circle">3</div><div class="chain-label">L3 公司</div><div class="chain-name">王部长</div></div>
+                </div>
+              </div>
+              <div class="flex gap-2" style="align-items:flex-start">
+                <label class="checkbox" style="margin-top:4px"><input type="checkbox" class="batch-cb" onchange="updateBatchBar()" /></label>
+                <button class="btn ghost sm" onclick="openModal('modal-approval-detail-project')"><i data-lucide="eye" class="icon"></i>详情</button>
+                <button class="btn secondary sm" onclick="openApprovalModal('modal-reject-proj',this.closest('.approval-card'))"><i data-lucide="x" class="icon"></i>驳回</button>
+                <button class="btn primary sm" onclick="openApprovalModal('modal-approve-proj',this.closest('.approval-card'))"><i data-lucide="check" class="icon"></i>通过</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 项目立项 · L3 待审 -->
+          <div class="approval-card" data-type="proj" style="border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;background:var(--bg-surface)">
+            <div class="flex between gap-2 wrap">
+              <div style="flex:1;min-width:220px">
+                <div class="flex center gap-2 mb-3">
+                  <div style="width:34px;height:34px;border-radius:var(--r-md);background:var(--accent-subtle);color:var(--accent);display:grid;place-items:center;flex-shrink:0"><i data-lucide="folder-plus" style="width:17px;height:17px"></i></div>
+                  <div>
+                    <div style="font-size:14px;font-weight:500">联盟链运维监控看板 v2</div>
+                    <div class="t-ter t-xs">项目立项 · 发起人 张明 · 提交于 06-30 09:00</div>
+                  </div>
+                </div>
+                <div class="chain">
+                  <div class="chain-node done"><div class="chain-circle"><i data-lucide="check" style="width:13px;height:13px"></i></div><div class="chain-label">L1 部门</div><div class="chain-name">李志远</div></div>
+                  <div class="chain-line done"></div>
+                  <div class="chain-node done"><div class="chain-circle"><i data-lucide="check" style="width:13px;height:13px"></i></div><div class="chain-label">L2 上级</div><div class="chain-name">王部长</div></div>
+                  <div class="chain-line done"></div>
+                  <div class="chain-node current"><div class="chain-circle">3</div><div class="chain-label">L3 公司</div><div class="chain-name">王部长</div></div>
+                </div>
+              </div>
+              <div class="flex gap-2" style="align-items:flex-start">
+                <label class="checkbox" style="margin-top:4px"><input type="checkbox" class="batch-cb" onchange="updateBatchBar()" /></label>
+                <button class="btn ghost sm" onclick="openModal('modal-approval-detail-project')"><i data-lucide="eye" class="icon"></i>详情</button>
+                <button class="btn secondary sm" onclick="openApprovalModal('modal-reject-proj',this.closest('.approval-card'))"><i data-lucide="x" class="icon"></i>驳回</button>
+                <button class="btn primary sm" onclick="openApprovalModal('modal-approve-proj',this.closest('.approval-card'))"><i data-lucide="check" class="icon"></i>通过</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 任务审核 -->
+          <div class="approval-card" data-type="task" style="border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;background:var(--bg-surface)">
+            <div class="flex between gap-2 wrap">
+              <div style="flex:1">
+                <div class="flex center gap-2">
+                  <div style="width:34px;height:34px;border-radius:var(--r-md);background:rgba(139,92,246,.12);color:#c4b5fd;display:grid;place-items:center;flex-shrink:0"><i data-lucide="check-square" style="width:17px;height:17px"></i></div>
+                  <div>
+                    <div style="font-size:14px;font-weight:500">DID 模块身份注册流程评审</div>
+                    <div class="t-ter t-xs">任务审核 · 发起人 赵静 · 提交于 06-30 10:15 · 审核人 陈晓</div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-2" style="align-items:flex-start">
+                <label class="checkbox" style="margin-top:4px"><input type="checkbox" class="batch-cb" onchange="updateBatchBar()" /></label>
+                <button class="btn ghost sm" onclick="openModal('modal-approval-detail-task')"><i data-lucide="eye" class="icon"></i>详情</button>
+                <button class="btn secondary sm" onclick="openApprovalModal('modal-reject-task',this.closest('.approval-card'))"><i data-lucide="x" class="icon"></i>驳回</button>
+                <button class="btn primary sm" onclick="openApprovalModal('modal-approve-task',this.closest('.approval-card'))"><i data-lucide="check" class="icon"></i>通过</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 我发起的 -->
+      <div data-tab-content="initiated" data-group="apv" class="hide">
+        <div class="tabs sub" data-filter-group="initiated">
+          <div class="tab active" data-filter="all">全部 <span class="count">2</span></div>
+          <div class="tab" data-filter="proj">项目立项 <span class="count">1</span></div>
+          <div class="tab" data-filter="task">任务审核 <span class="count">1</span></div>
+        </div>
+
+        <div data-filter-list="initiated" class="flex" style="flex-direction:column;gap:12px">
+
+          <div class="approval-card" data-type="proj" style="border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;background:var(--bg-surface)">
+            <div class="flex between gap-2 wrap">
+              <div style="flex:1;min-width:220px">
+                <div class="flex center gap-2 mb-3">
+                  <div style="width:34px;height:34px;border-radius:var(--r-md);background:var(--accent-subtle);color:var(--accent);display:grid;place-items:center;flex-shrink:0"><i data-lucide="folder-plus" style="width:17px;height:17px"></i></div>
+                  <div>
+                    <div class="flex center gap-2"><span style="font-size:14px;font-weight:500">DID 数字身份模块升级</span><span class="tag t-pending_approval"><span class="dot"></span>L2 审批中</span></div>
+                    <div class="t-ter t-xs">项目立项 · 发起于 06-29 14:20 · 产品线 数字身份(DID)</div>
+                  </div>
+                </div>
+                <div class="chain">
+                  <div class="chain-node done"><div class="chain-circle"><i data-lucide="check" style="width:13px;height:13px"></i></div><div class="chain-label">L1 部门</div><div class="chain-name">李志远</div></div>
+                  <div class="chain-line done"></div>
+                  <div class="chain-node current"><div class="chain-circle">2</div><div class="chain-label">L2 上级</div><div class="chain-name">王部长</div></div>
+                  <div class="chain-line"></div>
+                  <div class="chain-node"><div class="chain-circle">3</div><div class="chain-label">L3 公司</div><div class="chain-name">王部长</div></div>
+                </div>
+                <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="clock" style="width:12px;height:12px"></i>当前审批人 王部长 · 已等待 4 小时</div>
+              </div>
+              <a href="approval-result.html" class="btn secondary sm"><i data-lucide="external-link" class="icon"></i>追踪详情</a>
+            </div>
+          </div>
+
+          <div class="approval-card" data-type="task" style="border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;background:var(--bg-surface)">
+            <div class="flex between gap-2 wrap">
+              <div style="flex:1">
+                <div class="flex center gap-2">
+                  <div style="width:34px;height:34px;border-radius:var(--r-md);background:rgba(139,92,246,.12);color:#c4b5fd;display:grid;place-items:center;flex-shrink:0"><i data-lucide="check-square" style="width:17px;height:17px"></i></div>
+                  <div>
+                    <div class="flex center gap-2"><span style="font-size:14px;font-weight:500">DID 可验证凭证签发实现</span><span class="tag t-in_review"><span class="dot"></span>待验收</span></div>
+                    <div class="t-ter t-xs">任务审核 · 发起于 06-30 09:10 · 审核人 陈晓</div>
+                  </div>
+                </div>
+              </div>
+              <a href="task-detail.html" class="btn secondary sm"><i data-lucide="external-link" class="icon"></i>查看任务</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="overlay" id="overlay"></div>
+
+<div class="modal" id="modal-approve-proj">
+  <div class="modal-head"><h3><i data-lucide="check-circle" style="width:16px;height:16px;color:var(--success)"></i>通过立项审批</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>审批意见</label><textarea class="textarea" placeholder="可填写审批备注（选填）"></textarea></div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>通过后将推进至下一级审批人，末级通过则项目立项</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="confirmApproval('modal-approve-proj','approve','通过')">确认通过</button></div>
+</div>
+
+<div class="modal" id="modal-reject-proj">
+  <div class="modal-head"><h3><i data-lucide="x-circle" style="width:16px;height:16px" class="warn-icon"></i>驳回立项</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>驳回原因 <span class="req">*</span></label><textarea class="textarea" data-req="驳回原因" placeholder="说明驳回原因，发起人可复制重提"></textarea><div class="error-text">请填写驳回原因</div><div class="helper">驳回后项目不立项，状态转为审批驳回（不可恢复）</div></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn danger" onclick="confirmApproval('modal-reject-proj','reject','驳回')">确认驳回</button></div>
+</div>
+
+<div class="modal" id="modal-approve-task">
+  <div class="modal-head"><h3><i data-lucide="check-circle" style="width:16px;height:16px;color:var(--success)"></i>通过任务验收</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>验收意见</label><textarea class="textarea" placeholder="可填写验收备注（选填）"></textarea></div>
+    <div class="t-ter t-xs" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>通过后任务转为已完成（终态）</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="confirmApproval('modal-approve-task','approve','通过')">确认通过</button></div>
+</div>
+
+<div class="modal" id="modal-reject-task">
+  <div class="modal-head"><h3><i data-lucide="x-circle" style="width:16px;height:16px" class="warn-icon"></i>驳回任务</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>驳回意见 <span class="req">*</span></label><textarea class="textarea" data-req="驳回意见" placeholder="说明需补充或修正的内容"></textarea><div class="error-text">请填写驳回意见</div><div class="helper">意见不可改删，负责人可重启任务后重新提交</div></div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn danger" onclick="confirmApproval('modal-reject-task','reject','驳回')">确认驳回</button></div>
+</div>
+
+<div class="modal lg" id="modal-approval-detail-project">
+  <div class="modal-head"><h3><i data-lucide="folder-plus" style="width:16px;height:16px;color:var(--accent)"></i>立项审批详情</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="flex center gap-2 mb-2"><span style="font-size:15px;font-weight:600">DID 数字身份模块升级</span><span class="tag t-pending_approval"><span class="dot"></span>L2 审批中</span></div>
+    <div class="t-ter t-xs mb-4">项目立项 · 发起人 赵静 · 提交于 06-29 14:20 · 产品线 数字身份(DID)</div>
+    <div class="hr-label">三级审批链</div>
+    <div class="chain" style="margin-bottom:20px">
+      <div class="chain-node done"><div class="chain-circle"><i data-lucide="check" style="width:13px;height:13px"></i></div><div class="chain-label">L1 部门</div><div class="chain-name">李志远</div></div>
+      <div class="chain-line done"></div>
+      <div class="chain-node current"><div class="chain-circle">2</div><div class="chain-label">L2 上级</div><div class="chain-name">王部长</div></div>
+      <div class="chain-line"></div>
+      <div class="chain-node"><div class="chain-circle">3</div><div class="chain-label">L3 公司</div><div class="chain-name">王部长</div></div>
+    </div>
+    <div class="hr-label">审批记录</div>
+    <div class="timeline">
+      <div class="tl-item accent"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>赵静</b> 提交立项申请</div><div class="tl-time">06-29 14:20</div></div></div>
+      <div class="tl-item accent"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>李志远</b> L1 通过：符合部门规划</div><div class="tl-time">06-29 16:05</div></div></div>
+      <div class="tl-item accent"><div class="tl-dot"></div><div class="tl-body"><div class="tl-text"><b>王部长</b> L2 审批中（当前）</div><div class="tl-time">进行中</div></div></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>关闭</button><button class="btn secondary" onclick="closeModal('modal-approval-detail-project');openApprovalModal('modal-reject-proj',null)"><i data-lucide="x" class="icon"></i>驳回</button><button class="btn primary" onclick="closeModal('modal-approval-detail-project');openApprovalModal('modal-approve-proj',null)"><i data-lucide="check" class="icon"></i>通过</button></div>
+</div>
+
+<div class="modal lg" id="modal-approval-detail-task">
+  <div class="modal-head"><h3><i data-lucide="check-square" style="width:16px;height:16px;color:#c4b5fd"></i>任务审核详情</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="flex center gap-2 mb-2"><span style="font-size:15px;font-weight:600">DID 模块身份注册流程评审</span><span class="tag t-pending_approval"><span class="dot"></span>待审核</span></div>
+    <div class="t-ter t-xs mb-4">任务审核 · 发起人 赵静 · 提交于 06-30 10:15 · 审核人 陈晓</div>
+    <div class="hr-label">任务信息</div>
+    <div style="gap:0">
+      <div class="kv"><span class="k">所属项目</span><span class="v">DID 数字身份模块升级</span></div>
+      <div class="kv"><span class="k">优先级</span><span class="v"><span class="tag p-high"><span class="dot"></span>高</span></span></div>
+      <div class="kv"><span class="k">预估工时</span><span class="v mono">6h</span></div>
+      <div class="kv"><span class="k">截止日期</span><span class="v mono">07-05</span></div>
+    </div>
+    <div class="hr-label mt-4">审核说明</div>
+    <div class="t-sm t-sec" style="line-height:1.6">非项目负责人创建任务进入待审核，项目负责人通过后转未排期，驳回则取消。</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>关闭</button><a href="task-detail.html" class="btn secondary"><i data-lucide="external-link" class="icon"></i>查看任务</a><button class="btn primary" onclick="closeModal('modal-approval-detail-task');openApprovalModal('modal-approve-task',null)"><i data-lucide="check" class="icon"></i>通过</button></div>
+</div>
+
+<div class="modal" id="modal-batch-approval">
+  <div class="modal-head"><h3><i data-lucide="check-check" style="width:16px;height:16px;color:var(--accent)"></i>批量审批</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="t-sm mb-3">将对已选 <b id="batch-count-2" class="mono t-acc">0</b> 项审批执行同一操作，请谨慎确认。</div>
+    <div class="field" style="margin:0"><label>统一意见</label><textarea class="textarea" placeholder="批量审批意见（选填，驳回建议填写）"></textarea></div>
+    <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="info" style="width:13px;height:13px"></i>批量通过仅对当前级有效，逐项推进审批链</div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn danger" onclick="confirmBatch('reject')">批量驳回</button><button class="btn primary" onclick="confirmBatch('approve')">批量通过</button></div>
+</div>
+
+<div class="modal" id="modal-approval-filter">
+  <div class="modal-head"><h3><i data-lucide="filter" style="width:16px;height:16px;color:var(--accent)"></i>高级筛选</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="row-2">
+      <div class="field" style="margin:0"><label>类型</label><select class="select"><option>全部</option><option>项目立项</option><option>任务审核</option></select></div>
+      <div class="field" style="margin:0"><label>状态</label><select class="select"><option>全部</option><option>待审批</option><option>已通过</option><option>已驳回</option></select></div>
+    </div>
+    <div class="row-2 mt-3">
+      <div class="field" style="margin:0"><label>发起人</label><select class="select"><option>全部</option><option>赵静</option><option>张明</option><option>刘洋</option></select></div>
+      <div class="field" style="margin:0"><label>提交时间</label><select class="select"><option>全部</option><option>今天</option><option>近 7 天</option><option>近 30 天</option></select></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>重置</button><button class="btn primary" onclick="closeModal('modal-approval-filter');toast('筛选已应用','success')">应用筛选</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+<script>
+function openApprovalModal(id,card){window._ac=card;openModal(id);}
+function confirmApproval(id,action,label){
+  var m=document.getElementById(id);
+  var req=m.querySelector('[data-req]');
+  if(req&&!req.value.trim()){toast('请填写'+(req.dataset.req||'必填项'),'warning');req.focus();return;}
+  closeModal(id);
+  var c=window._ac;
+  if(c){c.style.transition='all .25s';c.style.opacity='0';c.style.transform='translateX(20px)';setTimeout(function(){c.remove();},250);}
+  toast('审批已'+label,action==='reject'?'warning':'success','已通知发起人');
+  window._ac=null;
+}
+function updateBatchBar(){
+  var n=document.querySelectorAll('.batch-cb:checked').length;
+  var bar=document.getElementById('batch-bar');
+  if(bar)bar.classList.toggle('hide',n===0);
+  var c=document.getElementById('batch-count');if(c)c.textContent=n;
+  var c2=document.getElementById('batch-count-2');if(c2)c2.textContent=n;
+}
+function confirmBatch(action){
+  var n=document.querySelectorAll('.batch-cb:checked').length;
+  if(n===0){toast('请先选择审批项','warning');return;}
+  closeModal('modal-batch-approval');
+  document.querySelectorAll('.batch-cb:checked').forEach(function(cb){var c=cb.closest('.approval-card');if(c){c.style.transition='all .25s';c.style.opacity='0';c.style.transform='translateX(20px)';setTimeout(function(){c.remove();},250);}});
+  var bar=document.getElementById('batch-bar');if(bar)bar.classList.add('hide');
+  toast('已批量'+(action==='approve'?'通过':'驳回'),action==='approve'?'success':'warning','处理 '+n+' 项');
+  document.querySelectorAll('.batch-cb').forEach(function(cb){cb.checked=false;});
+}
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('[data-filter-group]').forEach(function(group){
+    var g=group.dataset.filterGroup;
+    group.querySelectorAll('[data-filter]').forEach(function(tab){
+      tab.addEventListener('click',function(){
+        var f=tab.dataset.filter;
+        group.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+        tab.classList.add('active');
+        document.querySelectorAll('[data-filter-list="'+g+'"] [data-type]').forEach(function(c){
+          c.style.display=(f==='all'||c.dataset.type===f)?'':'none';
+        });
+      });
+    });
+  });
+});
+</script>
+</body>
+</html>

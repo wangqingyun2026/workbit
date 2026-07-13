@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>工作台 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="dashboard" data-crumb="工作台">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <!-- 页头 -->
+      <div class="page-head">
+        <div>
+          <h1>工作台</h1>
+          <div class="desc">王部长，今天 2026-06-30 · 公司最高负责人视角（全数据可见）</div>
+        </div>
+        <div class="actions">
+          <button class="btn-icon" onclick="openModal('modal-dashboard-widget-config')" aria-label="widget 配置"><i data-lucide="layout-grid"></i></button>
+          <a href="project-new.html" class="btn secondary"><i data-lucide="plus" class="icon"></i>新建项目</a>
+          <a href="task-new.html" class="btn primary"><i data-lucide="plus" class="icon"></i>新建任务</a>
+        </div>
+      </div>
+
+      <!-- 指标条 -->
+      <div class="metrics section">
+        <div class="metric">
+          <div class="label"><i data-lucide="list-checks" style="width:13px;height:13px"></i>待处理</div>
+          <div class="value">5</div>
+          <div class="delta down"><i data-lucide="arrow-down-right" style="width:12px;height:12px"></i>较昨日 -2</div>
+        </div>
+        <div class="metric accent">
+          <div class="label"><i data-lucide="clipboard-check" style="width:13px;height:13px"></i>待我审核</div>
+          <div class="value">3</div>
+          <div class="delta"><span class="t-ter" style="font-size:11px">2 立项 · 1 任务</span></div>
+        </div>
+        <div class="metric">
+          <div class="label"><i data-lucide="alarm-clock" style="width:13px;height:13px"></i>已逾期</div>
+          <div class="value" style="color:var(--danger)">2</div>
+          <div class="delta down">需立即处理</div>
+        </div>
+        <div class="metric">
+          <div class="label"><i data-lucide="folder-kanban" style="width:13px;height:13px"></i>活跃项目</div>
+          <div class="value">4</div>
+          <div class="delta up"><i data-lucide="arrow-up-right" style="width:12px;height:12px"></i>较上周 +1</div>
+        </div>
+      </div>
+
+      <!-- 我的三态任务 + 待我审批 -->
+      <div class="col-2-1 section">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">我的任务</div>
+              <div class="card-sub">按状态分组，点击进入任务详情</div>
+            </div>
+            <a href="tasks.html" class="btn ghost sm">全部 <i data-lucide="arrow-right" class="icon"></i></a>
+          </div>
+          <div class="card-body">
+            <div class="tabs" data-tab-group="my-tasks">
+              <div class="tab active" data-tab="todo">待我处理 <span class="count">4</span></div>
+              <div class="tab" data-tab="doing">进行中 <span class="count">4</span></div>
+              <div class="tab" data-tab="done">已结束 <span class="count">2</span></div>
+              <div class="tab" data-tab="watch">我关注的 <span class="count">2</span></div>
+            </div>
+
+            <div data-tab-content="todo" data-group="my-tasks" class="list">
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-pending)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">政务链存证合约开发 <span class="tag p-high"><span class="dot"></span>高</span></div>
+                  <div class="lr-meta">政务链存证溯源系统 <span class="sep">|</span> 截止 06-28 <span class="sep">|</span> 负责人 刘洋</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-unplanned)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">设计跨链网关接口协议 <span class="tag p-medium"><span class="dot"></span>中</span></div>
+                  <div class="lr-meta">SBP 共享区块链平台 v2.0 <span class="sep">|</span> 待认领</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-pending-approval)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">DID 模块身份注册流程评审 <span class="tag p-high"><span class="dot"></span>高</span></div>
+                  <div class="lr-meta">DID 数字身份模块升级 <span class="sep">|</span> 发起人 赵静 <span class="sep">|</span> 待项目负责人审核</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-rejected)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">智能合约安全审计 <span class="tag p-urgent"><span class="dot"></span>紧急</span></div>
+                  <div class="lr-meta">驳回意见：需补充边界用例 <span class="sep">|</span> 可重启</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+            </div>
+
+            <div data-tab-content="doing" data-group="my-tasks" class="list hide">
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-in-progress)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">SBP v2.0 需求规格说明书 <span class="tag p-high"><span class="dot"></span>高</span></div>
+                  <div class="lr-meta mono">预估 8h · 实际 6h <span class="sep">|</span> 截止 06-25</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-in-progress)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">DID 可验证凭证签发实现 <span class="tag p-urgent"><span class="dot"></span>紧急</span></div>
+                  <div class="lr-meta" style="color:var(--danger)">截止今天 · 已逾期 <span class="sep">|</span> 负责人 赵静</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-paused)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">SBP 共识模块联调 <span class="tag p-medium"><span class="dot"></span>中</span></div>
+                  <div class="lr-meta">暂停中：等待外部依赖交付 <span class="sep">|</span> 负责人 刘洋</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-in-review)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">修复存证溯源分页查询 BUG <span class="tag p-high"><span class="dot"></span>高</span></div>
+                  <div class="lr-meta mono">提交工时 3h <span class="sep">|</span> 待陈晓验收</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+            </div>
+
+            <div data-tab-content="done" data-group="my-tasks" class="list hide">
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-completed)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">联盟链节点性能压测报告 <span class="tag p-medium"><span class="dot"></span>中</span></div>
+                  <div class="lr-meta mono">实际 12h <span class="sep">|</span> 完成于 06-27 <span class="sep">|</span> 陈晓</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-cancelled)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">编写运维监控告警规则 <span class="tag p-low"><span class="dot"></span>低</span></div>
+                  <div class="lr-meta">取消原因：需求变更并入其他项目</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+            </div>
+
+            <div data-tab-content="watch" data-group="my-tasks" class="list hide">
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-in_progress)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">跨链网关协议评审 <span class="tag p-high"><span class="dot"></span>高</span></div>
+                  <div class="lr-meta">跨链网关原型验证 <span class="sep">|</span> 非负责人，跨项目关注</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+              <a href="task-detail.html" class="list-row">
+                <span class="status-dot" style="background:var(--task-pending)"></span>
+                <div class="lr-main">
+                  <div class="lr-title">存证合约安全审计 <span class="tag p-urgent"><span class="dot"></span>紧急</span></div>
+                  <div class="lr-meta">政务链存证溯源系统 <span class="sep">|</span> 关注中</div>
+                </div>
+                <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-tertiary)"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 待我审批队列 -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">待我审批</div>
+              <div class="card-sub">混合项目立项与任务审核</div>
+            </div>
+            <a href="approvals.html" class="btn ghost sm">全部 <i data-lucide="arrow-right" class="icon"></i></a>
+          </div>
+          <div class="card-body" style="gap:10px">
+            <div class="list-row" style="border:1px solid var(--border);border-radius:var(--r-md);padding:12px">
+              <div style="width:32px;height:32px;border-radius:var(--r-md);background:var(--accent-subtle);color:var(--accent);display:grid;place-items:center;flex-shrink:0">
+                <i data-lucide="folder-plus" style="width:16px;height:16px"></i>
+              </div>
+              <div class="lr-main">
+                <div class="lr-title">DID 数字身份模块升级</div>
+                <div class="lr-meta">项目立项 · 发起人 赵静 <span class="sep">|</span> L2 待审</div>
+              </div>
+              <a href="approvals.html" class="btn primary sm">审批</a>
+            </div>
+            <div class="list-row" style="border:1px solid var(--border);border-radius:var(--r-md);padding:12px">
+              <div style="width:32px;height:32px;border-radius:var(--r-md);background:rgba(139,92,246,.12);color:#c4b5fd;display:grid;place-items:center;flex-shrink:0">
+                <i data-lucide="check-square" style="width:16px;height:16px"></i>
+              </div>
+              <div class="lr-main">
+                <div class="lr-title">DID 模块身份注册流程评审</div>
+                <div class="lr-meta">任务审核 · 发起人 赵静 <span class="sep">|</span> 待验收</div>
+              </div>
+              <a href="approvals.html" class="btn primary sm">审批</a>
+            </div>
+            <div class="list-row" style="border:1px solid var(--border);border-radius:var(--r-md);padding:12px">
+              <div style="width:32px;height:32px;border-radius:var(--r-md);background:var(--accent-subtle);color:var(--accent);display:grid;place-items:center;flex-shrink:0">
+                <i data-lucide="folder-plus" style="width:16px;height:16px"></i>
+              </div>
+              <div class="lr-main">
+                <div class="lr-title">联盟链运维监控看板 v2</div>
+                <div class="lr-meta">项目立项 · 发起人 张明 <span class="sep">|</span> L3 待审</div>
+              </div>
+              <a href="approvals.html" class="btn primary sm">审批</a>
+            </div>
+            <div class="empty" style="padding:20px">
+              <div class="e-desc">共 3 条待审，点击「全部」进入审批中心处理</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 我发起的审批（三级链 · 产品差异化视觉）-->
+      <div class="card section">
+        <div class="card-head">
+          <div>
+            <div class="card-title">我发起的审批</div>
+            <div class="card-sub">立项三级审批进度追踪 · 责任链路全程可见</div>
+          </div>
+          <a href="approvals.html" class="btn ghost sm">查看全部 <i data-lucide="arrow-right" class="icon"></i></a>
+        </div>
+        <div class="card-body" style="gap:16px">
+
+          <!-- 项目立项 · 三级链 -->
+          <div style="border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px">
+            <div class="flex between center mb-3">
+              <div>
+                <div class="flex center gap-2">
+                  <i data-lucide="folder-plus" style="width:15px;height:15px;color:var(--accent)"></i>
+                  <b style="font-size:14px">DID 数字身份模块升级</b>
+                  <span class="tag t-pending_approval"><span class="dot"></span>L2 审批中</span>
+                </div>
+                <div class="t-ter t-xs mt-2">项目立项 · 发起于 06-29 14:20 · 产品线 数字身份(DID)</div>
+              </div>
+              <a href="approval-result.html" class="btn ghost sm">追踪详情 <i data-lucide="arrow-right" class="icon"></i></a>
+            </div>
+            <div class="chain" style="margin-top:8px">
+              <div class="chain-node done">
+                <div class="chain-circle"><i data-lucide="check" style="width:13px;height:13px"></i></div>
+                <div class="chain-label">L1 部门</div>
+                <div class="chain-name">李志远</div>
+              </div>
+              <div class="chain-line done"></div>
+              <div class="chain-node current">
+                <div class="chain-circle">2</div>
+                <div class="chain-label">L2 上级</div>
+                <div class="chain-name">王部长</div>
+              </div>
+              <div class="chain-line"></div>
+              <div class="chain-node">
+                <div class="chain-circle">3</div>
+                <div class="chain-label">L3 公司</div>
+                <div class="chain-name">王部长</div>
+              </div>
+            </div>
+            <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px">
+              <i data-lucide="clock" style="width:12px;height:12px"></i>
+              当前审批人：王部长（公司最高负责人）· 已等待 4 小时
+            </div>
+          </div>
+
+          <!-- 任务审核 · 单点 -->
+          <div style="border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px">
+            <div class="flex between center">
+              <div>
+                <div class="flex center gap-2">
+                  <i data-lucide="check-square" style="width:15px;height:15px;color:#c4b5fd"></i>
+                  <b style="font-size:14px">DID 可验证凭证签发实现</b>
+                  <span class="tag t-in_review"><span class="dot"></span>待验收</span>
+                </div>
+                <div class="t-ter t-xs mt-2">任务审核 · 发起于 06-30 09:10 · 审核人 陈晓</div>
+              </div>
+              <a href="task-detail.html" class="btn ghost sm">查看任务 <i data-lucide="arrow-right" class="icon"></i></a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 即将到期 + 工时概览 -->
+      <div class="col-2-1 section">
+        <div class="card">
+          <div class="card-head"><div class="card-title">即将到期</div><a href="tasks.html" class="btn ghost sm">全部 <i data-lucide="arrow-right" class="icon"></i></a></div>
+          <div class="card-body" style="padding:0">
+            <a href="task-detail.html" class="list-row" style="padding:12px 16px">
+              <span class="status-dot" style="background:var(--task-in_progress)"></span>
+              <div class="lr-main"><div class="lr-title">DID 可验证凭证签发实现 <span class="tag p-urgent"><span class="dot"></span>紧急</span></div><div class="lr-meta" style="color:var(--danger)">今天到期 · 已逾期</div></div>
+              <span class="pill" style="border-color:var(--danger);color:var(--danger)">今天</span>
+            </a>
+            <a href="task-detail.html" class="list-row" style="padding:12px 16px">
+              <span class="status-dot" style="background:var(--task-pending)"></span>
+              <div class="lr-main"><div class="lr-title">政务链存证合约开发 <span class="tag p-high"><span class="dot"></span>高</span></div><div class="lr-meta">2 天后到期</div></div>
+              <span class="pill">06-28</span>
+            </a>
+            <a href="task-detail.html" class="list-row" style="padding:12px 16px">
+              <span class="status-dot" style="background:var(--task-in_progress)"></span>
+              <div class="lr-main"><div class="lr-title">v2.0 共识引擎重构 <span class="tag p-high"><span class="dot"></span>高</span></div><div class="lr-meta">5 天后到期</div></div>
+              <span class="pill">07-02</span>
+            </a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">工时概览</div><a href="analytics.html" class="btn ghost sm">详情 <i data-lucide="arrow-right" class="icon"></i></a></div>
+          <div class="card-body">
+            <div class="grid grid-2" style="gap:12px">
+              <div><div class="t-ter t-xs">本周预估</div><div class="mono" style="font-size:22px;font-weight:700;margin-top:4px">32h</div></div>
+              <div><div class="t-ter t-xs">本周实际</div><div class="mono" style="font-size:22px;font-weight:700;margin-top:4px;color:var(--accent)">24.5h</div></div>
+            </div>
+            <div class="mt-3">
+              <div class="flex between center mb-2"><span class="t-ter t-xs">完成进度</span><span class="mono t-xs fw-600">77%</span></div>
+              <div class="progress"><i style="width:77%"></i></div>
+            </div>
+            <div class="t-ter t-xs mt-3" style="display:flex;align-items:center;gap:6px"><i data-lucide="trending-down" style="width:13px;height:13px;color:var(--success)"></i>偏差 -23%，工时在预算内</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 团队动态 -->
+      <div class="card section">
+        <div class="card-head">
+          <div>
+            <div class="card-title">团队动态</div>
+            <div class="card-sub">最近操作时间线</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="tl-item accent">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text"><b>刘洋</b> 提交了「修复存证溯源分页查询 BUG」待验收，登记工时 3h</div>
+                <div class="tl-time">12 分钟前</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text"><b>陈晓</b> 通过了「联盟链节点性能压测报告」验收，状态转为已完成</div>
+                <div class="tl-time">1 小时前</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text"><b>赵静</b> 创建了「DID 模块身份注册流程评审」，待项目负责人审核</div>
+                <div class="tl-time">2 小时前</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text"><b>李志远</b> 审批通过项目「跨链网关原型验证」L1 立项审批</div>
+                <div class="tl-time">今天 10:24</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text"><b>王部长</b> 指派「政务链存证合约开发」给刘洋，跨部门指派经 org-scope 校验</div>
+                <div class="tl-time">今天 09:15</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-text">系统暂停「SBP 共识模块联调」，原因：等待外部依赖交付</div>
+                <div class="tl-time">昨天 18:30</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal-dashboard-widget-config">
+  <div class="modal-head"><h3><i data-lucide="layout-grid" style="width:16px;height:16px;color:var(--accent)"></i>工作台 widget 配置</h3><button class="btn-icon" data-close><i data-lucide="x"></i></button></div>
+  <div class="modal-body">
+    <div class="t-sm t-sec mb-3" style="line-height:1.6">勾选要在工作台显示的 widget，保存后即时生效。</div>
+    <div class="flex" style="flex-direction:column;gap:8px">
+      <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px"><span class="flex center gap-2"><i data-lucide="list-checks" style="width:14px;height:14px;color:var(--accent)"></i>统计指标卡</span><input type="checkbox" checked /></label>
+      <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px"><span class="flex center gap-2"><i data-lucide="check-square" style="width:14px;height:14px;color:var(--accent)"></i>我的任务</span><input type="checkbox" checked /></label>
+      <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px"><span class="flex center gap-2"><i data-lucide="inbox" style="width:14px;height:14px;color:var(--accent)"></i>待我审批</span><input type="checkbox" checked /></label>
+      <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px"><span class="flex center gap-2"><i data-lucide="send" style="width:14px;height:14px;color:var(--accent)"></i>我发起的审批</span><input type="checkbox" checked /></label>
+      <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px"><span class="flex center gap-2"><i data-lucide="alarm-clock" style="width:14px;height:14px;color:var(--accent)"></i>即将到期</span><input type="checkbox" checked /></label>
+      <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px"><span class="flex center gap-2"><i data-lucide="clock" style="width:14px;height:14px;color:var(--accent)"></i>工时概览</span><input type="checkbox" checked /></label>
+      <label class="checkbox" style="justify-content:space-between;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px"><span class="flex center gap-2"><i data-lucide="activity" style="width:14px;height:14px;color:var(--accent)"></i>团队动态</span><input type="checkbox" /></label>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn ghost" data-close>取消</button><button class="btn primary" onclick="closeModal('modal-dashboard-widget-config');toast('widget 配置已保存','success')">保存</button></div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

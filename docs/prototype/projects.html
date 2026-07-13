@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>项目 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="projects" data-crumb="项目">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>项目</h1>
+          <div class="desc">按组织数据权限可见的项目，点击进入看板</div>
+        </div>
+        <div class="actions">
+          <a href="projects-archived.html" class="btn secondary"><i data-lucide="archive" class="icon"></i>归档列表</a>
+          <a href="project-new.html" class="btn primary"><i data-lucide="plus" class="icon"></i>新建项目</a>
+        </div>
+      </div>
+
+      <!-- 筛选 -->
+      <div class="flex between wrap gap-2 mb-4">
+        <div class="tabs sub" data-filter-group="proj" style="margin:0">
+          <div class="tab active" data-filter="all">全部 <span class="count">5</span></div>
+          <div class="tab" data-filter="active">进行中 <span class="count">2</span></div>
+          <div class="tab" data-filter="pending_approval">待审批 <span class="count">1</span></div>
+          <div class="tab" data-filter="completed">已完成 <span class="count">1</span></div>
+          <div class="tab" data-filter="rejected">已驳回 <span class="count">1</span></div>
+        </div>
+        <div class="search" style="max-width:260px;padding:6px 10px">
+          <i data-lucide="search" style="width:14px;height:14px;color:var(--text-tertiary)"></i>
+          <input id="proj-search" placeholder="搜索项目名称" />
+        </div>
+      </div>
+
+      <!-- 卡片网格 -->
+      <div class="grid grid-proj" data-filter-list="proj" id="proj-grid">
+
+        <a href="project-board.html" class="card hover" data-status="active" data-name="SBP 共享区块链平台 v2.0">
+          <div class="card-head">
+            <div><div class="card-title">SBP 共享区块链平台 v2.0</div><div class="card-sub">区块链底层平台</div></div>
+            <span class="tag t-in_progress"><span class="dot"></span>进行中</span>
+          </div>
+          <div class="card-body">
+            <div class="desc-block" style="font-size:12.5px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden">v2.0 共识引擎重构与跨链网关升级，解决 32 节点以上投票吞吐瓶颈。</div>
+            <div class="flex between center">
+              <div class="ava-stack"><div class="ava xs ava-c4">陈</div><div class="ava xs ava-c1">刘</div><div class="ava xs ava-c2">赵</div><span class="ava-more">+5</span></div>
+              <span class="t-ter t-xs mono">10 任务</span>
+            </div>
+            <div>
+              <div class="flex between center mb-2"><span class="t-ter t-xs">进度</span><span class="mono t-xs fw-600">45%</span></div>
+              <div class="progress"><i style="width:45%"></i></div>
+            </div>
+            <div class="t-ter t-xs flex between"><span class="mono">06-10 → 07-10</span><span>陈晓</span></div>
+          </div>
+        </a>
+
+        <a href="project-board.html" class="card hover" data-status="active" data-name="政务链存证溯源系统">
+          <div class="card-head">
+            <div><div class="card-title">政务链存证溯源系统</div><div class="card-sub">政务链解决方案</div></div>
+            <span class="tag t-in_progress"><span class="dot"></span>进行中</span>
+          </div>
+          <div class="card-body">
+            <div class="desc-block" style="font-size:12.5px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden">面向政务客户的存证溯源系统，支持数据上链哈希与原文链下分离存储。</div>
+            <div class="flex between center">
+              <div class="ava-stack"><div class="ava xs ava-c5">李</div><div class="ava xs ava-c1">刘</div><span class="ava-more">+3</span></div>
+              <span class="t-ter t-xs mono">8 任务</span>
+            </div>
+            <div>
+              <div class="flex between center mb-2"><span class="t-ter t-xs">进度</span><span class="mono t-xs fw-600">62%</span></div>
+              <div class="progress"><i style="width:62%"></i></div>
+            </div>
+            <div class="t-ter t-xs flex between"><span class="mono">06-05 → 07-20</span><span>李志远</span></div>
+          </div>
+        </a>
+
+        <a href="approval-result.html" class="card hover" data-status="pending_approval" data-name="DID 数字身份模块升级">
+          <div class="card-head">
+            <div><div class="card-title">DID 数字身份模块升级</div><div class="card-sub">数字身份(DID)</div></div>
+            <span class="tag t-pending_approval"><span class="dot"></span>待审批</span>
+          </div>
+          <div class="card-body">
+            <div class="desc-block" style="font-size:12.5px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden">升级可验证凭证签发与身份注册流程，兼容 W3C DID 标准。</div>
+            <div class="flex between center">
+              <div class="ava-stack"><div class="ava xs ava-c2">赵</div></div>
+              <span class="t-ter t-xs">立项审批中</span>
+            </div>
+            <div style="padding:10px 12px;background:var(--bg-raised);border-radius:var(--r-md)">
+              <div class="flex between center mb-2"><span class="t-ter t-xs">审批进度</span><span class="t-xs" style="color:var(--accent)">L2 / 3</span></div>
+              <div class="chain">
+                <div class="chain-node done"><div class="chain-circle" style="width:20px;height:20px;font-size:9px"><i data-lucide="check" style="width:10px;height:10px"></i></div></div>
+                <div class="chain-line done"></div>
+                <div class="chain-node current"><div class="chain-circle" style="width:20px;height:20px;font-size:9px">2</div></div>
+                <div class="chain-line"></div>
+                <div class="chain-node"><div class="chain-circle" style="width:20px;height:20px;font-size:9px">3</div></div>
+              </div>
+            </div>
+            <div class="t-ter t-xs flex between"><span class="mono">发起 06-29</span><span>赵静</span></div>
+          </div>
+        </a>
+
+        <a href="project-board.html" class="card hover" data-status="completed" data-name="跨链网关原型验证">
+          <div class="card-head">
+            <div><div class="card-title">跨链网关原型验证</div><div class="card-sub">区块链底层平台</div></div>
+            <span class="tag t-completed"><span class="dot"></span>已完成</span>
+          </div>
+          <div class="card-body">
+            <div class="desc-block" style="font-size:12.5px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden">验证异构联盟链跨链协议可行性，已完成中继与双向锚定原型。</div>
+            <div class="flex between center">
+              <div class="ava-stack"><div class="ava xs ava-c3">张</div><div class="ava xs ava-c1">刘</div></div>
+              <span class="t-ter t-xs mono">6 任务</span>
+            </div>
+            <div>
+              <div class="flex between center mb-2"><span class="t-ter t-xs">进度</span><span class="mono t-xs fw-600">100%</span></div>
+              <div class="progress"><i style="width:100%"></i></div>
+            </div>
+            <div class="t-ter t-xs flex between"><span class="mono">05-10 → 06-20</span><span>张明</span></div>
+          </div>
+        </a>
+
+        <div class="card hover" data-status="rejected" data-name="智能合约审计工具" style="opacity:.75">
+          <div class="card-head">
+            <div><div class="card-title">智能合约审计工具</div><div class="card-sub">政务链解决方案</div></div>
+            <span class="tag t-rejected"><span class="dot"></span>已驳回</span>
+          </div>
+          <div class="card-body">
+            <div class="desc-block" style="font-size:12.5px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden">自动化合约安全审计工具，立项审批未通过。</div>
+            <div style="padding:10px 12px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:var(--r-md);font-size:12px;color:#fca5a5;display:flex;gap:8px;align-items:flex-start">
+              <i data-lucide="message-square-warning" style="width:14px;height:14px;flex-shrink:0;margin-top:1px"></i>
+              <span>驳回原因：与现有项目重复，建议合并</span>
+            </div>
+            <div class="t-ter t-xs flex between"><span class="mono">驳回 06-22</span><span>张明</span></div>
+            <button class="btn ghost sm" style="justify-content:flex-start;padding:4px 2px" onclick="event.preventDefault();toast('已复制项目信息，可重提','success')"><i data-lucide="copy" class="icon"></i>复制重提</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="proj-empty" class="empty hide" style="margin-top:32px">
+        <i data-lucide="folder-search" class="e-icon"></i>
+        <div class="e-title">未找到匹配的项目</div>
+        <div class="e-desc">调整筛选条件或新建项目</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var group=document.querySelector('[data-filter-group="proj"]');
+  var grid=document.getElementById('proj-grid');
+  var search=document.getElementById('proj-search');
+  var empty=document.getElementById('proj-empty');
+  function apply(){
+    var f=group.querySelector('.tab.active').dataset.filter;
+    var q=(search.value||'').trim().toLowerCase();
+    var vis=0;
+    grid.querySelectorAll('[data-status]').forEach(function(c){
+      var okS=(f==='all'||c.dataset.status===f);
+      var okQ=!q||(c.dataset.name||'').toLowerCase().indexOf(q)>=0;
+      c.style.display=(okS&&okQ)?'':'none';
+      if(okS&&okQ)vis++;
+    });
+    empty.classList.toggle('hide',vis>0);
+  }
+  group.querySelectorAll('[data-filter]').forEach(function(tab){
+    tab.addEventListener('click',function(){
+      group.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+      tab.classList.add('active');apply();
+    });
+  });
+  search.addEventListener('input',apply);
+});
+</script>
+</body>
+</html>

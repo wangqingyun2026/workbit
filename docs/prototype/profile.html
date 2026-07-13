@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>个人资料 · Workbit</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body data-page="profile" data-crumb="个人资料">
+<div class="app">
+  <div id="shell"></div>
+  <div class="main">
+    <div id="topbar"></div>
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>个人资料</h1>
+          <div class="desc">基本信息与密码管理</div>
+        </div>
+      </div>
+
+      <div class="col-2-1">
+        <div>
+          <div class="card section">
+            <div class="card-head"><div class="card-title">基本信息</div></div>
+            <div class="card-body">
+              <div class="flex center gap-3 mb-4">
+                <div class="ava md ava-c1" style="width:56px;height:56px;font-size:18px">王</div>
+                <button class="btn secondary sm" onclick="toast('上传头像','info')"><i data-lucide="upload" class="icon"></i>更换头像</button>
+              </div>
+              <div class="row-2">
+                <div class="field" style="margin:0"><label>姓名 <span class="req">*</span></label><input class="input" data-validate="req" value="王部长" /><div class="error-text">请填写姓名</div></div>
+                <div class="field" style="margin:0"><label>职位</label><input class="input" value="公司最高负责人" /></div>
+              </div>
+              <div class="field" style="margin-top:12px"><label>手机</label><input class="input mono" value="138-0013-0001" /><div class="helper">手机号格式</div></div>
+            </div>
+            <div class="card-foot"><span class="t-ter t-xs">邮箱与部门只读，需联系系统管理员</span><button class="btn primary sm" onclick="toast('资料已保存','success')">保存</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">修改密码</div></div>
+            <div class="card-body">
+              <div class="field" style="margin:0"><label>当前密码 <span class="req">*</span></label><input class="input" type="password" data-validate="req" placeholder="当前密码" /><div class="error-text">请输入当前密码</div></div>
+              <div class="field" style="margin-top:12px"><label>新密码 <span class="req">*</span></label><input class="input" type="password" data-validate="req" placeholder="≥6 位" /><div class="error-text">请输入新密码</div><div class="helper">至少 6 位</div></div>
+              <div class="field" style="margin-top:12px"><label>确认新密码 <span class="req">*</span></label><input class="input" type="password" data-validate="req" placeholder="再次输入" /><div class="error-text">请确认新密码</div></div>
+            </div>
+            <div class="card-foot"><span class="t-ter t-xs">修改后需重新登录</span><button class="btn primary sm" onclick="toast('密码已修改，请重新登录','success')">修改密码</button></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card section">
+            <div class="card-head"><div class="card-title">账号信息</div></div>
+            <div class="card-body" style="gap:0">
+              <div class="kv"><span class="k">邮箱</span><span class="v mono">wang@company.com</span></div>
+              <div class="kv"><span class="k">部门</span><span class="v">总公司</span></div>
+              <div class="kv"><span class="k">系统角色</span><span class="v">公司最高负责人</span></div>
+              <div class="kv"><span class="k">数据范围</span><span class="v">全部数据</span></div>
+              <div class="kv"><span class="k">权限码</span><span class="v mono">22 / 22</span></div>
+              <div class="kv"><span class="k">加入时间</span><span class="v mono">2026-01-01</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">通知偏好</div></div>
+            <div class="card-body">
+              <div class="t-sm t-sec" style="line-height:1.6">站内通知 + 飞书消息均已启用，按类型订阅可在设置页配置。</div>
+              <div class="divider"></div>
+              <a href="settings.html" class="btn ghost sm" style="justify-content:flex-start;padding:4px 2px"><i data-lucide="bell" class="icon"></i>前往通知偏好</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="app.js" defer></script>
+</body>
+</html>
