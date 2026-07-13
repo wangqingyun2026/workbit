@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Sidebar from "@/components/layout/Sidebar";
+import Topbar from "@/components/layout/Topbar";
 import { ToastProvider } from "@/components/ui/toast";
 
 const geistSans = localFont({
@@ -33,7 +34,10 @@ export default function RootLayout({
         <ToastProvider>
           <div className="min-h-screen">
             <Sidebar />
-            <main className="md:ml-[var(--sidebar-width)] min-h-screen">{children}</main>
+            <div className="md:ml-[var(--sidebar-width)] min-h-screen flex flex-col">
+              <Topbar />
+              <main className="flex-1">{children}</main>
+            </div>
           </div>
         </ToastProvider>
       </body>

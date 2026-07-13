@@ -14,10 +14,12 @@ export interface Toast {
   id: string
   type: ToastType
   message: string
+  /** 副标题（可选）——对齐原型 app.js `toast(msg, type, sub)` 契约 */
+  sub?: string
 }
 
 interface ToastContextValue {
-  toast: (type: ToastType, message: string) => void
+  toast: (type: ToastType, message: string, sub?: string) => void
   toasts: Toast[]
   remove: (id: string) => void
 }
@@ -67,7 +69,8 @@ const borderMap: Record<ToastType, string> = {
 
 function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: () => void }) {
   useEffect(() => {
-    const timer = setTimeout(onRemove, toast.type === 'error' ? 5000 : 3000)
+    // 对齐原型 app.js:113 —— danger(error)/warning 5s，success/info 3s
+    const timer = setTimeout(onRemove, toast.type === 'error' || toast.type === 'warning' ? 5000 : 3000)
     return () => clearTimeout(timer)
   }, [toast.id, toast.type, onRemove])
 
@@ -89,8 +92,11 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: () => void }) 
         {iconMap[toast.type]}
       </span>
 
-      {/* 消息 */}
-      <p className="text-sm text-[#f1f5f9] flex-1 leading-relaxed">{toast.message}</p>
+      {/* 消息 + 副标题 */}
+      <div className="flex-1">
+        <p className="text-sm text-[#f1f5f9] leading-relaxed">{toast.message}</p>
+        {toast.sub && <p className="text-xs text-[#94a3b8] mt-0.5 leading-relaxed">{toast.sub}</p>}
+      </div>
 
       {/* 关闭 */}
       <button
@@ -111,9 +117,9 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: () => void }) 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
 
-  const toast = useCallback((type: ToastType, message: string) => {
+  const toast = useCallback((type: ToastType, message: string, sub?: string) => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-    setToasts((prev) => [...prev, { id, type, message }])
+    setToasts((prev) => [...prev, { id, type, message, sub }])
   }, [])
 
   const remove = useCallback((id: string) => {
