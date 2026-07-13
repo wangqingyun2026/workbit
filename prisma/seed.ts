@@ -78,10 +78,19 @@ async function main() {
 
   const { hash } = await import('bcryptjs')
   const passwordHash = await hash('admin123', 10)
+
+  // 默认根部门：admin 归属，满足 User.departmentId 必填（§6.1 成员必须归属部门）
+  const ROOT_DEPT_ID = '00000000-0000-0000-0000-000000000001'
+  const rootDept = await prisma.department.upsert({
+    where: { id: ROOT_DEPT_ID },
+    update: { name: '总公司', path: '/', level: 0 },
+    create: { id: ROOT_DEPT_ID, name: '总公司', path: '/', level: 0, sort: 0 },
+  })
+
   const admin = await prisma.user.upsert({
     where: { email: 'admin@company.com' },
     update: {},
-    create: { name: '系统管理员', email: 'admin@company.com', passwordHash, status: 'active' },
+    create: { name: '系统管理员', email: 'admin@company.com', passwordHash, status: 'active', departmentId: rootDept.id },
   })
 
   // 默认账号同时持系统管理员（运维）+ 公司最高负责人（业务超管），便于开发期演练全部功能

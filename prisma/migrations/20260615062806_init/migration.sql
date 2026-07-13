@@ -34,6 +34,7 @@ CREATE TABLE "Department" (
     "level" INTEGER NOT NULL DEFAULT 0,
     "sort" INTEGER NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "Department_pkey" PRIMARY KEY ("id")
 );
@@ -50,6 +51,7 @@ CREATE TABLE "User" (
     "status" "UserStatus" NOT NULL DEFAULT 'active',
     "avatar" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
 );
@@ -98,6 +100,7 @@ CREATE TABLE "ProductLine" (
     "description" TEXT,
     "sort" INTEGER NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "ProductLine_pkey" PRIMARY KEY ("id")
 );
@@ -113,6 +116,7 @@ CREATE TABLE "Project" (
     "endDate" TIMESTAMP(3),
     "status" "ProjectStatus" NOT NULL DEFAULT 'active',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "Project_pkey" PRIMARY KEY ("id")
 );
@@ -221,6 +225,7 @@ CREATE TABLE "OperationLog" (
     "entityId" UUID NOT NULL,
     "detail" JSONB NOT NULL,
     "prevHash" TEXT,
+    "hash" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "OperationLog_pkey" PRIMARY KEY ("id")
@@ -414,4 +419,3 @@ ALTER TABLE "OperationLog" ADD CONSTRAINT "OperationLog_userId_fkey" FOREIGN KEY
 
 -- AddForeignKey
 ALTER TABLE "File" ADD CONSTRAINT "File_uploaderId_fkey" FOREIGN KEY ("uploaderId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
