@@ -18,6 +18,7 @@ import {
   UserPlus,
   Crown,
 } from 'lucide-react'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 type Tab = 'general' | 'members' | 'reviewers' | 'tags' | 'danger'
 
@@ -52,6 +53,8 @@ export default function ProjectSettingsPage() {
 
   // Transfer (FR-PROJ-014)
   const [transferOwnerId, setTransferOwnerId] = useState('')
+  const [confirmTransferOpen, setConfirmTransferOpen] = useState(false)
+  const [confirmArchiveOpen, setConfirmArchiveOpen] = useState(false)
 
   // Tags
   const [projectTags, setProjectTags] = useState<any[]>([])
@@ -89,7 +92,7 @@ export default function ProjectSettingsPage() {
 
   async function handleTransfer() {
     if (!transferOwnerId) return
-    if (!confirm('确认将项目负责人转让给该成员？非终态任务审核人将同步转移。')) return
+    setConfirmTransferOpen(false)
     setSaving(true)
     setError('')
     try {
@@ -211,7 +214,7 @@ export default function ProjectSettingsPage() {
   }
 
   async function handleArchive() {
-    if (!confirm('确定归档此项目？归档后任务仍可查看但不能修改。')) return
+    setConfirmArchiveOpen(false)
     const res = await fetch(`/api/v1/projects/${projectId}`, { method: 'DELETE' })
     if (res.ok) {
       router.push('/projects')
@@ -629,7 +632,7 @@ export default function ProjectSettingsPage() {
                     <p className="text-xs text-[#64748b]">归档后任务可查看但不能修改</p>
                   </div>
                   <button
-                    onClick={handleArchive}
+                    onClick={() => setConfirmArchiveOpen(true)}
                     className="px-3 py-1.5 text-xs font-medium text-red-400 border border-red-500/20 rounded-lg hover:bg-destructive/100/10 transition-colors"
                   >
                     <Archive size={14} className="inline mr-1" />
@@ -668,7 +671,7 @@ export default function ProjectSettingsPage() {
                       ))}
                     </select>
                     <button
-                      onClick={handleTransfer}
+                      onClick={() => setConfirmTransferOpen(true)}
                       disabled={!transferOwnerId || saving}
                       className="px-3 py-1.5 text-xs font-medium text-red-400 border border-red-500/20 rounded-lg hover:bg-destructive/100/10 transition-colors disabled:opacity-50"
                     >
@@ -681,6 +684,26 @@ export default function ProjectSettingsPage() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmTransferOpen}
+        title="转让项目"
+        description="确认将项目负责人转让给该成员？非终态任务审核人将同步转移。"
+        confirmLabel="确认转让"
+        variant="danger"
+        onConfirm={handleTransfer}
+        onCancel={() => setConfirmTransferOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={confirmArchiveOpen}
+        title="归档项目"
+        description="确定归档此项目？归档后任务仍可查看但不能修改。"
+        confirmLabel="确认归档"
+        variant="danger"
+        onConfirm={handleArchive}
+        onCancel={() => setConfirmArchiveOpen(false)}
+      />
     </div>
   )
 }

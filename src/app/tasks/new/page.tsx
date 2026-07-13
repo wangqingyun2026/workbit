@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import { useToast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
 
 interface ProjectOption {
@@ -41,6 +42,7 @@ export default function NewTaskPage() {
   const [projects, setProjects] = useState<ProjectOption[]>([])
   const [users, setUsers] = useState<UserOption[]>([])
   const [submitting, setSubmitting] = useState(false)
+  const { toast } = useToast()
 
   useEffect(() => {
     fetch('/api/v1/projects?status=active')
@@ -88,10 +90,10 @@ export default function NewTaskPage() {
       if (json.code === 0 && json.data?.id) {
         router.push(`/tasks/${json.data.id}`)
       } else {
-        alert(json.message || '创建失败')
+        toast('error', json.message || '创建失败')
       }
     } catch {
-      alert('网络错误，请稍后重试')
+      toast('error', '网络错误，请稍后重试')
     } finally {
       setSubmitting(false)
     }

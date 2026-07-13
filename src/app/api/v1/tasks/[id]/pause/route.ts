@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { TaskStatus } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, unauthorized, badRequest, notFound, forbidden, conflict } from '@/lib/api-response'
@@ -8,7 +9,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const user = await getAuthUser()
   if (!user) return unauthorized()
 
-  let body: any
+  let body: { pauseReason?: string }
   try {
     body = await req.json()
   } catch {
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const isOwner = task.project.ownerId === user.id
   if (!isAssignee && !isOwner) return forbidden('Only task assignee or project owner can pause')
 
-  if (!canTransition(task.status, 'paused')) {
+  if (!canTransition(task.status, TaskStatus.paused)) {
     return badRequest(`Cannot pause task in status: ${task.status}`)
   }
 
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const now = new Date()
   const updated = await prisma.task.updateMany({
     where: { id: params.id, status: task.status },
-    data: { status: 'paused', pausedAt: now, pauseReason: pauseReason.trim() },
+    data: { status: TaskStatus.paused, pausedAt: now, pauseReason: pauseReason.trim() },
   })
 
   if (updated.count === 0) {

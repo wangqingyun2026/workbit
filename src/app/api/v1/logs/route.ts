@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1')
   const pageSize = Math.min(parseInt(searchParams.get('pageSize') || '20'), 100)
 
-  const where: any = {}
+  const where: Record<string, unknown> = {}
   const entityType = searchParams.get('entityType')
   if (entityType) where.entityType = entityType
   const userId = searchParams.get('userId')

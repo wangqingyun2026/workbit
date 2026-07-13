@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { TaskStatus } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, unauthorized, badRequest } from '@/lib/api-response'
@@ -11,7 +12,7 @@ export async function GET(req: NextRequest) {
   const start = searchParams.get('start'); const end = searchParams.get('end')
   if (!start || !end) return badRequest('start and end query params required (ISO dates)')
 
-  const where: any = { dueDate: { gte: new Date(start), lte: new Date(end) }, status: { notIn: ['cancelled'] } }
+  const where: Record<string, unknown> = { dueDate: { gte: new Date(start), lte: new Date(end) }, status: { notIn: [TaskStatus.cancelled] } }
   const scopeFilter = await buildTaskScopeFilter(user.id, user.departmentId, user.roles)
   if (Object.keys(scopeFilter).length > 0) where.AND = [scopeFilter]
 

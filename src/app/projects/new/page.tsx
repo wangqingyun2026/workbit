@@ -1,10 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import { useToast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
 
 interface UserOption {
@@ -31,6 +33,8 @@ export default function NewProjectPage() {
   const [productLines, setProductLines] = useState<ProductLineOption[]>([])
   const [users, setUsers] = useState<UserOption[]>([])
   const [submitting, setSubmitting] = useState(false)
+  const router = useRouter()
+  const { toast } = useToast()
 
   useEffect(() => {
     fetch('/api/v1/settings/product-lines')
@@ -81,12 +85,13 @@ export default function NewProjectPage() {
       })
       const json = await res.json()
       if (json.code === 0 && json.data?.id) {
-        window.location.href = `/projects/${json.data.id}`
+        toast('success', '项目创建成功')
+        router.push(`/projects/${json.data.id}`)
       } else {
-        alert(json.message || '创建失败')
+        toast('error', json.message || '创建失败')
       }
     } catch {
-      alert('网络错误，请稍后重试')
+      toast('error', '网络错误，请稍后重试')
     } finally {
       setSubmitting(false)
     }

@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
-import { success, unauthorized } from '@/lib/api-response'
+import { paginated, unauthorized } from '@/lib/api-response'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser()
@@ -32,5 +32,5 @@ export async function GET(req: NextRequest) {
     }),
   ])
 
-  return success({ list: tasks, total, page, pageSize })
+  return paginated(tasks, total, page, pageSize)
 }

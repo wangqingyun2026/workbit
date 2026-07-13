@@ -18,6 +18,8 @@ import {
   Calendar,
   Briefcase,
 } from 'lucide-react'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { useToast } from '@/hooks/use-toast'
 
 export default function DepartmentDetailPage() {
   const params = useParams()
@@ -29,6 +31,8 @@ export default function DepartmentDetailPage() {
   const [editMode, setEditMode] = useState(false)
   const [editName, setEditName] = useState('')
   const [saving, setSaving] = useState(false)
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const { toast } = useToast()
 
   useEffect(() => {
     fetchDepartment()
@@ -56,13 +60,14 @@ export default function DepartmentDetailPage() {
   }
 
   async function handleDelete() {
-    if (!confirm('确定删除此部门？该操作不可撤销。')) return
+    setConfirmDeleteOpen(false)
     const res = await fetch(`/api/v1/departments/${deptId}`, { method: 'DELETE' })
     if (res.ok) {
+      toast('success', '部门已删除')
       router.push('/org')
     } else {
       const json = await res.json()
-      alert(json.error || '删除失败')
+      toast('error', json.error || '删除失败')
     }
   }
 
@@ -145,7 +150,7 @@ export default function DepartmentDetailPage() {
                 编辑
               </button>
               <button
-                onClick={handleDelete}
+                onClick={() => setConfirmDeleteOpen(true)}
                 className="inline-flex items-center gap-2 px-3 py-2 text-sm text-red-400 border border-red-500/20 rounded-lg hover:bg-destructive/100/10 transition-colors"
               >
                 <Trash2 size={16} />
@@ -367,6 +372,16 @@ export default function DepartmentDetailPage() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title="删除部门"
+        description="确定删除此部门？该操作不可撤销。"
+        confirmLabel="确认删除"
+        variant="danger"
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
+      />
     </div>
   )
 }

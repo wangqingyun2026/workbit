@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useToast } from '@/hooks/use-toast'
 import {
   FileText,
   FileSpreadsheet,
@@ -78,6 +79,7 @@ export default function ExportPage() {
   const [selectedProject, setSelectedProject] = useState('')
   const [projects, setProjects] = useState<any[]>([])
   const [showProjectSelect, setShowProjectSelect] = useState(false)
+  const { toast } = useToast()
 
   async function handleExport(option: typeof EXPORT_OPTIONS[0]) {
     if (option.needsProject && !selectedProject) {
@@ -109,7 +111,7 @@ export default function ExportPage() {
         link.click()
       }
     } catch {
-      alert('导出失败，请稍后重试')
+      toast('error', '导出失败，请稍后重试')
     } finally {
       setExporting(null)
       setShowProjectSelect(false)

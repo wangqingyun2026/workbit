@@ -19,9 +19,9 @@ export async function GET(req: NextRequest) {
 
   const memberId = searchParams.get('memberId')
 
-  const where: any = {}
+  const where: Record<string, unknown> = {}
   if (status) where.status = status
-  else where.status = { not: 'archived' }
+  else where.status = { not: ProjectStatus.archived }
   if (productLineId) where.productLineId = productLineId
   if (memberId) where.members = { some: { userId: memberId } }
   if (search)

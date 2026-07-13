@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   const parentId = searchParams.get('parentId')
   const fields = searchParams.get('fields')
 
-  const where: any = {}
+  const where: Record<string, unknown> = {}
   if (parentId !== null) where.parentId = parentId || null
 
   const departments = await prisma.department.findMany({

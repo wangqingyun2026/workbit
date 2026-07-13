@@ -13,12 +13,14 @@ import {
   Eye,
 } from 'lucide-react'
 import { format } from 'date-fns'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export default function ArchivedProjectsPage() {
   const [projects, setProjects] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [restoring, setRestoring] = useState<string | null>(null)
+  const [restoreTargetId, setRestoreTargetId] = useState<string | null>(null)
 
   useEffect(() => {
     loadProjects()
@@ -31,16 +33,17 @@ export default function ArchivedProjectsPage() {
     setLoading(false)
   }
 
-  async function handleRestore(projectId: string) {
-    if (!confirm('确定恢复此项目？')) return
-    setRestoring(projectId)
-    const res = await fetch(`/api/v1/projects/${projectId}/restore`, {
+  async function handleRestoreConfirmed() {
+    if (!restoreTargetId) return
+    setRestoring(restoreTargetId)
+    const res = await fetch(`/api/v1/projects/${restoreTargetId}/restore`, {
       method: 'POST',
     })
     if (res.ok) {
       loadProjects()
     }
     setRestoring(null)
+    setRestoreTargetId(null)
   }
 
   const filtered = projects.filter(
@@ -104,7 +107,7 @@ export default function ArchivedProjectsPage() {
                 </div>
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
-                    onClick={() => handleRestore(project.id)}
+                    onClick={() => setRestoreTargetId(project.id)}
                     disabled={restoring === project.id}
                     className="p-1.5 text-[#475569] hover:text-green-400 transition-colors rounded-lg hover:bg-primary/100/10"
                     title="恢复项目"
@@ -163,7 +166,7 @@ export default function ArchivedProjectsPage() {
                     查看
                   </Link>
                   <button
-                    onClick={() => handleRestore(project.id)}
+                    onClick={() => setRestoreTargetId(project.id)}
                     disabled={restoring === project.id}
                     className="text-xs text-green-400 hover:text-green-300 transition-colors flex items-center gap-1"
                   >
@@ -184,6 +187,15 @@ export default function ArchivedProjectsPage() {
           </p>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!restoreTargetId}
+        title="恢复项目"
+        description="确定恢复此项目？"
+        confirmLabel="确认恢复"
+        onConfirm={handleRestoreConfirmed}
+        onCancel={() => setRestoreTargetId(null)}
+      />
     </div>
   )
 }

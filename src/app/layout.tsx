@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import Sidebar from "@/components/layout/Sidebar";
-import Topbar from "@/components/layout/Topbar";
+import ShellWrapper from "@/components/layout/ShellWrapper";
 import { ToastProvider } from "@/components/ui/toast";
 
 const geistSans = localFont({
@@ -32,13 +31,7 @@ export default function RootLayout({
     <html lang="zh-CN" className={cn("font-sans", geistSans.variable)}>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ToastProvider>
-          <div className="min-h-screen">
-            <Sidebar />
-            <div className="md:ml-[var(--sidebar-width)] min-h-screen flex flex-col">
-              <Topbar />
-              <main className="flex-1">{children}</main>
-            </div>
-          </div>
+          <ShellWrapper>{children}</ShellWrapper>
         </ToastProvider>
       </body>
     </html>

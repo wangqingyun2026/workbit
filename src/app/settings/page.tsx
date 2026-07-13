@@ -15,6 +15,7 @@ import {
   Key,
   FileText,
 } from 'lucide-react'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 type Tab = 'product-lines' | 'system' | 'about'
 
@@ -24,6 +25,7 @@ function ProductLinesTab() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [deleteLineId, setDeleteLineId] = useState<string | null>(null)
 
   const [showCreate, setShowCreate] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -86,9 +88,9 @@ function ProductLinesTab() {
     setTimeout(() => setMessage(null), 3000)
   }
 
-  async function handleDelete(id: string) {
-    if (!confirm('确定删除此产品线？')) return
-    const res = await fetch(`/api/v1/settings/product-lines/${id}`, { method: 'DELETE' })
+  async function handleDelete() {
+    if (!deleteLineId) return
+    const res = await fetch(`/api/v1/settings/product-lines/${deleteLineId}`, { method: 'DELETE' })
     if (res.ok) {
       loadLines()
       setMessage({ type: 'success', text: '已删除' })
@@ -96,6 +98,7 @@ function ProductLinesTab() {
       const json = await res.json()
       setMessage({ type: 'error', text: json.error || '删除失败' })
     }
+    setDeleteLineId(null)
     setTimeout(() => setMessage(null), 3000)
   }
 
@@ -260,7 +263,7 @@ function ProductLinesTab() {
                     <Pencil size={14} />
                   </button>
                   <button
-                    onClick={() => handleDelete(line.id)}
+                    onClick={() => setDeleteLineId(line.id)}
                     className="p-1.5 text-[#475569] hover:text-red-400 transition-colors rounded"
                   >
                     <Trash2 size={14} />
@@ -277,6 +280,16 @@ function ProductLinesTab() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!deleteLineId}
+        title="删除产品线"
+        description="确定删除此产品线？"
+        confirmLabel="确认删除"
+        variant="danger"
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteLineId(null)}
+      />
     </div>
   )
 }

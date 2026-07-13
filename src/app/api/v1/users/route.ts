@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const status = searchParams.get('status')
   const search = searchParams.get('search')
 
-  const where: any = {}
+  const where: Record<string, unknown> = {}
   if (departmentId) where.departmentId = departmentId
   if (status) where.status = status
   if (search) where.OR = [{ name: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }]

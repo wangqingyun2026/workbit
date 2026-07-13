@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   const search = searchParams.get('search')
   const fields = searchParams.get('fields')
 
-  const where: any = {}
+  const where: Record<string, unknown> = {}
   if (projectId) where.projectId = projectId
   if (status) where.status = status
   if (assigneeId) where.assigneeId = assigneeId

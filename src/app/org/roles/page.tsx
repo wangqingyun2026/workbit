@@ -11,6 +11,7 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export default function RolesPage() {
   const [roles, setRoles] = useState<any[]>([])
@@ -25,6 +26,8 @@ export default function RolesPage() {
   const [newCode, setNewCode] = useState('')
   const [createLoading, setCreateLoading] = useState(false)
   const [createError, setCreateError] = useState('')
+
+  const [deleteRoleId, setDeleteRoleId] = useState<string | null>(null)
 
   // Permission editing
 
@@ -78,9 +81,10 @@ export default function RolesPage() {
     setCreateLoading(false)
   }
 
-  async function handleDelete(roleId: string) {
-    if (!confirm('确定删除此角色？')) return
-    await fetch(`/api/v1/roles/${roleId}`, { method: 'DELETE' })
+  async function handleDelete() {
+    if (!deleteRoleId) return
+    await fetch(`/api/v1/roles/${deleteRoleId}`, { method: 'DELETE' })
+    setDeleteRoleId(null)
     loadRoles()
   }
 
@@ -207,7 +211,7 @@ export default function RolesPage() {
               </div>
               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button
-                  onClick={() => handleDelete(role.id)}
+                  onClick={() => setDeleteRoleId(role.id)}
                   className="p-1.5 text-[#475569] hover:text-red-400 transition-colors rounded"
                 >
                   <Trash2 size={14} />
@@ -307,6 +311,16 @@ export default function RolesPage() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!deleteRoleId}
+        title="删除角色"
+        description="确定删除此角色？"
+        confirmLabel="确认删除"
+        variant="danger"
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteRoleId(null)}
+      />
     </div>
   )
 }

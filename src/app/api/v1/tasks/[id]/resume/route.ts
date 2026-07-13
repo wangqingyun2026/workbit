@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { TaskStatus } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, unauthorized, badRequest, notFound, forbidden, conflict } from '@/lib/api-response'
@@ -19,14 +20,14 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const isOwner = task.project.ownerId === user.id
   if (!isAssignee && !isOwner) return forbidden('Only task assignee or project owner can resume')
 
-  if (!canTransition(task.status, 'in_progress')) {
+  if (!canTransition(task.status, TaskStatus.in_progress)) {
     return badRequest(`Cannot resume task in status: ${task.status}`)
   }
 
   // Optimistic lock: only update if status hasn't changed
   const updated = await prisma.task.updateMany({
     where: { id: params.id, status: task.status },
-    data: { status: 'in_progress', pausedAt: null, pauseReason: null },
+    data: { status: TaskStatus.in_progress, pausedAt: null, pauseReason: null },
   })
 
   if (updated.count === 0) {

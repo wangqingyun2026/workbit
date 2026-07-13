@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { ProjectStatus, TaskStatus } from '@prisma/client'
+import { ProjectStatus, TaskStatus, NotificationType } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { requirePermission } from '@/lib/permissions'
@@ -12,7 +12,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const denied = await requirePermission(user.id, 'project:archive')
   if (denied) return denied
 
-  let body: any
+  let body: { reason?: string }
   try {
     body = await req.json()
   } catch {
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const activeTasks = await prisma.task.findMany({
     where: {
       projectId: params.id,
-      status: { notIn: ['completed', 'cancelled'] as TaskStatus[] },
+      status: { notIn: [TaskStatus.completed, TaskStatus.cancelled] },
     },
     select: { id: true, status: true },
   })
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
           prisma.task.updateMany({
             where: { id: { in: taskIds } },
             data: {
-              status: 'cancelled',
+              status: TaskStatus.cancelled,
               cancelReason: '项目已取消',
               cancelledAt: now,
             },
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       prisma.notification.create({
         data: {
           userId: m.userId,
-          type: 'task_cancelled',
+          type: NotificationType.task_cancelled,
           title: '项目已取消',
           content: `项目「${project.name}」已被取消，原因：${reason.trim()}`,
         },

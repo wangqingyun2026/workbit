@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1')
   const pageSize = Math.min(parseInt(searchParams.get('pageSize') || '20'), 100)
   const status = searchParams.get('status')
-  const where: any = { assigneeId: user.id }
+  const where: Record<string, unknown> = { assigneeId: user.id }
   if (status) where.status = status
 
   const [tasks, total] = await Promise.all([

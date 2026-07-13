@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   const pageSize = Math.min(parseInt(searchParams.get('pageSize') || '20'), 100)
   const unreadOnly = searchParams.get('unread') === 'true'
 
-  const where: any = { userId: user.id }
+  const where: Record<string, unknown> = { userId: user.id }
   if (unreadOnly) where.isRead = false
 
   const [notifications, total] = await Promise.all([
