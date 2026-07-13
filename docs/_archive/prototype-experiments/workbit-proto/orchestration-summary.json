@@ -1,0 +1,73 @@
+{
+  "project": {
+    "name": "Workbit 交互原型",
+    "path": "e:\\workspace_BSN\\A_01_aiCoding\\Workbit\\workbit-proto",
+    "operation": "create",
+    "deviceType": "desktop",
+    "language": "zh-CN",
+    "dashboardMode": false,
+    "replicationMode": null,
+    "sourceUrl": null,
+    "visualSpecExcerpt": null,
+    "styleDefinitionBrief": "内部项目任务管理系统、Industrial Serenity深色主题、蓝紫单强调色#6366f1、Linear式信息密度+Notion式层次留白、专业克制企业级工具感",
+    "designRead": "B2B internal task management / company-wide all roles / Industrial Serenity calm restrained / high density / avoid generic SaaS admin AI glow card walls",
+    "designDials": {
+      "layoutVariance": 2,
+      "motionIntensity": 2,
+      "visualDensity": 4
+    },
+    "styleContinuityAnchors": {
+      "colorSystem": null,
+      "shapeSystem": null,
+      "typographySystem": null,
+      "spacingSystem": null,
+      "componentLanguage": null,
+      "surfaceAndDepth": null,
+      "imageryAndIconography": null,
+      "interactionTone": null
+    },
+    "specsConstraints": null,
+    "sharedProjectShellContract": {
+      "navigationShell": "侧边栏240px固定+顶栏56px；侧边栏分组：主工作区(工作台/我的任务/日历)、协作(项目/待我审批/通知)、复盘(个人效率/项目统计)、治理(组织架构/用户/角色权限)。当前角色=项目负责人，登录用户=张明(Zhang Ming)",
+      "primaryColorSystem": "单一品牌色#6366f1(Indigo)，无seconday/accent。业务状态色遵循设计规范§2.3+PRD§6.4",
+      "typographySystem": "正文Inter+PingFangSC+MicrosoftYaHei，等宽JetBrainsMono。字阶：12/13/14/16/18/20/24/30px，字重400/500/600/700",
+      "radiusScale": "6/8/12/16/9999px。卡片12px，按钮8px，标签6px",
+      "surfaceDepthModel": "静态卡片/表面使用border为主，shadow仅用于浮动层(modal/drawer/dropdown)。深色主题shadow: sm 0-1-2/rgba(0,0,0,.3), md 0-4-12/.35, lg 0-8-24/.45",
+      "ctaStyle": "主按钮accent实底白色文字，次按钮透明底border，ghost无色。sm 28px, md 36px, lg 44px",
+      "alignmentRules": "12列栅格，基准4px，间距阶梯4/8/12/16/20/24/32px。内容最大宽1280px，页面左右留白24px"
+    },
+    "generationTree": {
+      "root": {
+        "nodeId": "gen-project-shell",
+        "kind": "project-shell",
+        "pageIds": ["page-dashboard","page-projects","page-project-board","page-task-detail","page-approvals","page-new-project","page-approval-status"],
+        "output": "partials/project-shell.html",
+        "sharedRegions": ["sidebar","topbar"],
+        "privateRegions": [],
+        "mutableSlots": ["activeNavItem","pageTitle"],
+        "status": "generated",
+        "children": []
+      }
+    }
+  },
+  "designSource": {
+    "operatingMode": "free-explore",
+    "libraryIdentity": null,
+    "brandCSSPath": "colors_and_type.css",
+    "styleConstraints": {
+      "radiusMax": 16,
+      "staticShadowAlphaMax": 0.05
+    },
+    "themeMode": "dark"
+  },
+  "pages": [
+    {"nodeId":"page-login","title":"登录","htmlSrc":"pages/login.html","pageIndex":1,"pageType":"task-driven","isStandalone":true,"keyContent":"邮箱密码登录表单","keyFeatures":"表单校验、错误提示、loading状态"},
+    {"nodeId":"page-dashboard","title":"工作台","htmlSrc":"pages/dashboard.html","pageIndex":2,"pageType":"information-dense","isStandalone":false,"keyContent":"统计卡+任务Tab+审批队列+团队动态","keyFeatures":"四统计卡、三个状态Tab切换、待审批预览、组织架构数据过滤"},
+    {"nodeId":"page-projects","title":"项目列表","htmlSrc":"pages/projects.html","pageIndex":3,"pageType":"information-dense","isStandalone":false,"keyContent":"筛选栏+项目卡片网格","keyFeatures":"状态筛选、产品线筛选、关键词搜索、归档切换、分页"},
+    {"nodeId":"page-project-board","title":"项目看板","htmlSrc":"pages/project-board.html","pageIndex":4,"pageType":"information-dense","isStandalone":false,"keyContent":"多列看板任务卡片","keyFeatures":"8列状态列、拖拽流转、任务卡片含优先级/负责人/截止日、逾期红色标记"},
+    {"nodeId":"page-task-detail","title":"任务详情","htmlSrc":"pages/task-detail.html","pageIndex":5,"pageType":"task-driven","isStandalone":false,"keyContent":"任务信息+状态流转+操作区","keyFeatures":"信息区+Tab(进度/子任务/审核记录)、状态流转按钮(通过/驳回/重启/取消)、抽屉式编辑"},
+    {"nodeId":"page-approvals","title":"审批中心","htmlSrc":"pages/approvals.html","pageIndex":6,"pageType":"information-dense","isStandalone":false,"keyContent":"项目立项+任务审核聚合列表","keyFeatures":"类型Tab(全部/项目立项/任务审核)、三级审批链进度条、通过/驳回操作、非当前级只读"},
+    {"nodeId":"page-new-project","title":"新建项目","htmlSrc":"pages/new-project.html","pageIndex":7,"pageType":"task-driven","isStandalone":false,"keyContent":"新建项目表单+审批链预览","keyFeatures":"表单校验、三级审批链展示、最高负责人免审提示、提交后跳转审批状态页"},
+    {"nodeId":"page-approval-status","title":"审批状态","htmlSrc":"pages/approval-status.html","pageIndex":8,"pageType":"task-driven","isStandalone":false,"keyContent":"三级审批进度+审批状态卡片","keyFeatures":"审批进度可视化、当前级审批人信息、每级通过/驳回状态、驳回原因展示"}
+  ]
+}

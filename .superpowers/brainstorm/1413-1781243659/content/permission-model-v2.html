@@ -1,4 +1,4 @@
-<h2>权限模型 v2</h2>
+<h2>权限模型 v3</h2>
 <p class="subtitle">RBAC 角色 + 组织架构数据权限 + 项目级权限，三层叠加</p>
 
 <div class="section">
@@ -11,13 +11,16 @@
       <p style="color:#64748b;font-size:13px;text-align:center">决定"能不能做这个操作"</p>
       <div style="background:#fff;padding:12px;border-radius:6px;margin-top:12px;font-size:13px">
         <table style="width:100%">
-          <tr><td style="padding:4px 0;font-weight:bold">系统管理员</td><td>全部功能</td></tr>
-          <tr><td style="padding:4px 0;font-weight:bold">部门负责人</td><td>创建项目、分配人员、查看部门数据、<span style="color:#d97706;font-weight:bold">跨层级指派任务</span></td></tr>
-          <tr><td style="padding:4px 0;font-weight:bold">项目负责人</td><td>管理项目成员、配置审核人</td></tr>
-          <tr><td style="padding:4px 0;font-weight:bold">组长</td><td>审核任务、指派任务（组内）</td></tr>
-          <tr><td style="padding:4px 0;font-weight:bold">普通成员</td><td>创建/认领/执行任务</td></tr>
+          <tr><td style="padding:4px 0;font-weight:bold">公司最高负责人<br><span style="font-weight:normal;font-size:11px;color:#64748b">company_head</span></td><td style="vertical-align:top">全权限（22 权限码），超管——三级审批链 L3 终审人（链内角色）；审批链全级缺失时阻断创建返回 400，不自动兜底（PRD §FR-PROJ-013）</td></tr>
+          <tr><td style="padding:4px 0;font-weight:bold">系统管理员<br><span style="font-weight:normal;font-size:11px;color:#64748b">system_admin</span></td><td style="vertical-align:top">运维子集（13 权限码），限系统配置/用户管理/日志查询；<strong>无业务写权限</strong>，不兜底审批</td></tr>
+          <tr><td style="padding:4px 0;font-weight:bold">部门负责人<br><span style="font-weight:normal;font-size:11px;color:#64748b">dept_leader</span></td><td style="vertical-align:top">创建项目、分配人员、查看部门数据、<span style="color:#d97706;font-weight:bold">跨层级指派任务</span>、管理下级部门</td></tr>
+          <tr><td style="padding:4px 0;font-weight:bold">项目负责人<br><span style="font-weight:normal;font-size:11px;color:#64748b">project_owner</span></td><td style="vertical-align:top">管理项目成员、配置审核人、编辑项目信息</td></tr>
+          <tr><td style="padding:4px 0;font-weight:bold">普通成员<br><span style="font-weight:normal;font-size:11px;color:#64748b">member</span></td><td style="vertical-align:top">创建/认领/执行任务</td></tr>
         </table>
-        <div style="background:#fef3c7;padding:8px;border-radius:4px;margin-top:8px;font-size:12px;color:#92400e">
+        <div style="background:#dcfce7;padding:8px;border-radius:4px;margin-top:8px;font-size:12px;color:#166534">
+          ⚡ system_admin 不等于超管——仅运维子集。company_head 才是超管角色，持全部 22 权限码自然放行
+        </div>
+        <div style="background:#fef3c7;padding:8px;border-radius:4px;margin-top:6px;font-size:12px;color:#92400e">
           ⚡ 上级领导跨层级指派：部门负责人可将任务直接指派给组织架构树下任意层级的下级人员，不受直属汇报链限制
         </div>
       </div>
@@ -29,11 +32,12 @@
       <p style="color:#64748b;font-size:13px;text-align:center">决定"能看到哪些数据"</p>
       <div style="background:#fff;padding:12px;border-radius:6px;margin-top:12px;font-size:13px">
         <p style="font-weight:bold">核心规则：上级可见下级</p>
+        <p style="color:#64748b">公司最高负责人 / 系统管理员 → 全局可见所有数据</p>
         <p style="color:#64748b">部门负责人 → 可见本部门及所有下级部门的数据</p>
-        <p style="color:#64748b">组长 → 可见组内成员数据</p>
         <p style="color:#64748b">上级管理者 → 按组织架构树向下穿透，可查看所有下级数据</p>
+        <p style="color:#64748b">普通成员 → 可见本人所属项目内的全部任务（项目组内互相可见）</p>
         <div style="background:#fef3c7;padding:8px;border-radius:4px;margin-top:8px;font-size:12px;color:#92400e">
-          实现：查询时通过 Department.path 物化路径做前缀匹配，确定数据范围
+          实现：查询时通过 Department.path 物化路径做前缀匹配，确定数据范围。任务列表通过 buildTaskScopeFilter 叠加 scope filter
         </div>
       </div>
     </div>
@@ -45,9 +49,11 @@
       <div style="background:#fff;padding:12px;border-radius:6px;margin-top:12px;font-size:13px">
         <table style="width:100%">
           <tr><td style="padding:4px 0;font-weight:bold">Owner</td><td>编辑项目、删除项目、管理成员、配置审核人</td></tr>
-          <tr><td style="padding:4px 0;font-weight:bold">Manager</td><td>编辑项目、管理成员、查看所有任务</td></tr>
           <tr><td style="padding:4px 0;font-weight:bold">Member</td><td>创建任务、查看项目任务（受数据权限限制）</td></tr>
         </table>
+        <div style="background:#dcfce7;padding:8px;border-radius:4px;margin-top:8px;font-size:12px;color:#166534">
+          ProjectMemberRole 仅 2 值：owner / member。已去掉 manager，简化项目级角色
+        </div>
       </div>
     </div>
 
@@ -74,7 +80,8 @@
       <span style="background:#22c55e;padding:4px 12px;border-radius:12px;color:#fff">返回</span>
     </div>
     <div style="margin-top:12px;padding:12px;background:#0f172a;border-radius:6px;font-size:12px;color:#94a3b8">
-      注意：①② 是门禁检查（不通过直接拒绝），③ 是查询过滤（不拒绝请求，但限定数据可见范围）
+      注意：①② 是门禁检查（不通过直接拒绝），③ 是查询过滤（不拒绝请求，但限定数据可见范围）<br>
+      <span style="color:#f87171">重要：system_admin 不兜底业务审批——若审核人链路为空（未配置 reviewerId 且无组织架构上级），直接返回 400 阻断创建，不 fallback 到 system_admin</span>
     </div>
   </div>
 </div>
@@ -83,13 +90,130 @@
   <h3>跨层级指派场景</h3>
   <div style="background:#f8fafc;padding:16px;border-radius:10px;font-size:14px">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-      <span style="background:#1e293b;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px">事业部负责人</span>
+      <span style="background:#1e293b;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px">部门负责人</span>
       <span style="color:#94a3b8">──跨层级指派──▶</span>
-      <span style="background:#dbeafe;padding:6px 14px;border-radius:20px;font-size:13px">三组组员 A</span>
+      <span style="background:#dbeafe;padding:6px 14px;border-radius:20px;font-size:13px">下级部门成员 A</span>
     </div>
     <p style="color:#64748b;font-size:13px">
-      事业部负责人与组员 A 中间隔了两层（部门经理 → 组长），但拥有"跨层级指派"功能权限，且组织架构数据权限覆盖到组员 A，因此可以直接指派。
-      组员 A 的任务仍由直属组长审核（审核人默认规则不变）。
+      部门负责人与下级部门成员 A 中间可能隔多层（子部门），但部门负责人拥有"跨层级指派"功能权限，且组织架构数据权限按 Department.path 前缀匹配覆盖到下级部门成员 A，因此可以直接指派。
+      下级部门成员 A 的任务由直属上级审核（审核人默认规则不变——取组织架构直属上级）。
     </p>
+    <div style="background:#e0f2fe;padding:10px;border-radius:6px;margin-top:12px;font-size:12px;color:#0c4a6e">
+      <strong>assignee 校验逻辑：</strong>canAssignTo(assigner, assignee) → 检查 assigner 的 Department.path 是否为 assignee 的 Department.path 的前缀（含自身），且 assigner 拥有对应功能权限
+    </div>
   </div>
+</div>
+
+<div class="section">
+  <h3>项目负责人转让（FR-PROJ-014）</h3>
+  <div style="background:#f8fafc;padding:16px;border-radius:10px;font-size:14px">
+    <p style="color:#64748b;font-size:13px;margin-bottom:12px">
+      项目负责人（owner）转让权限规则：
+    </p>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <tr style="background:#f8fafc">
+        <th style="padding:10px;text-align:left;width:180px">角色</th>
+        <th style="padding:10px;text-align:left">转让权限</th>
+      </tr>
+      <tr>
+        <td style="padding:8px 10px;font-weight:bold">当前项目负责人 (owner)</td>
+        <td style="padding:8px 10px"><span style="color:#166534">✓ 可转让</span>——仅当前项目的 owner 可将负责人转让给其他成员</td>
+      </tr>
+      <tr style="background:#f8fafc">
+        <td style="padding:8px 10px;font-weight:bold">company_head</td>
+        <td style="padding:8px 10px"><span style="color:#166534">✓ 覆盖放行</span>——持全量 22 权限码，所有权语义覆盖</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 10px;font-weight:bold">dept_leader</td>
+        <td style="padding:8px 10px"><span style="color:#991b1b">✗ 无此权限</span>——部门负责人不可转让他人项目的负责人</td>
+      </tr>
+    </table>
+    <div style="background:#fef3c7;padding:8px;border-radius:4px;margin-top:8px;font-size:12px;color:#92400e">
+      ⚡ 转让后原 owner 自动降级为 member，新 owner 即刻获得项目管理权限。FR-PROJ-009（修改成员角色）已删除——角色变更统一走 FR-PROJ-014 转让
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>角色权限速查</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    <tr style="background:#f8fafc">
+      <th style="padding:10px;text-align:left">角色</th>
+      <th style="padding:10px;text-align:left">code</th>
+      <th style="padding:10px;text-align:left">权限码数量</th>
+      <th style="padding:10px;text-align:left">核心能力</th>
+      <th style="padding:10px;text-align:left">说明</th>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px;font-weight:bold">公司最高负责人</td>
+      <td style="padding:8px 10px"><code>company_head</code></td>
+      <td style="padding:8px 10px">22</td>
+      <td style="padding:8px 10px">全部写操作 + 三级审批终审</td>
+      <td style="padding:8px 10px">超管，三级审批链 L3 终审人（链内角色）；审批链全级缺失时阻断创建返回 400，不自动兜底（PRD §FR-PROJ-013）</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px;font-weight:bold">系统管理员</td>
+      <td style="padding:8px 10px"><code>system_admin</code></td>
+      <td style="padding:8px 10px">13</td>
+      <td style="padding:8px 10px">用户管理、系统配置、日志查询</td>
+      <td style="padding:8px 10px">运维子集，<strong>无业务写权限</strong>，不兜底审批</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px;font-weight:bold">部门负责人</td>
+      <td style="padding:8px 10px"><code>dept_leader</code></td>
+      <td style="padding:8px 10px">~15</td>
+      <td style="padding:8px 10px">项目创建、人员管理、跨层级指派、本部门及下级数据可见</td>
+      <td style="padding:8px 10px">项目审批 level 1（直属部门负责人）</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px;font-weight:bold">项目负责人</td>
+      <td style="padding:8px 10px"><code>project_owner</code></td>
+      <td style="padding:8px 10px">~8</td>
+      <td style="padding:8px 10px">项目编辑、成员管理、审核人配置</td>
+      <td style="padding:8px 10px">仅限所属项目</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px;font-weight:bold">普通成员</td>
+      <td style="padding:8px 10px"><code>member</code></td>
+      <td style="padding:8px 10px">~5</td>
+      <td style="padding:8px 10px">任务创建/认领/执行</td>
+      <td style="padding:8px 10px">基础权限</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>v2 → v3 变更说明</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    <tr style="background:#f8fafc">
+      <th style="padding:10px;text-align:left;width:120px">变更项</th>
+      <th style="padding:10px;text-align:left">v2</th>
+      <th style="padding:10px;text-align:left">v3</th>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px;font-weight:bold">角色列表</td>
+      <td style="padding:8px 10px">系统管理员 / 部门负责人 / 项目负责人 / <span style="color:#991b1b">组长 (team_leader)</span> / 普通成员</td>
+      <td style="padding:8px 10px"><span style="color:#166534">公司最高负责人 (company_head)</span> / 系统管理员 (system_admin) / 部门负责人 (dept_leader) / 项目负责人 (project_owner) / 普通成员 (member)</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px;font-weight:bold">超管角色</td>
+      <td style="padding:8px 10px">system_admin 被视为"全部功能"</td>
+      <td style="padding:8px 10px"><span style="color:#166534">company_head = 超管（22 全权限码）</span>；system_admin = 运维子集（13 码），<strong>不含业务写权限</strong></td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px;font-weight:bold">项目级角色</td>
+      <td style="padding:8px 10px">Owner / <span style="color:#991b1b">Manager</span> / Member（3 值）</td>
+      <td style="padding:8px 10px"><span style="color:#166534">Owner / Member（2 值）</span>，去掉 Manager</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px;font-weight:bold">审批兜底</td>
+      <td style="padding:8px 10px">未明确</td>
+      <td style="padding:8px 10px"><span style="color:#166534">system_admin 不兜底业务审批</span>；审核人链路为空则返回 400 阻断创建</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px;font-weight:bold">数据权限</td>
+      <td style="padding:8px 10px">组长 → 可见组内成员</td>
+      <td style="padding:8px 10px"><span style="color:#166534">去掉组长层级</span>；普通成员可见本人所属项目内全部任务（项目组内互相可见）</td>
+    </tr>
+  </table>
 </div>

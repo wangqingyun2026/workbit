@@ -1,0 +1,189 @@
+{
+  "root": {
+    "nodeId": "gen-project-shell",
+    "kind": "project-shell",
+    "pageIds": [
+      "page-login",
+      "page-dashboard",
+      "page-projects",
+      "page-project-create",
+      "page-project-create-submitted",
+      "page-approvals",
+      "page-project-board",
+      "page-task-detail"
+    ],
+    "output": "partials/project-shell.html",
+    "sharedRegions": [
+      "sidebar",
+      "topbar",
+      "application frame",
+      "dark token hierarchy"
+    ],
+    "privateRegions": [],
+    "mutableSlots": [
+      "activeNavItem",
+      "pageTitle",
+      "pageSummary"
+    ],
+    "status": "generated",
+    "children": [
+      {
+        "nodeId": "gen-page-login",
+        "kind": "page-leaf",
+        "pageIds": [
+          "page-login"
+        ],
+        "output": "pages/login.html",
+        "sharedRegions": [],
+        "privateRegions": [
+          "brand story panel",
+          "login form card"
+        ],
+        "mutableSlots": [],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-dashboard",
+        "kind": "page-leaf",
+        "pageIds": [
+          "page-dashboard"
+        ],
+        "output": "pages/dashboard.html",
+        "sharedRegions": [],
+        "privateRegions": [
+          "stats overview",
+          "my tasks tabs",
+          "review queue",
+          "team activity"
+        ],
+        "mutableSlots": [
+          "activeNavItem",
+          "pageTitle"
+        ],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-projects",
+        "kind": "page-leaf",
+        "pageIds": [
+          "page-projects"
+        ],
+        "output": "pages/projects.html",
+        "sharedRegions": [],
+        "privateRegions": [
+          "filter toolbar",
+          "project card grid",
+          "quick preview modal"
+        ],
+        "mutableSlots": [
+          "activeNavItem",
+          "pageTitle"
+        ],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-project-create",
+        "kind": "page-leaf",
+        "pageIds": [
+          "page-project-create"
+        ],
+        "output": "pages/project-create.html",
+        "sharedRegions": [],
+        "privateRegions": [
+          "project form",
+          "risk rules",
+          "submission summary"
+        ],
+        "mutableSlots": [
+          "pageTitle"
+        ],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-project-create-submitted",
+        "kind": "page-leaf",
+        "pageIds": [
+          "page-project-create-submitted"
+        ],
+        "output": "pages/project-create-submitted.html",
+        "sharedRegions": [],
+        "privateRegions": [
+          "approval chain progress",
+          "sla panel",
+          "submission snapshot"
+        ],
+        "mutableSlots": [
+          "pageTitle"
+        ],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-approvals",
+        "kind": "page-leaf",
+        "pageIds": [
+          "page-approvals"
+        ],
+        "output": "pages/approvals.html",
+        "sharedRegions": [],
+        "privateRegions": [
+          "approval tabs",
+          "mixed review queue",
+          "detail drawer",
+          "audit filter"
+        ],
+        "mutableSlots": [
+          "activeNavItem",
+          "pageTitle"
+        ],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-project-board",
+        "kind": "page-leaf",
+        "pageIds": [
+          "page-project-board"
+        ],
+        "output": "pages/project-board.html",
+        "sharedRegions": [],
+        "privateRegions": [
+          "project header",
+          "kanban columns",
+          "task drawer"
+        ],
+        "mutableSlots": [
+          "activeNavItem",
+          "pageTitle"
+        ],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-task-detail",
+        "kind": "page-leaf",
+        "pageIds": [
+          "page-task-detail"
+        ],
+        "output": "pages/task-detail.html",
+        "sharedRegions": [],
+        "privateRegions": [
+          "task metadata",
+          "status action rail",
+          "detail tabs",
+          "reassign modal"
+        ],
+        "mutableSlots": [
+          "activeNavItem",
+          "pageTitle"
+        ],
+        "status": "generated",
+        "children": []
+      }
+    ]
+  }
+}

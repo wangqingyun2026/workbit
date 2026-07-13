@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WRK-035 数据源接入层重构</title>
+    <style id="theme-vars">
+﻿/* ═══════════════════════════════════════════════════════
+   Workbit Design Tokens — Industrial Serenity
+   基于 workbit-design-spec.md v1.0
+   深色主题 · 高信息密度 · 蓝紫单强调色
+   ═══════════════════════════════════════════════════════ */
+
+/* ---------- CSS 变量：背景层级 ---------- */
+:root {
+  --bg-base: #0f1117;
+  --bg-sidebar: #0a0c12;
+  --bg-surface: #1a1d26;
+  --bg-raised: #232733;
+  --bg-hover: #222632;
+  --bg-overlay: rgba(0,0,0,0.6);
+  --bg-input: #15171e;
+
+  /* 文字 */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --text-disabled: #475569;
+  --text-inverse: #ffffff;
+
+  /* 强调色 */
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-active: #4338ca;
+  --accent-subtle: rgba(99,102,241,0.12);
+  --accent-2: #8b5cf6;
+
+  /* 语义色 */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --info: #3b82f6;
+
+  /* 边框 */
+  --border-default: #2a2f3a;
+  --border-strong: #3a4150;
+  --border-focus: #6366f1;
+  --divider: #22262f;
+
+  /* 业务状态色 (PRD §6.4) */
+  --task-pending-approval: #f59e0b;
+  --task-unplanned: #64748b;
+  --task-pending: #3b82f6;
+  --task-in-progress: #6366f1;
+  --task-paused: #f59e0b;
+  --task-in-review: #8b5cf6;
+  --task-completed: #22c55e;
+  --task-rejected: #ef4444;
+  --task-cancelled: #64748b;
+  --project-active: #22c55e;
+  --project-pending-approval: #f59e0b;
+  --project-completed: #3b82f6;
+  --project-cancelled: #64748b;
+  --project-rejected: #ef4444;
+  --project-archived: #475569;
+
+  --priority-urgent: #ef4444;
+  --priority-high: #f59e0b;
+  --priority-medium: #3b82f6;
+  --priority-low: #64748b;
+
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* 阴影 (深色主题) */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.35);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.45);
+
+  /* 间距基准 */
+  --space-unit: 4px;
+
+  /* 布局 */
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 64px;
+  --content-max: 1280px;
+  --topbar-height: 56px;
+  --kanban-col-width: 320px;
+  --drawer-width: 480px;
+
+  /* 过渡 */
+  --ease-out: cubic-bezier(0.16,1,0.3,1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+}
+
+/* ---------- 重置与基型 ---------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.571;
+  color: var(--text-primary);
+  background: var(--bg-base);
+  min-height: 100vh;
+}
+
+/* 等宽字体 */
+.mono, .time, .code, .id-cell {
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+}
+
+/* ---------- 字体尺寸 ---------- */
+.text-3xl { font-size: 30px; line-height: 38px; font-weight: 700; }
+.text-2xl { font-size: 24px; line-height: 32px; font-weight: 600; }
+.text-xl  { font-size: 20px; line-height: 28px; font-weight: 600; }
+.text-lg  { font-size: 18px; line-height: 28px; font-weight: 600; }
+.text-md  { font-size: 16px; line-height: 24px; font-weight: 500; }
+.text-base { font-size: 14px; line-height: 22px; font-weight: 400; }
+.text-sm  { font-size: 13px; line-height: 20px; font-weight: 400; }
+.text-xs  { font-size: 12px; line-height: 16px; font-weight: 400; }
+
+.font-regular { font-weight: 400; }
+.font-medium  { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold    { font-weight: 700; }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 尺寸 */
+.btn-sm { height: 28px; padding: 0 12px; font-size: 13px; }
+.btn-md { height: 36px; padding: 0 16px; font-size: 14px; }
+.btn-lg { height: 44px; padding: 0 20px; font-size: 16px; }
+
+/* 变体 */
+.btn-primary {
+  background: var(--accent);
+  color: var(--text-inverse);
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-primary:active { background: var(--accent-active); border-color: var(--accent-active); transform: scale(0.98); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+.btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn-secondary:active { border-color: var(--border-strong); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+}
+.btn-ghost:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--text-inverse);
+}
+.btn-danger:hover { background: var(--danger-hover); }
+.btn-danger:active { transform: scale(0.98); }
+
+/* 图标按钮 (正方形) */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+.btn-icon:hover { color: var(--text-primary); background: var(--bg-hover); }
+.btn-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-icon-sm { width: 28px; height: 28px; }
+.btn-icon-md { width: 36px; height: 36px; }
+.btn-icon-lg { width: 44px; height: 44px; }
+
+/* ---------- 输入控件 ---------- */
+.form-label {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.form-label .required { color: var(--danger); margin-left: 2px; }
+
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.571;
+  padding: 8px 12px;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.form-input::placeholder, .form-textarea::placeholder {
+  color: var(--text-tertiary);
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px rgba(99,102,241,0.4);
+}
+.form-input.error, .form-textarea.error, .form-select.error {
+  border-color: var(--danger);
+}
+.form-input:disabled, .form-textarea:disabled, .form-select:disabled {
+  background: var(--bg-input);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 32px;
+}
+
+.form-textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.form-error {
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.form-hint {
+  color: var(--text-tertiary);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.card-padded { padding: 20px; }
+.card-hoverable:hover { border-color: var(--border-strong); }
+
+/* ---------- 标签 Tag ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* ---------- 状态点 ---------- */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- 头像 ---------- */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex-shrink: 0;
+  user-select: none;
+}
+.avatar-xs  { width: 20px; height: 20px; font-size: 10px; }
+.avatar-sm  { width: 28px; height: 28px; font-size: 11px; }
+.avatar-md  { width: 36px; height: 36px; font-size: 14px; }
+
+.avatar-group {
+  display: flex;
+  align-items: center;
+}
+.avatar-group .avatar + .avatar { margin-left: -8px; }
+.avatar-overflow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  font-size: 11px;
+  flex-shrink: 0;
+  margin-left: -8px;
+}
+
+/* ---------- 表格 ---------- */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text-primary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.data-table tbody tr { height: 48px; }
+.data-table tbody tr:hover { background: var(--bg-hover); }
+.data-table tbody tr.selected { background: var(--accent-subtle); }
+.data-table.compact tbody tr { height: 36px; }
+
+/* ---------- 分页 ---------- */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 16px 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.pagination .page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+}
+.pagination .page-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.pagination .page-btn.active { background: var(--accent-subtle); color: var(--accent); }
+
+/* ---------- Tab ---------- */
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-bottom: 1px solid var(--border-default);
+}
+.tab-item {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+}
+.tab-item:hover { color: var(--text-primary); }
+.tab-item.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-item .badge {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+/* ---------- 模态 ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: var(--bg-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn var(--duration-slow) var(--ease-out);
+}
+.modal-panel {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 480px;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: modalIn var(--duration-slow) var(--ease-out);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 0;
+}
+.modal-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.modal-body { padding: 20px 24px; }
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 24px 20px;
+}
+
+/* ---------- 抽屉 ---------- */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: var(--bg-overlay);
+  animation: fadeIn var(--duration-slow) var(--ease-out);
+}
+.drawer-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--drawer-width);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+  animation: slideIn var(--duration-slow) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+}
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-default);
+}
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+.drawer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-default);
+}
+
+/* ---------- Toast ---------- */
+.toast-container {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-raised);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  border-left: 3px solid var(--accent);
+  font-size: 13px;
+  color: var(--text-primary);
+  min-width: 280px;
+  max-width: 400px;
+}
+.toast.success { border-left-color: var(--success); }
+.toast.warning { border-left-color: var(--warning); }
+.toast.error   { border-left-color: var(--danger); }
+.toast.info    { border-left-color: var(--info); }
+
+/* ---------- 导航骨架 ---------- */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: width var(--duration-base) var(--ease-out);
+}
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  height: var(--topbar-height);
+  border-bottom: 1px solid var(--divider);
+}
+.sidebar-logo { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+.sidebar-logo .accent { color: var(--accent); }
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+.sidebar-section { padding: 0 12px; }
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 16px 8px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  text-decoration: none;
+  margin-bottom: 2px;
+}
+.nav-item:hover { color: var(--text-primary); background: var(--bg-hover); }
+.nav-item.active { color: var(--text-primary); background: var(--accent-subtle); }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+}
+.nav-item .nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+.nav-item .nav-badge {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  color: white;
+  line-height: 16px;
+}
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid var(--divider);
+}
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  transition: margin-left var(--duration-base) var(--ease-out);
+}
+.topbar {
+  height: var(--topbar-height);
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.page-body {
+  padding: 24px;
+  max-width: var(--content-max);
+}
+
+/* ---------- 空状态 ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  text-align: center;
+}
+.empty-state-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: var(--text-tertiary);
+}
+.empty-state-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+.empty-state-desc { font-size: 13px; color: var(--text-tertiary); margin-bottom: 20px; max-width: 320px; }
+
+/* ---------- 骨架屏 ---------- */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-raised) 50%, var(--bg-surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+.skeleton-text { height: 14px; width: 100%; }
+.skeleton-title { height: 20px; width: 60%; }
+.skeleton-avatar { border-radius: 50%; }
+.skeleton-card { height: 120px; border-radius: var(--radius-lg); }
+
+/* ---------- 看板 ---------- */
+.kanban-wrap {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  min-height: calc(100vh - 160px);
+}
+.kanban-col {
+  flex: 0 0 var(--kanban-col-width);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 180px);
+}
+.kanban-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--divider);
+}
+.kanban-col-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.kanban-col-count {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  background: var(--bg-hover);
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+}
+.kanban-col-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kanban-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+.kanban-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.kanban-card-title { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; }
+.kanban-card-id { font-size: 11px; color: var(--text-tertiary); margin-bottom: 8px; }
+.kanban-card-footer { display: flex; align-items: center; justify-content: space-between; }
+.kanban-card-due { font-size: 11px; color: var(--text-tertiary); }
+.kanban-card-due.overdue { color: var(--danger); }
+
+/* ---------- 审批链进度条 ---------- */
+.approval-chain {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+.approval-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+}
+.approval-step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+.approval-step-line {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  z-index: 0;
+}
+.approval-step:last-child .approval-step-line { display: none; }
+.approval-step-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+  text-align: center;
+}
+.approval-step-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-top: 2px;
+  text-align: center;
+}
+
+/* ---------- 统计卡 ---------- */
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.stat-card-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-card-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.stat-card-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+/* ---------- 动画 ---------- */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* 工具类 */
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.gap-6 { gap: 24px; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-4 { margin-top: 16px; }
+.mt-6 { margin-top: 24px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+.ml-auto { margin-left: auto; }
+.p-4 { padding: 16px; }
+.p-5 { padding: 20px; }
+.py-2 { padding-top: 8px; padding-bottom: 8px; }
+.py-3 { padding-top: 12px; padding-bottom: 12px; }
+.px-4 { padding-left: 16px; padding-right: 16px; }
+.w-full { width: 100%; }
+.min-w-0 { min-width: 0; }
+.flex-1 { flex: 1; }
+.flex-shrink-0 { flex-shrink: 0; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.uppercase { text-transform: uppercase; }
+.relative { position: relative; }
+.hidden { display: none; }
+.overflow-auto { overflow: auto; }
+.overflow-hidden { overflow: hidden; }
+.select-none { user-select: none; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-input: var(--bg-input);
+    --color-sidebar: var(--bg-sidebar);
+  }
+  @layer base {
+    body { background: var(--bg-surface); color: var(--bg-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+<div class="toast-container" id="toast-container" style="display:none;"></div>
+<div id="state-in-progress"><main><div class="app-layout">
+<nav class="sidebar">
+<div class="sidebar-header"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span class="sidebar-logo">Workbit<span class="accent">.</span></span></div>
+<div class="sidebar-nav">
+<div class="sidebar-section"><div class="sidebar-section-title">主工作区</div>
+<a class="nav-item" data-dom-id="nav-dashboard" href="dashboard.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span>工作台</span></a>
+<a class="nav-item" data-dom-id="nav-tasks" href="dashboard.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span><span>我的任务</span></a>
+<a class="nav-item" data-dom-id="nav-calendar" href="dashboard.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span>日历</span></a></div>
+<div class="sidebar-section"><div class="sidebar-section-title">协作</div>
+<a class="nav-item active" data-dom-id="nav-projects" href="projects.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg></span><span>项目</span></a>
+<a class="nav-item" data-dom-id="nav-approvals" href="approvals.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span>待我审批</span><span class="nav-badge">3</span></a>
+<a class="nav-item" data-dom-id="nav-notifications" href="dashboard.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span><span>通知</span></a></div>
+<div class="sidebar-section"><div class="sidebar-section-title">复盘</div>
+<a class="nav-item" data-dom-id="nav-analytics-personal" href="dashboard.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span>个人效率</span></a>
+<a class="nav-item" data-dom-id="nav-analytics-project" href="dashboard.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/></svg></span><span>项目统计</span></a>
+<a class="nav-item" data-dom-id="nav-analytics-team" href="dashboard.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span><span>团队统计</span></a></div>
+<div class="sidebar-section"><div class="sidebar-section-title">治理</div>
+<a class="nav-item" data-dom-id="nav-org" href="dashboard.html"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span><span>组织架构</span></a></div>
+</div>
+<div class="sidebar-footer"><div class="flex items-center gap-3 p-4" style="color:var(--text-secondary);font-size:13px;"><div class="avatar avatar-sm" style="background:var(--accent);">张</div><span style="color:var(--text-primary);font-weight:500;">张明</span><span class="ml-auto" style="font-size:11px;color:var(--text-tertiary);">项目负责人</span></div></div>
+</nav>
+<div class="main-content">
+<header class="topbar">
+<div class="topbar-left"><div class="flex items-center gap-2 min-w-0">
+<a href="projects.html" style="color:var(--text-tertiary);font-size:13px;text-decoration:none;" class="truncate">项目</a>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" class="flex-shrink-0"><path d="m9 18 6-6-6-6"/></svg>
+<a href="project-board.html" style="color:var(--text-tertiary);font-size:13px;text-decoration:none;" class="truncate">数据看板重构</a>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" class="flex-shrink-0"><path d="m9 18 6-6-6-6"/></svg>
+<span class="mono truncate" style="color:var(--text-primary);font-size:13px;font-weight:500;">WRK-035</span></div></div>
+<div class="topbar-right">
+<button class="btn-icon btn-icon-md" data-dom-id="topbar-search" aria-label="搜索"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+<button class="btn-icon btn-icon-md" data-dom-id="topbar-notifications" aria-label="通知" style="position:relative;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span style="position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--danger);"></span></button>
+<div class="avatar avatar-sm" style="background:var(--accent);">张</div></div></header>
+<div class="page-body">
+<!-- ===== TASK HEADER ===== -->
+<div style="margin-bottom:24px;"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;"><div style="flex:1;min-width:0;">
+<div class="mono" style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px;">WRK-035</div>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+<h1 style="font-size:20px;font-weight:600;line-height:28px;color:var(--text-primary);text-wrap:balance;word-break:keep-all;overflow-wrap:break-word;" class="truncate">数据源接入层重构</h1>
+<span class="tag flex-shrink-0" style="background:rgba(99,102,241,0.12);color:var(--task-in-progress);"><span class="status-dot" style="background:var(--task-in-progress);"></span>进行中</span>
+<span class="tag flex-shrink-0" style="background:rgba(239,68,68,0.12);color:var(--priority-urgent);">紧急</span></div></div>
+<div class="flex items-center gap-2 flex-shrink-0">
+<button id="btn-watch" class="btn-icon btn-icon-sm" data-dom-id="btn-toggle-watch" style="color:var(--accent);" aria-label="已关注" title="取消关注" onclick="toggleWatch()"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6366f1" stroke="#6366f1" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+<span style="font-size:12px;color:var(--text-tertiary);">3 人关注</span></div></div></div>
+<!-- ===== DUAL COLUMN ===== -->
+<div style="display:flex;gap:24px;align-items:flex-start;" class="task-layout">
+<!-- LEFT 65% -->
+<div style="flex:0 0 65%;min-width:0;display:flex;flex-direction:column;gap:20px;" class="task-left">
+<!-- TASK INFO CARD -->
+<div class="card card-padded" data-dom-id="card-task-info">
+<div style="margin-bottom:16px;font-size:14px;line-height:1.7;color:var(--text-secondary);">重构现有数据源接入层架构，统一支持MySQL、PostgreSQL、MongoDB、ClickHouse等多数据源类型的标准化接入。需要支持连接池管理、查询优化、慢查询监控。预期将数据查询延迟降低40%。</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;margin-bottom:16px;">
+<div class="flex items-center" style="gap:8px;min-width:0;"><span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">项目</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">数据看板重构</span></div>
+<div class="flex items-center" style="gap:8px;min-width:0;"><span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">负责人</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">周杰</span></div>
+<div class="flex items-center" style="gap:8px;min-width:0;"><span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">审核人</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">张明（项目负责人）</span></div>
+<div class="flex items-center" style="gap:8px;min-width:0;"><span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">截止日</span><span class="mono truncate" style="font-size:13px;color:var(--danger);">2026-06-30</span><span class="tag flex-shrink-0" style="background:rgba(239,68,68,0.12);color:var(--danger);font-size:11px;padding:1px 6px;">逾期2天</span></div>
+<div class="flex items-center" style="gap:8px;min-width:0;"><span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">预估工时</span><span class="mono truncate" style="font-size:13px;color:var(--text-primary);">24h</span></div>
+<div class="flex items-center" style="gap:8px;min-width:0;"><span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">累计工时</span><span class="mono truncate" style="font-size:13px;color:var(--text-primary);">18h</span></div>
+<div class="flex items-center" style="gap:8px;min-width:0;"><span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">剩余</span><span class="mono truncate" style="font-size:13px;color:var(--accent);">6h</span></div>
+<div class="flex items-center" style="gap:8px;min-width:0;"><span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">创建时间</span><span class="mono truncate" style="font-size:13px;color:var(--text-primary);">2026-06-10</span></div></div>
+<div style="border-top:1px solid var(--divider);margin-bottom:14px;"></div>
+<div class="flex items-center gap-2" style="margin-bottom:16px;flex-wrap:nowrap;overflow-x:auto;"><span class="tag" style="background:var(--bg-hover);color:var(--text-secondary);white-space:nowrap;flex-shrink:0;">前端</span><span class="tag" style="background:var(--bg-hover);color:var(--text-secondary);white-space:nowrap;flex-shrink:0;">数据可视化</span></div>
+<div><div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px;">子任务清单</div>
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-3" style="padding:8px 12px;background:var(--bg-hover);border-radius:var(--radius-md);"><span style="font-size:12px;color:var(--success);flex-shrink:0;">&#10003;</span><span class="mono truncate" style="font-size:12px;color:var(--text-tertiary);">WRK-035-1</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">MySQL连接器适配</span><span class="tag flex-shrink-0 ml-auto" style="background:rgba(34,197,94,0.12);color:var(--success);font-size:11px;">已完成</span></div>
+<div class="flex items-center gap-3" style="padding:8px 12px;background:var(--bg-hover);border-radius:var(--radius-md);"><span style="width:12px;height:12px;border-radius:50%;border:2px solid var(--task-in-progress);flex-shrink-0;"></span><span class="mono truncate" style="font-size:12px;color:var(--text-tertiary);">WRK-035-2</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">PostgreSQL连接器</span><span class="tag flex-shrink-0 ml-auto" style="background:rgba(99,102,241,0.12);color:var(--task-in-progress);font-size:11px;">进行中</span></div>
+<div class="flex items-center gap-3" style="padding:8px 12px;background:var(--bg-hover);border-radius:var(--radius-md);"><span style="width:12px;height:12px;border-radius:50%;border:2px solid var(--text-tertiary);flex-shrink-0;"></span><span class="mono truncate" style="font-size:12px;color:var(--text-tertiary);">WRK-035-3</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">ClickHouse连接器</span><span class="tag flex-shrink-0 ml-auto" style="background:var(--bg-hover);color:var(--text-tertiary);font-size:11px;">待处理</span></div></div></div></div>
+<!-- TAB CARD -->
+<div class="card" data-dom-id="card-task-tabs">
+<div class="tab-bar"><div class="tab-item active" data-dom-id="tab-progress" data-tab-key="progress" onclick="switchTab('progress')">进度记录<span class="badge">5</span></div><div class="tab-item" data-dom-id="tab-subtasks" data-tab-key="subtasks" onclick="switchTab('subtasks')">子任务<span class="badge">3</span></div><div class="tab-item" data-dom-id="tab-audit" data-tab-key="audit" onclick="switchTab('audit')">审核记录<span class="badge">1</span></div></div>
+<div id="panel-progress" class="card-padded"><div class="timeline-list">
+<div class="timeline-item"><div class="timeline-dot" style="background:var(--accent);"></div><div class="timeline-content"><div class="flex items-center justify-between" style="margin-bottom:4px;"><div class="flex items-center gap-2 min-w-0"><span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">2026-06-28 14:30</span><span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;flex-shrink-0;">周杰</span></div><span class="mono flex-shrink-0" style="font-size:12px;color:var(--accent);background:rgba(99,102,241,0.08);padding:1px 8px;border-radius:var(--radius-sm);">工时 +3h</span></div><div style="font-size:13px;color:var(--text-primary);margin-bottom:4px;">提交了进度更新: "完成ClickHouse连接池配置，测试通过"</div><div style="font-size:12px;color:var(--text-tertiary);">累计工时: <span class="mono" style="color:var(--text-secondary);">18h</span></div></div></div>
+<div class="timeline-item"><div class="timeline-dot" style="background:var(--accent);"></div><div class="timeline-content"><div class="flex items-center justify-between" style="margin-bottom:4px;"><div class="flex items-center gap-2 min-w-0"><span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">2026-06-25 10:15</span><span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;flex-shrink-0;">周杰</span></div><span class="mono flex-shrink-0" style="font-size:12px;color:var(--accent);background:rgba(99,102,241,0.08);padding:1px 8px;border-radius:var(--radius-sm);">工时 +5h</span></div><div style="font-size:13px;color:var(--text-primary);">提交了进度更新: "PostgreSQL分区查询优化完成"</div></div></div>
+<div class="timeline-item"><div class="timeline-dot" style="background:var(--info);"></div><div class="timeline-content"><div class="flex items-center gap-2" style="margin-bottom:4px;"><span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;">2026-06-20 16:00</span><span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">周杰</span></div><div style="font-size:13px;color:var(--text-primary);">开始执行任务</div><div style="font-size:12px;color:var(--text-tertiary);">状态: 待处理 → 进行中</div></div></div>
+<div class="timeline-item"><div class="timeline-dot" style="background:var(--success);"></div><div class="timeline-content"><div class="flex items-center gap-2" style="margin-bottom:4px;"><span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;">2026-06-15 09:00</span><span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">张明</span></div><div style="font-size:13px;color:var(--text-primary);">审核通过</div><div style="font-size:12px;color:var(--text-tertiary);">状态: 待审核 → 待处理（审核人通过非项目负责人创建）</div></div></div>
+<div class="timeline-item" style="padding-bottom:0;"><div class="timeline-dot" style="background:var(--warning);"></div><div class="timeline-content"><div class="flex items-center gap-2" style="margin-bottom:4px;"><span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;">2026-06-12 11:00</span><span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">赵敏</span></div><div style="font-size:13px;color:var(--text-primary);">创建并指派给周杰</div><div style="font-size:12px;color:var(--text-tertiary);">状态: 待审核（非项目负责人创建需审核）</div></div></div></div>
+<div style="padding-top:16px;border-top:1px solid var(--divider);margin-top:4px;"><button class="btn btn-secondary btn-sm" data-dom-id="btn-record-progress" onclick="recordProgress()">记录进度</button></div></div>
+<div id="panel-subtasks" class="card-padded hidden"><div class="flex flex-col gap-2">
+<div class="flex items-center justify-between" style="padding:10px 12px;background:var(--bg-hover);border-radius:var(--radius-md);"><div class="flex items-center gap-3 min-w-0"><span style="font-size:12px;color:var(--success);flex-shrink-0;">&#10003;</span><span class="mono" style="font-size:12px;color:var(--text-tertiary);">WRK-035-1</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">MySQL连接器适配</span></div><span class="tag flex-shrink-0" style="background:rgba(34,197,94,0.12);color:var(--success);font-size:11px;">已完成</span></div>
+<div class="flex items-center justify-between" style="padding:10px 12px;background:var(--bg-hover);border-radius:var(--radius-md);"><div class="flex items-center gap-3 min-w-0"><span class="status-dot flex-shrink-0" style="background:var(--task-in-progress);"></span><span class="mono" style="font-size:12px;color:var(--text-tertiary);">WRK-035-2</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">PostgreSQL连接器</span></div><span class="tag flex-shrink-0" style="background:rgba(99,102,241,0.12);color:var(--task-in-progress);font-size:11px;">进行中</span></div>
+<div class="flex items-center justify-between" style="padding:10px 12px;background:var(--bg-hover);border-radius:var(--radius-md);"><div class="flex items-center gap-3 min-w-0"><span style="width:8px;height:8px;border-radius:50%;border:2px solid var(--text-tertiary);flex-shrink-0;"></span><span class="mono" style="font-size:12px;color:var(--text-tertiary);">WRK-035-3</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">ClickHouse连接器</span></div><span class="tag flex-shrink-0" style="background:var(--bg-hover);color:var(--text-tertiary);font-size:11px;">待处理</span></div></div></div>
+<div id="panel-audit" class="card-padded hidden"><div class="timeline-list"><div class="timeline-item" style="padding-bottom:0;"><div class="timeline-dot" style="background:var(--success);"></div><div class="timeline-content"><div class="flex items-center gap-2" style="margin-bottom:4px;"><span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;">2026-06-15 09:00</span><span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">张明</span></div><div style="font-size:13px;color:var(--text-primary);margin-bottom:2px;">审核通过</div><div style="font-size:12px;color:var(--text-tertiary);">审核人通过非项目负责人创建的任务，状态流转至待处理</div></div></div></div></div></div></div>
+<!-- RIGHT 35% -->
+<div style="flex:0 0 35%;min-width:280px;display:flex;flex-direction:column;gap:16px;" class="task-right">
+<div class="card card-padded" data-dom-id="card-quick-actions"><div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px;">快速操作</div><div class="flex flex-col gap-2">
+<button class="btn btn-ghost btn-sm w-full" data-dom-id="btn-toggle-watch-alt" style="justify-content:flex-start;" onclick="toggleWatch()"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6366f1" stroke="#6366f1" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>已关注</span></button>
+<button class="btn btn-ghost btn-sm w-full" data-dom-id="btn-edit-task" style="justify-content:flex-start;" onclick="openDrawer()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>编辑任务</span></button>
+<button class="btn btn-ghost btn-sm w-full" data-dom-id="btn-add-subtask" style="justify-content:flex-start;" onclick="addSubtask()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>添加子任务</span></button></div></div>
+<div class="card card-padded" data-dom-id="card-reviewer-info"><div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px;">审核人信息</div><div class="flex items-center gap-3" style="margin-bottom:12px;"><div class="avatar avatar-md" style="background:var(--accent);">张</div><div class="min-w-0"><div class="truncate" style="font-size:14px;font-weight:500;color:var(--text-primary);">张明</div><div style="font-size:12px;color:var(--text-tertiary);">项目负责人</div></div></div><div class="flex flex-col gap-2"><div class="flex items-center gap-2"><span style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">部门</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">数据平台部</span></div><div class="flex items-center gap-2"><span style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">角色</span><span class="truncate" style="font-size:13px;color:var(--text-primary);">项目负责人终审</span></div></div></div>
+<div class="card card-padded" data-dom-id="card-related-projects"><div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px;">关联项目</div><div class="flex flex-col gap-3"><div><div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">主项目</div><div class="flex items-center gap-2"><span class="status-dot flex-shrink-0" style="background:var(--project-active);"></span><a href="project-board.html" class="truncate" style="font-size:13px;color:var(--text-primary);text-decoration:none;">数据看板重构</a></div></div><div><div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">关联项目</div><div class="flex items-center gap-2"><span class="status-dot flex-shrink-0" style="background:var(--project-active);"></span><span class="truncate" style="font-size:13px;color:var(--text-primary);">权限系统升级</span></div></div></div></div></div></div></div>
+<!-- BOTTOM COMMAND BAR -->
+<div id="bottom-command-bar" class="command-bar" data-dom-id="bar-bottom-actions"><div class="command-bar-inner"><div class="flex items-center gap-3">
+<button class="btn btn-primary btn-sm" data-dom-id="btn-submit-review" onclick="openModal('modal-submit-review')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>提交审核</button>
+<button class="btn btn-ghost btn-sm" data-dom-id="btn-pause-task" onclick="openModal('modal-pause-confirm')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>暂停</button>
+<button class="btn btn-ghost btn-sm" data-dom-id="btn-reassign-task" onclick="reassignTask()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>重分配</button>
+<button class="btn btn-ghost btn-sm" data-dom-id="btn-cancel-task" style="color:var(--danger);" onclick="cancelTask()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>取消任务</button></div>
+<div class="flex items-center gap-4"><div style="font-size:12px;color:var(--text-tertiary);">预估 <span class="mono" style="color:var(--text-secondary);">24h</span></div><div style="font-size:12px;color:var(--text-tertiary);">累计 <span class="mono" style="color:var(--accent);">18h</span></div><div style="font-size:12px;color:var(--text-tertiary);">剩余 <span class="mono" style="color:var(--text-primary);">6h</span></div></div></div></div>
+</div></div></main></div>
+<!-- SUBMIT REVIEW MODAL -->
+<div class="modal-overlay hidden" id="modal-submit-review" data-dom-id="modal-submit-review" onclick="closeModalOnBackdrop(event,'modal-submit-review')"><div class="modal-panel" onclick="event.stopPropagation()"><div class="modal-header"><div class="modal-title">提交审核</div><button class="btn-icon btn-icon-sm" data-dom-id="modal-submit-review-close" onclick="closeModal('modal-submit-review')" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-body">
+<div style="margin-bottom:16px;"><label class="form-label" for="review-hours">本次工时 (小时) <span class="required">*</span></label><input type="number" id="review-hours" class="form-input" placeholder="请输入工时" min="0.5" step="0.5" oninput="updateHourPreview()" style="width:100%;"><div class="form-error hidden" id="review-hours-error">工时必须大于0</div></div>
+<div style="display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--bg-hover);border-radius:var(--radius-md);margin-bottom:16px;"><div style="flex:1;text-align:center;"><div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">预估</div><div class="mono" style="font-size:16px;font-weight:600;color:var(--text-primary);">24h</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg><div style="flex:1;text-align:center;"><div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">累计</div><div class="mono" style="font-size:16px;font-weight:600;color:var(--text-primary);">18h</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><div style="flex:1;text-align:center;"><div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">本次</div><div class="mono" style="font-size:16px;font-weight:600;color:var(--accent);" id="review-preview-hours">--</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><div style="flex:1;text-align:center;"><div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">总计</div><div class="mono" style="font-size:16px;font-weight:600;color:var(--success);" id="review-preview-total">18h</div></div></div>
+<div><label class="form-label" for="review-notes">备注</label><textarea id="review-notes" class="form-textarea" placeholder="可选填写备注信息..." style="width:100%;min-height:80px;"></textarea></div></div>
+<div class="modal-footer"><button class="btn btn-secondary btn-sm" data-dom-id="modal-submit-review-cancel" onclick="closeModal('modal-submit-review')">取消</button><button class="btn btn-primary btn-sm" data-dom-id="modal-submit-review-confirm" onclick="submitReview()">提交审核</button></div></div></div>
+<!-- PAUSE CONFIRM MODAL -->
+<div class="modal-overlay hidden" id="modal-pause-confirm" data-dom-id="modal-pause-confirm" onclick="closeModalOnBackdrop(event,'modal-pause-confirm')"><div class="modal-panel" onclick="event.stopPropagation()"><div class="modal-header"><div class="modal-title">确定暂停此任务？</div><button class="btn-icon btn-icon-sm" data-dom-id="modal-pause-close" onclick="closeModal('modal-pause-confirm')" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-body"><div><label class="form-label" for="pause-reason">暂停原因 <span class="required">*</span></label><textarea id="pause-reason" class="form-textarea" placeholder="请填写暂停原因..." style="width:100%;min-height:100px;"></textarea><div class="form-error hidden" id="pause-reason-error">请填写暂停原因</div></div></div><div class="modal-footer"><button class="btn btn-secondary btn-sm" data-dom-id="modal-pause-cancel" onclick="closeModal('modal-pause-confirm')">取消</button><button class="btn btn-primary btn-sm" data-dom-id="modal-pause-confirm-btn" onclick="confirmPause()">确认暂停</button></div></div></div>
+<!-- EDIT DRAWER -->
+<div class="drawer-overlay hidden" id="drawer-edit-task" data-dom-id="drawer-edit-task" onclick="closeDrawerOnBackdrop(event)"><div class="drawer-panel" onclick="event.stopPropagation()"><div class="drawer-header"><div style="font-size:18px;font-weight:600;color:var(--text-primary);">编辑任务 WRK-035</div><button class="btn-icon btn-icon-sm" data-dom-id="drawer-edit-close" onclick="closeDrawer()" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="drawer-body">
+<div style="margin-bottom:16px;"><label class="form-label" for="edit-title">标题</label><input type="text" id="edit-title" class="form-input" value="数据源接入层重构" style="width:100%;"></div>
+<div style="margin-bottom:16px;"><label class="form-label" for="edit-desc">描述</label><textarea id="edit-desc" class="form-textarea" style="width:100%;min-height:100px;">重构现有数据源接入层架构，统一支持MySQL、PostgreSQL、MongoDB、ClickHouse等多数据源类型的标准化接入。</textarea></div>
+<div style="margin-bottom:16px;"><label class="form-label" for="edit-priority">优先级</label><select id="edit-priority" class="form-input" style="width:100%;"><option value="urgent" selected>紧急</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></div>
+<div style="margin-bottom:16px;"><label class="form-label" for="edit-due">截止日</label><input type="date" id="edit-due" class="form-input" value="2026-06-30" style="width:100%;"></div>
+<div style="margin-bottom:16px;"><label class="form-label" for="edit-tags">标签</label><input type="text" id="edit-tags" class="form-input" value="前端, 数据可视化" placeholder="逗号分隔多个标签" style="width:100%;"></div>
+<div style="margin-bottom:16px;"><label class="form-label" for="edit-project">关联项目</label><select id="edit-project" class="form-input" style="width:100%;"><option value="1" selected>数据看板重构</option><option value="2">权限系统升级</option></select></div></div>
+<div class="drawer-footer"><button class="btn btn-secondary btn-sm" data-dom-id="drawer-edit-cancel" onclick="closeDrawer()">取消</button><button class="btn btn-primary btn-sm" data-dom-id="drawer-edit-save" onclick="saveEdit()">保存</button></div></div></div>
+<style>
+.timeline-list{position:relative;padding-left:0;}.timeline-item{position:relative;padding-left:24px;padding-bottom:20px;}.timeline-item::before{content:"";position:absolute;left:5px;top:14px;bottom:0;width:2px;background:var(--border-default);}.timeline-item:last-child::before{display:none;}.timeline-dot{position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg-surface);z-index:1;}.timeline-content{min-width:0;}
+.command-bar{position:sticky;bottom:0;z-index:40;background:#12141c;border-top:1px solid rgba(99,102,241,0.15);box-shadow:0 -2px 12px rgba(0,0,0,0.3);}.command-bar-inner{display:flex;align-items:center;justify-content:space-between;padding:8px 24px;max-width:none;}.command-bar .btn-ghost{color:#94a3b8;}.command-bar .btn-ghost:hover{color:#e2e8f0;background:rgba(255,255,255,0.04);}.command-bar .btn-primary{box-shadow:0 0 12px rgba(99,102,241,0.3);}
+.drawer-overlay{position:fixed;inset:0;z-index:1100;background:var(--bg-overlay);display:flex;justify-content:flex-end;animation:fadeIn var(--duration-slow) var(--ease-out);}.drawer-panel{width:var(--drawer-width);height:100%;background:var(--bg-surface);border-left:1px solid var(--border-default);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:slideIn var(--duration-slow) var(--ease-out);overflow-y:auto;}.drawer-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border-default);}.drawer-body{flex:1;padding:24px;overflow-y:auto;}.drawer-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--border-default);}
+@media(max-width:1023px){.task-layout{flex-direction:column!important;}.task-left,.task-right{flex:1 1 auto!important;width:100%!important;min-width:0!important;}}
+@media(prefers-reduced-motion:reduce){.drawer-overlay,.drawer-panel,.modal-overlay,.modal-panel{animation:none;}.btn:active{transform:none;}}
+</style>
+<script>lucide.createIcons();</script>
+<script>
+function switchTab(k){document.querySelectorAll('.tab-item').forEach(function(t){t.classList.remove('active');if(t.getAttribute('data-tab-key')===k)t.classList.add('active');});['progress','subtasks','audit'].forEach(function(kk){var p=document.getElementById('panel-'+kk);if(p)p.classList.toggle('hidden',kk!==k);});}
+function toggleWatch(){var b=document.getElementById('btn-watch'),svg=b.querySelector('svg'),w=svg.getAttribute('fill')==='#6366f1';svg.setAttribute('fill',w?'none':'#6366f1');svg.setAttribute('stroke',w?'currentColor':'#6366f1');b.style.color=w?'var(--text-tertiary)':'var(--accent)';b.setAttribute('aria-label',w?'关注':'已关注');b.setAttribute('title',w?'关注':'取消关注');var ws=document.querySelector('[data-dom-id="btn-toggle-watch-alt"] span');if(ws)ws.textContent=w?'关注':'已关注';showToast(w?'已取消关注':'已关注任务',w?'warning':'success');}
+function openModal(id){var el=document.getElementById(id);if(el){el.classList.remove('hidden');if(id==='modal-submit-review'){document.getElementById('review-hours').value='';document.getElementById('review-hours-error').classList.add('hidden');document.getElementById('review-notes').value='';updateHourPreview();}if(id==='modal-pause-confirm'){document.getElementById('pause-reason').value='';document.getElementById('pause-reason-error').classList.add('hidden');}}}
+function closeModal(id){var el=document.getElementById(id);if(el)el.classList.add('hidden');}
+function closeModalOnBackdrop(e,id){if(e.target===e.currentTarget)closeModal(id);}
+function openDrawer(){var el=document.getElementById('drawer-edit-task');if(el)el.classList.remove('hidden');}
+function closeDrawer(){var el=document.getElementById('drawer-edit-task');if(el)el.classList.add('hidden');}
+function closeDrawerOnBackdrop(e){if(e.target===e.currentTarget)closeDrawer();}
+function updateHourPreview(){var h=parseFloat(document.getElementById('review-hours').value)||0;document.getElementById('review-preview-hours').textContent=h>0?h+'h':'--';document.getElementById('review-preview-total').textContent=(h>0?18+h:18)+'h';}
+function submitReview(){var h=parseFloat(document.getElementById('review-hours').value),err=document.getElementById('review-hours-error');if(!h||h<=0){err.classList.remove('hidden');return;}err.classList.add('hidden');closeModal('modal-submit-review');showToast('已提交审核，工时 +'+h+'h','success');}
+function confirmPause(){var r=document.getElementById('pause-reason').value.trim(),err=document.getElementById('pause-reason-error');if(!r){err.classList.remove('hidden');return;}err.classList.add('hidden');closeModal('modal-pause-confirm');showToast('任务已暂停','warning');}
+function recordProgress(){showToast('进度记录功能开发中','warning');}
+function addSubtask(){showToast('子任务创建功能开发中','warning');}
+function reassignTask(){showToast('重分配功能开发中','warning');}
+function cancelTask(){showToast('取消任务功能开发中','warning');}
+function saveEdit(){closeDrawer();showToast('任务已更新','success');}
+function showToast(msg,type){type=type||'success';var c=document.getElementById('toast-container');c.style.display='flex';var t=document.createElement('div');t.className='toast '+type;t.textContent=msg;c.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity 300ms ease-out';setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);if(!c.children.length)c.style.display='none';},300);},3000);}
+</script>
+</body>
+</html>     <div class="flex items-center" style="gap:8px;min-width:0;">
+              <span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">预估工时</span>
+              <span class="mono truncate" style="font-size:13px;color:var(--text-primary);">24h</span>
+            </div>
+            <div class="flex items-center" style="gap:8px;min-width:0;">
+              <span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">累计工时</span>
+              <span class="mono truncate" style="font-size:13px;color:var(--text-primary);">18h</span>
+            </div>
+            <div class="flex items-center" style="gap:8px;min-width:0;">
+              <span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">剩余</span>
+              <span class="mono truncate" style="font-size:13px;color:var(--accent);">6h</span>
+            </div>
+            <div class="flex items-center" style="gap:8px;min-width:0;">
+              <span style="font-size:13px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">创建时间</span>
+              <span class="mono truncate" style="font-size:13px;color:var(--text-primary);">2026-06-10</span>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div style="border-top:1px solid var(--divider);margin-bottom:14px;"></div>
+
+          <!-- Tags -->
+          <div class="flex items-center gap-2" style="margin-bottom:16px;flex-wrap:nowrap;overflow-x:auto;">
+            <span class="tag" style="background:var(--bg-hover);color:var(--text-secondary);white-space:nowrap;flex-shrink:0;">前端</span>
+            <span class="tag" style="background:var(--bg-hover);color:var(--text-secondary);white-space:nowrap;flex-shrink-0;">数据可视化</span>
+          </div>
+
+          <!-- Sub-task List -->
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px;">子任务清单</div>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center gap-3" style="padding:8px 12px;background:var(--bg-hover);border-radius:var(--radius-md);">
+                <span style="font-size:12px;color:var(--success);flex-shrink-0;">&#10003;</span>
+                <span class="mono truncate" style="font-size:12px;color:var(--text-tertiary);">WRK-035-1</span>
+                <span class="truncate" style="font-size:13px;color:var(--text-primary);">MySQL连接器适配</span>
+                <span class="tag flex-shrink-0 ml-auto" style="background:rgba(34,197,94,0.12);color:var(--success);font-size:11px;">已完成</span>
+              </div>
+              <div class="flex items-center gap-3" style="padding:8px 12px;background:var(--bg-hover);border-radius:var(--radius-md);">
+                <span style="width:12px;height:12px;border-radius:50%;border:2px solid var(--task-in-progress);flex-shrink:0;"></span>
+                <span class="mono truncate" style="font-size:12px;color:var(--text-tertiary);">WRK-035-2</span>
+                <span class="truncate" style="font-size:13px;color:var(--text-primary);">PostgreSQL连接器</span>
+                <span class="tag flex-shrink-0 ml-auto" style="background:rgba(99,102,241,0.12);color:var(--task-in-progress);font-size:11px;">进行中</span>
+              </div>
+              <div class="flex items-center gap-3" style="padding:8px 12px;background:var(--bg-hover);border-radius:var(--radius-md);">
+                <span style="width:12px;height:12px;border-radius:50%;border:2px solid var(--text-tertiary);flex-shrink-0;"></span>
+                <span class="mono truncate" style="font-size:12px;color:var(--text-tertiary);">WRK-035-3</span>
+                <span class="truncate" style="font-size:13px;color:var(--text-primary);">ClickHouse连接器</span>
+                <span class="tag flex-shrink-0 ml-auto" style="background:var(--bg-hover);color:var(--text-tertiary);font-size:11px;">待处理</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- b. Tab Bar + Tab Content -->
+        <div class="card" data-dom-id="card-task-tabs">
+          <!-- Tab Bar -->
+          <div class="tab-bar">
+            <div class="tab-item active" data-dom-id="tab-progress" data-tab-key="progress" onclick="switchTab('progress')">进度记录<span class="badge">4</span></div>
+            <div class="tab-item" data-dom-id="tab-subtasks" data-tab-key="subtasks" onclick="switchTab('subtasks')">子任务<span class="badge">3</span></div>
+            <div class="tab-item" data-dom-id="tab-audit" data-tab-key="audit" onclick="switchTab('audit')">审核记录<span class="badge">1</span></div>
+          </div>
+
+          <!-- Tab Panel: 进度记录 -->
+          <div id="panel-progress" class="card-padded">
+            <div class="timeline-list">
+              <!-- Item 1 -->
+              <div class="timeline-item">
+                <div class="timeline-dot" style="background:var(--accent);"></div>
+                <div class="timeline-content">
+                  <div class="flex items-center justify-between" style="margin-bottom:4px;">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">2026-06-28 14:30</span>
+                      <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;flex-shrink-0;">周杰</span>
+                    </div>
+                    <span class="mono flex-shrink-0" style="font-size:12px;color:var(--accent);background:rgba(99,102,241,0.08);padding:1px 8px;border-radius:var(--radius-sm);">工时 +3h</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--text-primary);margin-bottom:4px;">提交了进度更新: "完成ClickHouse连接池配置，测试通过"</div>
+                  <div style="font-size:12px;color:var(--text-tertiary);">累计工时: <span class="mono" style="color:var(--text-secondary);">18h</span></div>
+                </div>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="timeline-item">
+                <div class="timeline-dot" style="background:var(--accent);"></div>
+                <div class="timeline-content">
+                  <div class="flex items-center justify-between" style="margin-bottom:4px;">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">2026-06-25 10:15</span>
+                      <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;flex-shrink-0;">周杰</span>
+                    </div>
+                    <span class="mono flex-shrink-0" style="font-size:12px;color:var(--accent);background:rgba(99,102,241,0.08);padding:1px 8px;border-radius:var(--radius-sm);">工时 +5h</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--text-primary);">提交了进度更新: "PostgreSQL分区查询优化完成"</div>
+                </div>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="timeline-item">
+                <div class="timeline-dot" style="background:var(--info);"></div>
+                <div class="timeline-content">
+                  <div class="flex items-center gap-2" style="margin-bottom:4px;">
+                    <span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;">2026-06-20 16:00</span>
+                    <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">周杰</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--text-primary);">开始执行任务</div>
+                  <div style="font-size:12px;color:var(--text-tertiary);">状态: 待处理 → 进行中</div>
+                </div>
+              </div>
+
+              <!-- Item 4 -->
+              <div class="timeline-item">
+                <div class="timeline-dot" style="background:var(--success);"></div>
+                <div class="timeline-content">
+                  <div class="flex items-center gap-2" style="margin-bottom:4px;">
+                    <span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;">2026-06-15 09:00</span>
+                    <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">张明</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--text-primary);">审核通过</div>
+                  <div style="font-size:12px;color:var(--text-tertiary);">状态: 待审核 → 待处理（审核人通过非项目负责人创建）</div>
+                </div>
+              </div>
+
+              <!-- Item 5 -->
+              <div class="timeline-item" style="padding-bottom:0;">
+                <div class="timeline-dot" style="background:var(--warning);"></div>
+                <div class="timeline-content">
+                  <div class="flex items-center gap-2" style="margin-bottom:4px;">
+                    <span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;">2026-06-12 11:00</span>
+                    <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">赵敏</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--text-primary);">创建并指派给周杰</div>
+                  <div style="font-size:12px;color:var(--text-tertiary);">状态: 待审核（非项目负责人创建需审核）</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Record Progress Button -->
+            <div style="padding-top:16px;border-top:1px solid var(--divider);margin-top:4px;">
+              <button class="btn btn-secondary btn-sm" data-dom-id="btn-record-progress" onclick="recordProgress()">记录进度</button>
+            </div>
+          </div>
+
+          <!-- Tab Panel: 子任务 (hidden by default) -->
+          <div id="panel-subtasks" class="card-padded hidden">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between" style="padding:10px 12px;background:var(--bg-hover);border-radius:var(--radius-md);">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span style="font-size:12px;color:var(--success);flex-shrink-0;">&#10003;</span>
+                  <span class="mono" style="font-size:12px;color:var(--text-tertiary);">WRK-035-1</span>
+                  <span class="truncate" style="font-size:13px;color:var(--text-primary);">MySQL连接器适配</span>
+                </div>
+                <span class="tag flex-shrink-0" style="background:rgba(34,197,94,0.12);color:var(--success);font-size:11px;">已完成</span>
+              </div>
+              <div class="flex items-center justify-between" style="padding:10px 12px;background:var(--bg-hover);border-radius:var(--radius-md);">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="status-dot flex-shrink-0" style="background:var(--task-in-progress);"></span>
+                  <span class="mono" style="font-size:12px;color:var(--text-tertiary);">WRK-035-2</span>
+                  <span class="truncate" style="font-size:13px;color:var(--text-primary);">PostgreSQL连接器</span>
+                </div>
+                <span class="tag flex-shrink-0" style="background:rgba(99,102,241,0.12);color:var(--task-in-progress);font-size:11px;">进行中</span>
+              </div>
+              <div class="flex items-center justify-between" style="padding:10px 12px;background:var(--bg-hover);border-radius:var(--radius-md);">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span style="width:8px;height:8px;border-radius:50%;border:2px solid var(--text-tertiary);flex-shrink:0;"></span>
+                  <span class="mono" style="font-size:12px;color:var(--text-tertiary);">WRK-035-3</span>
+                  <span class="truncate" style="font-size:13px;color:var(--text-primary);">ClickHouse连接器</span>
+                </div>
+                <span class="tag flex-shrink-0" style="background:var(--bg-hover);color:var(--text-tertiary);font-size:11px;">待处理</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Panel: 审核记录 (hidden by default) -->
+          <div id="panel-audit" class="card-padded hidden">
+            <div class="timeline-list">
+              <div class="timeline-item" style="padding-bottom:0;">
+                <div class="timeline-dot" style="background:var(--success);"></div>
+                <div class="timeline-content">
+                  <div class="flex items-center gap-2" style="margin-bottom:4px;">
+                    <span class="mono" style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;">2026-06-15 09:00</span>
+                    <span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">张明</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--text-primary);margin-bottom:2px;">审核通过</div>
+                  <div style="font-size:12px;color:var(--text-tertiary);">审核人通过非项目负责人创建的任务，状态流转至待处理</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════ Right Column (35%) ═══════════════ -->
+      <div style="flex:0 0 35%;min-width:280px;display:flex;flex-direction:column;gap:16px;">
+
+        <!-- a. Quick Actions Card -->
+        <div class="card card-padded" data-dom-id="card-quick-actions">
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px;">快速操作</div>
+          <div class="flex flex-col gap-2">
+            <button class="btn btn-ghost btn-sm w-full" data-dom-id="btn-toggle-watch-alt" style="justify-content:flex-start;" onclick="toggleWatch()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#6366f1" stroke="#6366f1" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>已关注</span>
+            </button>
+            <button class="btn btn-ghost btn-sm w-full" data-dom-id="btn-edit-task" style="justify-content:flex-start;" onclick="openDrawer()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <span>编辑任务</span>
+            </button>
+            <button class="btn btn-ghost btn-sm w-full" data-dom-id="btn-add-subtask" style="justify-content:flex-start;" onclick="addSubtask()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>添加子任务</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- b. Reviewer Info Card -->
+        <div class="card card-padded" data-dom-id="card-reviewer-info">
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px;">审核人信息</div>
+          <div class="flex items-center gap-3" style="margin-bottom:12px;">
+            <div class="avatar avatar-md" style="background:var(--accent);">张</div>
+            <div class="min-w-0">
+              <div class="truncate" style="font-size:14px;font-weight:500;color:var(--text-primary);">张明</div>
+              <div style="font-size:12px;color:var(--text-tertiary);">项目负责人</div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">部门</span>
+              <span class="truncate" style="font-size:13px;color:var(--text-primary);">数据平台部</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span style="font-size:12px;color:var(--text-tertiary);white-space:nowrap;flex-shrink-0;">角色</span>
+              <span class="truncate" style="font-size:13px;color:var(--text-primary);">项目负责人终审</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- c. Related Projects Card -->
+        <div class="card card-padded" data-dom-id="card-related-projects">
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px;">关联项目</div>
+          <div class="flex flex-col gap-3">
+            <div>
+              <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">主项目</div>
+              <div class="flex items-center gap-2">
+                <span class="status-dot flex-shrink-0" style="background:var(--project-active);"></span>
+                <a href="project-board.html" class="truncate" style="font-size:13px;color:var(--text-primary);text-decoration:none;">数据看板重构</a>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">关联项目</div>
+              <div class="flex items-center gap-2">
+                <span class="status-dot flex-shrink-0" style="background:var(--project-active);"></span>
+                <span class="truncate" style="font-size:13px;color:var(--text-primary);">权限系统升级</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ══════════════════ Bottom Command Bar ══════════════════ -->
+  <!-- Soul element: dark command bar like VS Code status bar with indigo glow -->
+  <div id="bottom-command-bar" class="command-bar" data-dom-id="bar-bottom-actions">
+    <div class="command-bar-inner">
+      <div class="flex items-center gap-3">
+        <button class="btn btn-primary btn-sm" data-dom-id="btn-submit-review" onclick="openModal('modal-submit-review')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          提交审核
+        </button>
+        <button class="btn btn-ghost btn-sm" data-dom-id="btn-pause-task" onclick="openModal('modal-pause-confirm')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          暂停
+        </button>
+        <button class="btn btn-ghost btn-sm" data-dom-id="btn-reassign-task" onclick="reassignTask()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          重分配
+        </button>
+        <button class="btn btn-ghost btn-sm" data-dom-id="btn-cancel-task" style="color:var(--danger);" onclick="cancelTask()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          取消任务
+        </button>
+      </div>
+      <div class="flex items-center gap-4">
+        <div style="font-size:12px;color:var(--text-tertiary);">预估 <span class="mono" style="color:var(--text-secondary);">24h</span></div>
+        <div style="font-size:12px;color:var(--text-tertiary);">累计 <span class="mono" style="color:var(--accent);">18h</span></div>
+        <div style="font-size:12px;color:var(--text-tertiary);">剩余 <span class="mono" style="color:var(--text-primary);">6h</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</main>
+</div>
+
+<!-- ══════════════════ Modals ══════════════════ -->
+
+<!-- a. Submit Review Modal -->
+<div class="modal-overlay hidden" id="modal-submit-review" data-dom-id="modal-submit-review" onclick="closeModalOnBackdrop(event, 'modal-submit-review')">
+  <div class="modal-panel" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">提交审核</div>
+      <button class="btn-icon btn-icon-sm" data-dom-id="modal-submit-review-close" onclick="closeModal('modal-submit-review')" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!-- Hours Input -->
+      <div style="margin-bottom:16px;">
+        <label class="form-label" for="review-hours">本次工时 (小时) <span class="required">*</span></label>
+        <input type="number" id="review-hours" class="form-input" placeholder="请输入工时" min="0.5" step="0.5" oninput="updateHourPreview()" style="width:100%;">
+        <div class="form-error hidden" id="review-hours-error">工时必须大于0</div>
+      </div>
+
+      <!-- Hour Comparison Preview -->
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--bg-hover);border-radius:var(--radius-md);margin-bottom:16px;">
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">预估</div>
+          <div class="mono" style="font-size:16px;font-weight:600;color:var(--text-primary);">24h</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">累计</div>
+          <div class="mono" style="font-size:16px;font-weight:600;color:var(--text-primary);">18h</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">本次</div>
+          <div class="mono" style="font-size:16px;font-weight:600;color:var(--accent);" id="review-preview-hours">--</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:2px;">总计</div>
+          <div class="mono" style="font-size:16px;font-weight:600;color:var(--success);" id="review-preview-total">18h</div>
+        </div>
+      </div>
+
+      <!-- Notes Textarea -->
+      <div>
+        <label class="form-label" for="review-notes">备注</label>
+        <textarea id="review-notes" class="form-textarea" placeholder="可选填写备注信息..." style="width:100%;min-height:80px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" data-dom-id="modal-submit-review-cancel" onclick="closeModal('modal-submit-review')">取消</button>
+      <button class="btn btn-primary btn-sm" data-dom-id="modal-submit-review-confirm" onclick="submitReview()">提交审核</button>
+    </div>
+  </div>
+</div>
+
+<!-- b. Pause Confirm Modal -->
+<div class="modal-overlay hidden" id="modal-pause-confirm" data-dom-id="modal-pause-confirm" onclick="closeModalOnBackdrop(event, 'modal-pause-confirm')">
+  <div class="modal-panel" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">确定暂停此任务？</div>
+      <button class="btn-icon btn-icon-sm" data-dom-id="modal-pause-close" onclick="closeModal('modal-pause-confirm')" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <label class="form-label" for="pause-reason">暂停原因 <span class="required">*</span></label>
+        <textarea id="pause-reason" class="form-textarea" placeholder="请填写暂停原因..." style="width:100%;min-height:100px;"></textarea>
+        <div class="form-error hidden" id="pause-reason-error">请填写暂停原因</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" data-dom-id="modal-pause-cancel" onclick="closeModal('modal-pause-confirm')">取消</button>
+      <button class="btn btn-primary btn-sm" data-dom-id="modal-pause-confirm-btn" onclick="confirmPause()">确认暂停</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ Edit Task Drawer ══════════════════ -->
+<div class="drawer-overlay hidden" id="drawer-edit-task" data-dom-id="drawer-edit-task" onclick="closeDrawerOnBackdrop(event)">
+  <div class="drawer-panel" onclick="event.stopPropagation()">
+    <div class="drawer-header">
+      <div style="font-size:18px;font-weight:600;color:var(--text-primary);">编辑任务 WRK-035</div>
+      <button class="btn-icon btn-icon-sm" data-dom-id="drawer-edit-close" onclick="closeDrawer()" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <!-- Form: Title -->
+      <div style="margin-bottom:16px;">
+        <label class="form-label" for="edit-title">标题</label>
+        <input type="text" id="edit-title" class="form-input" value="数据源接入层重构" style="width:100%;">
+      </div>
+      <!-- Form: Description -->
+      <div style="margin-bottom:16px;">
+        <label class="form-label" for="edit-desc">描述</label>
+        <textarea id="edit-desc" class="form-textarea" style="width:100%;min-height:100px;">重构现有数据源接入层架构，统一支持MySQL、PostgreSQL、MongoDB、ClickHouse等多数据源类型的标准化接入。</textarea>
+      </div>
+      <!-- Form: Priority -->
+      <div style="margin-bottom:16px;">
+        <label class="form-label" for="edit-priority">优先级</label>
+        <select id="edit-priority" class="form-input" style="width:100%;">
+          <option value="urgent" selected>紧急</option>
+          <option value="high">高</option>
+          <option value="medium">中</option>
+          <option value="low">低</option>
+        </select>
+      </div>
+      <!-- Form: Due Date -->
+      <div style="margin-bottom:16px;">
+        <label class="form-label" for="edit-due">截止日</label>
+        <input type="date" id="edit-due" class="form-input" value="2026-06-30" style="width:100%;">
+      </div>
+      <!-- Form: Tags -->
+      <div style="margin-bottom:16px;">
+        <label class="form-label" for="edit-tags">标签</label>
+        <input type="text" id="edit-tags" class="form-input" value="前端, 数据可视化" placeholder="逗号分隔多个标签" style="width:100%;">
+      </div>
+      <!-- Form: Related Project -->
+      <div style="margin-bottom:16px;">
+        <label class="form-label" for="edit-project">关联项目</label>
+        <select id="edit-project" class="form-input" style="width:100%;">
+          <option value="1" selected>数据看板重构</option>
+          <option value="2">权限系统升级</option>
+        </select>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-secondary btn-sm" data-dom-id="drawer-edit-cancel" onclick="closeDrawer()">取消</button>
+      <button class="btn btn-primary btn-sm" data-dom-id="drawer-edit-save" onclick="saveEdit()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ Custom Styles ══════════════════ -->
+<style>
+
+/* Timeline */
+.timeline-list {
+  position: relative;
+  padding-left: 0;
+}
+.timeline-item {
+  position: relative;
+  padding-left: 24px;
+  padding-bottom: 20px;
+}
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 14px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border-default);
+}
+.timeline-item:last-child::before {
+  display: none;
+}
+.timeline-dot {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-surface);
+  z-index: 1;
+}
+.timeline-content {
+  min-width: 0;
+}
+
+/* Bottom Command Bar — VS Code status bar aesthetic */
+.command-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  background: #12141c;
+  border-top: 1px solid rgba(99,102,241,0.15);
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.3);
+}
+.command-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px;
+  max-width: none;
+}
+.command-bar .btn-ghost {
+  color: #94a3b8;
+}
+.command-bar .btn-ghost:hover {
+  color: #e2e8f0;
+  background: rgba(255,255,255,0.04);
+}
+.command-bar .btn-primary {
+  box-shadow: 0 0 12px rgba(99,102,241,0.3);
+}
+
+/* Drawer (right-side slide-in) */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: var(--bg-overlay);
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn var(--duration-slow) var(--ease-out);
+}
+.drawer-panel {
+  width: var(--drawer-width);
+  height: 100%;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-default);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  animation: slideIn var(--duration-slow) var(--ease-out);
+  overflow-y: auto;
+}
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-default);
+}
+.drawer-body {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+.drawer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-default);
+}
+
+/* Responsive: stack columns on mobile */
+@media (max-width: 1023px) {
+  .page-body > div:first-of-type {
+    flex-direction: column !important;
+  }
+  .page-body > div:first-of-type > div:first-child,
+  .page-body > div:first-of-type > div:last-child {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .drawer-overlay, .drawer-panel, .modal-overlay, .modal-panel {
+    animation: none;
+  }
+  .btn:active {
+    transform: none;
+  }
+}
+
+</style>
+
+<!-- ══════════════════ Scripts ══════════════════ -->
+<script>lucide.createIcons();</script>
+<script>
+  // Tab switching
+  function switchTab(key) {
+    document.querySelectorAll('.tab-item').forEach(function(t) {
+      t.classList.remove('active');
+      if (t.getAttribute('data-tab-key') === key) t.classList.add('active');
+    });
+    ['progress', 'subtasks', 'audit'].forEach(function(k) {
+      var p = document.getElementById('panel-' + k);
+      if (p) p.classList.toggle('hidden', k !== key);
+    });
+  }
+
+  // Watch toggle
+  function toggleWatch() {
+    var btns = document.querySelectorAll('[id^="btn-watch"]');
+    var isWatched = btns[0] && btns[0].querySelector('svg').getAttribute('fill') === '#6366f1';
+    btns.forEach(function(btn) {
+      var svg = btn.querySelector('svg');
+      if (isWatched) {
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        btn.style.color = 'var(--text-tertiary)';
+        btn.setAttribute('aria-label', '关注');
+        btn.setAttribute('title', '关注');
+        var span = btn.parentElement ? btn.parentElement.querySelector('span') : null;
+      } else {
+        svg.setAttribute('fill', '#6366f1');
+        svg.setAttribute('stroke', '#6366f1');
+        btn.style.color = 'var(--accent)';
+        btn.setAttribute('aria-label', '已关注');
+        btn.setAttribute('title', '取消关注');
+      }
+    });
+    var watchLabel = document.querySelector('[data-dom-id="btn-toggle-watch-alt"] span');
+    if (watchLabel) watchLabel.textContent = isWatched ? '关注' : '已关注';
+    showToast(isWatched ? '已取消关注' : '已关注任务', isWatched ? 'warning' : 'success');
+  }
+
+  // Modal helpers
+  function openModal(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+    // Reset form state
+    if (id === 'modal-submit-review') {
+      document.getElementById('review-hours').value = '';
+      document.getElementById('review-hours-error').classList.add('hidden');
+      document.getElementById('review-notes').value = '';
+      updateHourPreview();
+    }
+    if (id === 'modal-pause-confirm') {
+      document.getElementById('pause-reason').value = '';
+      document.getElementById('pause-reason-error').classList.add('hidden');
+    }
+  }
+  function closeModal(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+  function closeModalOnBackdrop(e, id) {
+    if (e.target === e.currentTarget) closeModal(id);
+  }
+
+  // Drawer helpers
+  function openDrawer() {
+    var el = document.getElementById('drawer-edit-task');
+    if (el) el.classList.remove('hidden');
+  }
+  function closeDrawer() {
+    var el = document.getElementById('drawer-edit-task');
+    if (el) el.classList.add('hidden');
+  }
+  function closeDrawerOnBackdrop(e) {
+    if (e.target === e.currentTarget) closeDrawer();
+  }
+
+  // Hour preview in submit review modal
+  function updateHourPreview() {
+    var hours = parseFloat(document.getElementById('review-hours').value) || 0;
+    var previewHours = document.getElementById('review-preview-hours');
+    var previewTotal = document.getElementById('review-preview-total');
+    if (previewHours) previewHours.textContent = hours > 0 ? hours + 'h' : '--';
+    if (previewTotal) previewTotal.textContent = (hours > 0 ? (18 + hours) : 18) + 'h';
+  }
+
+  // Submit review
+  function submitReview() {
+    var hours = parseFloat(document.getElementById('review-hours').value);
+    var errorEl = document.getElementById('review-hours-error');
+    if (!hours || hours <= 0) {
+      errorEl.classList.remove('hidden');
+      return;
+    }
+    errorEl.classList.add('hidden');
+    closeModal('modal-submit-review');
+    showToast('已提交审核，工时 +' + hours + 'h', 'success');
+  }
+
+  // Pause confirm
+  function confirmPause() {
+    var reason = document.getElementById('pause-reason').value.trim();
+    var errorEl = document.getElementById('pause-reason-error');
+    if (!reason) {
+      errorEl.classList.remove('hidden');
+      return;
+    }
+    errorEl.classList.add('hidden');
+    closeModal('modal-pause-confirm');
+    showToast('任务已暂停', 'warning');
+  }
+
+  // Stub actions
+  function recordProgress() { showToast('进度记录功能开发中', 'warning'); }
+  function addSubtask() { showToast('子任务创建功能开发中', 'warning'); }
+  function reassignTask() { showToast('重分配功能开发中', 'warning'); }
+  function cancelTask() { showToast('取消任务功能开发中', 'warning'); }
+  function saveEdit() { closeDrawer(); showToast('任务已更新', 'success'); }
+
+  // Toast
+  function showToast(msg, type) {
+    type = type || 'success';
+    var container = document.getElementById('toast-container');
+    container.style.display = 'flex';
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(function() {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 300ms ease-out';
+      setTimeout(function() {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+        if (!container.children.length) container.style.display = 'none';
+      }, 300);
+    }, 3000);
+  }
+</script>
+
+</body>
+</html>

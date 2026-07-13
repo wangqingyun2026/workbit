@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workbit 新建项目</title>
+    <style id="theme-vars">
+:root {
+  --bg-app: #0a0c12;
+  --bg-base: #0f1117;
+  --bg-panel: #1a1d26;
+  --bg-elevated: #232733;
+  --bg-soft: rgba(99, 102, 241, 0.12);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --text-quaternary: #475569;
+  --accent: #6366f1;
+  --accent-strong: #4f46e5;
+  --accent-deep: #4338ca;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  --border: #2a2f3a;
+  --border-strong: #3a4150;
+  --border-soft: #22262f;
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.22);
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --sidebar-width: 260px;
+  --topbar-height: 72px;
+  --content-max: 1600px;
+  --font-sans: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+body {
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.page-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(99, 102, 241, 0.08), transparent 28%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 14%),
+    var(--bg-app);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100vh;
+  padding: 20px 18px;
+  background: rgba(15, 17, 23, 0.92);
+  border-right: 1px solid var(--border-soft);
+}
+
+.page-shell.collapsed {
+  grid-template-columns: 88px minmax(0, 1fr);
+}
+
+.page-shell.collapsed .sidebar {
+  padding-inline: 14px;
+}
+
+.page-shell.collapsed .sidebar .brand-copy,
+.page-shell.collapsed .sidebar .nav-label,
+.page-shell.collapsed .sidebar .sidebar-section-title,
+.page-shell.collapsed .sidebar .sidebar-footer p,
+.page-shell.collapsed .sidebar .sidebar-metric strong:last-child,
+.page-shell.collapsed .sidebar .sidebar-metric span {
+  display: none;
+}
+
+.page-shell.collapsed .brand-block {
+  justify-content: center;
+}
+
+.page-shell.collapsed .nav-link {
+  justify-content: center;
+}
+
+.sidebar-card,
+.surface-card {
+  background: rgba(26, 29, 38, 0.9);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, rgba(99, 102, 241, 0.22), rgba(79, 70, 229, 0.08));
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  color: var(--text-primary);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.brand-copy h1,
+.brand-copy h2,
+.brand-copy h3,
+.brand-copy h4,
+.brand-copy p {
+  margin: 0;
+}
+
+.brand-copy p {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.sidebar-group {
+  display: grid;
+  gap: 8px;
+}
+
+.sidebar-section-title {
+  padding: 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-quaternary);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  transition: 0.18s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--text-primary);
+  border-color: rgba(99, 102, 241, 0.22);
+}
+
+.nav-icon {
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px;
+}
+
+.sidebar-footer p {
+  margin: 0 0 10px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.sidebar-metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.sidebar-metric strong {
+  font-size: 18px;
+}
+
+.app-main {
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  height: var(--topbar-height);
+  padding: 0 28px;
+  border-bottom: 1px solid var(--border-soft);
+  backdrop-filter: blur(12px);
+  background: rgba(10, 12, 18, 0.84);
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.page-title h2,
+.page-title p {
+  margin: 0;
+}
+
+.page-title h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.page-title p {
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+.icon-button,
+.ghost-button,
+.primary-button,
+.danger-button {
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  height: 40px;
+  border-radius: 12px;
+  padding: 0 14px;
+  transition: 0.18s ease;
+}
+
+.icon-button {
+  width: 40px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+
+.ghost-button:hover,
+.icon-button:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.primary-button {
+  background: var(--accent);
+  border-color: rgba(99, 102, 241, 0.55);
+}
+
+.primary-button:hover {
+  background: var(--accent-strong);
+}
+
+.danger-button {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fecaca;
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.content-wrap {
+  padding: 28px;
+}
+
+.content-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.grid {
+  display: grid;
+  gap: 20px;
+}
+
+.grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.panel {
+  background: rgba(26, 29, 38, 0.92);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.panel-header,
+.panel-body,
+.panel-footer {
+  padding: 18px 20px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.panel-header h3,
+.panel-header p,
+.panel-body p,
+.stat-card p,
+.stat-card h3,
+.stat-card strong {
+  margin: 0;
+}
+
+.subtle {
+  color: var(--text-tertiary);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.tiny {
+  font-size: 12px;
+}
+
+.stat-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(35, 39, 51, 0.96), rgba(26, 29, 38, 0.94));
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -12% -48% auto;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(99, 102, 241, 0.08);
+  filter: blur(10px);
+}
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.stat-title {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.trend-up,
+.trend-down,
+.trend-neutral {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.trend-up {
+  background: rgba(34, 197, 94, 0.1);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.22);
+}
+
+.trend-down {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.22);
+}
+
+.trend-neutral {
+  background: rgba(59, 130, 246, 0.08);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.2);
+}
+
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(15, 17, 23, 0.86);
+  border: 1px solid var(--border-soft);
+}
+
+.tab-button,
+.chip,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.tab-button.active,
+.chip.active {
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.28);
+  color: var(--text-primary);
+}
+
+.tag {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.tag.accent {
+  background: rgba(99, 102, 241, 0.12);
+  color: #c7d2fe;
+  border-color: rgba(99, 102, 241, 0.26);
+}
+
+.tag.success {
+  background: rgba(34, 197, 94, 0.1);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.22);
+}
+
+.tag.warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.22);
+}
+
+.tag.danger {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.22);
+}
+
+.tag.info {
+  background: rgba(59, 130, 246, 0.1);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.22);
+}
+
+.search-box,
+.input-field,
+.select-field,
+.textarea-field {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: rgba(15, 17, 23, 0.94);
+  color: var(--text-primary);
+  border-radius: 12px;
+  padding: 11px 14px;
+  outline: none;
+  transition: 0.18s ease;
+}
+
+.search-box:focus,
+.input-field:focus,
+.select-field:focus,
+.textarea-field:focus {
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+}
+
+.textarea-field {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.project-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: rgba(26, 29, 38, 0.94);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 16px;
+}
+
+.project-card-header,
+.between,
+.list-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meta-list,
+.detail-list,
+.timeline,
+.audit-list {
+  display: grid;
+  gap: 12px;
+}
+
+.meta-row,
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.meta-row strong,
+.detail-row strong {
+  color: var(--text-primary);
+}
+
+.avatar-stack {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(99, 102, 241, 0.16);
+  border: 1px solid rgba(99, 102, 241, 0.24);
+  color: var(--text-primary);
+  font-size: 12px;
+  margin-left: -8px;
+}
+
+.avatar:first-child {
+  margin-left: 0;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 13px;
+}
+
+th {
+  color: var(--text-tertiary);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+
+tbody tr:hover {
+  background: rgba(99, 102, 241, 0.05);
+}
+
+.timeline-item,
+.approval-item,
+.task-item,
+.comment-item,
+.subtask-item,
+.record-item {
+  position: relative;
+  padding: 14px 14px 14px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: rgba(15, 17, 23, 0.72);
+}
+
+.timeline-item::before,
+.record-item::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 18px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+}
+
+.kanban-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(260px, 1fr));
+  gap: 16px;
+  min-width: 2160px;
+}
+
+.kanban-column {
+  background: rgba(15, 17, 23, 0.82);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  min-height: 600px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.kanban-column-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.kanban-column-body {
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.kanban-card {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(26, 29, 38, 0.98);
+  display: grid;
+  gap: 12px;
+}
+
+.kanban-card h4,
+.kanban-card p,
+.list-item h4,
+.list-item p {
+  margin: 0;
+}
+
+.mini-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metric-box {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(15, 17, 23, 0.72);
+  border: 1px solid var(--border-soft);
+}
+
+.metric-box strong {
+  display: block;
+  font-size: 18px;
+  margin-top: 8px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.field-group {
+  display: grid;
+  gap: 8px;
+}
+
+.field-group label {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.field-help,
+.error-text {
+  font-size: 12px;
+}
+
+.field-help {
+  color: var(--text-tertiary);
+}
+
+.error-text {
+  color: #fca5a5;
+  display: none;
+}
+
+.field-group.invalid .input-field,
+.field-group.invalid .select-field,
+.field-group.invalid .textarea-field {
+  border-color: rgba(239, 68, 68, 0.45);
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+}
+
+.field-group.invalid .error-text {
+  display: block;
+}
+
+.approval-chain {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.chain-card {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(26, 29, 38, 0.94);
+  position: relative;
+}
+
+.chain-card:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-quaternary);
+  font-size: 20px;
+}
+
+.list-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.list-item {
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(26, 29, 38, 0.94);
+  display: grid;
+  gap: 14px;
+}
+
+.split-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.detail-section {
+  display: grid;
+  gap: 18px;
+}
+
+.action-strip {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.drawer,
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+}
+
+.drawer.open,
+.modal-mask.open {
+  display: block;
+}
+
+.modal-mask {
+  background: rgba(2, 6, 23, 0.7);
+}
+
+.modal-card {
+  width: min(460px, calc(100vw - 32px));
+  margin: 12vh auto 0;
+  background: rgba(26, 29, 38, 0.98);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+}
+
+.drawer-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 420px;
+  height: 100%;
+  background: rgba(15, 17, 23, 0.98);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  padding: 22px;
+  overflow: auto;
+}
+
+.login-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  background:
+    radial-gradient(circle at top left, rgba(99, 102, 241, 0.12), transparent 26%),
+    radial-gradient(circle at bottom right, rgba(67, 56, 202, 0.08), transparent 20%),
+    var(--bg-app);
+}
+
+.login-story {
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid var(--border-soft);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  background: rgba(99, 102, 241, 0.1);
+  color: #c7d2fe;
+  font-size: 12px;
+}
+
+.hero-title {
+  margin: 20px 0 14px;
+  font-size: clamp(38px, 6vw, 62px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.hero-copy {
+  max-width: 600px;
+  color: var(--text-secondary);
+  font-size: 17px;
+}
+
+.quote-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.quote-card {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(26, 29, 38, 0.78);
+}
+
+.login-panel-wrap {
+  display: grid;
+  place-items: center;
+  padding: 48px;
+}
+
+.login-card {
+  width: min(480px, 100%);
+  padding: 28px;
+}
+
+.status-ring {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 6px solid rgba(99, 102, 241, 0.16);
+  border-top-color: var(--accent);
+  font-weight: 700;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 1280px) {
+  .grid.cols-4,
+  .project-grid,
+  .approval-chain,
+  .quote-grid,
+  .mini-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split-layout,
+  .login-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 980px) {
+  .page-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: relative;
+    height: auto;
+  }
+
+  .grid.cols-3,
+  .grid.cols-2,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .content-wrap,
+  .topbar,
+  .login-story,
+  .login-panel-wrap {
+    padding: 20px;
+  }
+
+  .grid.cols-4,
+  .project-grid,
+  .approval-chain,
+  .quote-grid,
+  .mini-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--text-primary);
+    --color-secondary: var(--text-secondary);
+  }
+  @layer base {
+    body { background: var(--text-background); color: var(--text-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+  <div class="page-shell" id="create-shell">
+    <aside class="sidebar">
+      <div class="surface-card brand-block">
+        <div class="brand-mark">WB</div>
+        <div class="brand-copy">
+          <h3>Workbit</h3>
+          <p>立项门禁中心</p>
+        </div>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-section-title">流程阶段</div>
+        <a href="#" class="nav-link active">
+          <span class="nav-icon">1</span>
+          <span class="nav-label">填写项目资料</span>
+        </a>
+        <a href="#" class="nav-link">
+          <span class="nav-icon">2</span>
+          <span class="nav-label">责任人确认</span>
+        </a>
+        <a href="#" class="nav-link">
+          <span class="nav-icon">3</span>
+          <span class="nav-label">提交审批链</span>
+        </a>
+      </div>
+      <div class="panel sidebar-footer">
+        <p>审计提示</p>
+        <div class="sidebar-metric">
+          <strong>所有字段将进入审批快照</strong>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button" id="toggle-sidebar">≡</button>
+          <div class="page-title">
+            <h2>新建项目</h2>
+            <p>提交即进入三层审批责任链，表单内容将作为立项快照被锁定。</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <a href="#" class="ghost-button" data-dom-id="back-projects" style="display:inline-flex;align-items:center;">返回项目列表</a>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <div class="content-inner split-layout">
+          <section class="detail-section">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>立项表单</h3>
+                  <p class="muted">请确保项目目标、责任链与时间窗口完整准确。</p>
+                </div>
+                <span class="tag warning">强审计模式</span>
+              </div>
+              <div class="panel-body">
+                <form id="project-form" class="grid">
+                  <div class="form-grid">
+                    <div class="field-group" id="field-name">
+                      <label for="project-name">项目名称</label>
+                      <input class="input-field" id="project-name" placeholder="例如：华东产线视觉质检升级">
+                      <div class="error-text">项目名称至少 6 个字。</div>
+                    </div>
+                    <div class="field-group" id="field-line">
+                      <label for="project-line">产品线</label>
+                      <select class="select-field" id="project-line">
+                        <option value="">请选择产品线</option>
+                        <option>工业智能</option>
+                        <option>质量管理</option>
+                        <option>供应链平台</option>
+                      </select>
+                      <div class="error-text">请选择所属产品线。</div>
+                    </div>
+                    <div class="field-group" id="field-start">
+                      <label for="start-date">开始日期</label>
+                      <input class="input-field" id="start-date" type="date">
+                      <div class="error-text">请选择开始日期。</div>
+                    </div>
+                    <div class="field-group" id="field-end">
+                      <label for="end-date">结束日期</label>
+                      <input class="input-field" id="end-date" type="date">
+                      <div class="error-text">结束日期必须晚于开始日期。</div>
+                    </div>
+                    <div class="field-group" id="field-owner">
+                      <label for="project-owner">项目负责人</label>
+                      <input class="input-field" id="project-owner" placeholder="姓名 / 工号">
+                      <div class="error-text">请填写明确负责人。</div>
+                    </div>
+                    <div class="field-group" id="field-members">
+                      <label for="project-members">初始成员</label>
+                      <input class="input-field" id="project-members" placeholder="多个成员请用顿号分隔">
+                      <div class="error-text">请至少填写 2 位初始成员。</div>
+                    </div>
+                  </div>
+
+                  <div class="field-group" id="field-desc">
+                    <label for="project-desc">项目描述</label>
+                    <textarea class="textarea-field" id="project-desc" placeholder="说明业务目标、预期收益、风险边界与协作范围"></textarea>
+                    <div class="error-text">项目描述至少 24 个字，以便进入审批链。</div>
+                  </div>
+
+                  <div class="panel" style="border-radius:14px;">
+                    <div class="panel-body">
+                      <div class="between">
+                        <div>
+                          <p class="tiny subtle">审批前校验</p>
+                          <strong id="validation-summary">待完成基础信息校验</strong>
+                        </div>
+                        <button type="button" class="ghost-button" id="toggle-rules">查看门禁规则</button>
+                      </div>
+                      <div class="hidden" id="rule-box" style="margin-top:14px;">
+                        <div class="timeline">
+                          <div class="timeline-item"><strong>规则 1</strong><p class="muted tiny">负责人必须为正式员工，且具备对应产品线管理权限。</p></div>
+                          <div class="timeline-item"><strong>规则 2</strong><p class="muted tiny">项目目标需可审计，不接受模糊描述或口头需求。</p></div>
+                          <div class="timeline-item"><strong>规则 3</strong><p class="muted tiny">开始和结束日期将驱动看板与风险预警，不能留空。</p></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="action-strip">
+                    <a href="#" class="primary-button" id="submit-project" data-dom-id="cta-project-create-submitted" style="display:inline-flex;align-items:center;justify-content:center;">
+                      提交立项审批
+                    </a>
+                    <button type="button" class="ghost-button" id="save-draft">保存草稿</button>
+                  </div>
+                </form>
+              </div>
+            </article>
+          </section>
+
+          <aside class="detail-section">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>责任链提示</h3>
+                  <p class="muted">立项信息会同步给审批链各级负责人。</p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="timeline">
+                  <div class="timeline-item">
+                    <strong>直属部门负责人</strong>
+                    <p class="muted tiny">确认资源与业务目标是否一致。</p>
+                  </div>
+                  <div class="timeline-item">
+                    <strong>上级部门负责人</strong>
+                    <p class="muted tiny">确认跨部门资源占用与预算合理性。</p>
+                  </div>
+                  <div class="timeline-item">
+                    <strong>公司最高负责人</strong>
+                    <p class="muted tiny">确认战略优先级与整体风险暴露。</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>提交快照</h3>
+                  <p class="muted">表单变更将实时映射到审批摘要。</p>
+                </div>
+              </div>
+              <div class="panel-body detail-list" id="snapshot">
+                <div class="detail-row"><span>项目名称</span><strong>未填写</strong></div>
+                <div class="detail-row"><span>产品线</span><strong>未选择</strong></div>
+                <div class="detail-row"><span>时间窗口</span><strong>待确认</strong></div>
+                <div class="detail-row"><span>项目负责人</span><strong>未填写</strong></div>
+                <div class="detail-row"><span>初始成员</span><strong>未填写</strong></div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const shell = document.getElementById('create-shell');
+    document.getElementById('toggle-sidebar').addEventListener('click', function () {
+      shell.classList.toggle('collapsed');
+    });
+
+    const fields = {
+      name: document.getElementById('project-name'),
+      line: document.getElementById('project-line'),
+      start: document.getElementById('start-date'),
+      end: document.getElementById('end-date'),
+      owner: document.getElementById('project-owner'),
+      members: document.getElementById('project-members'),
+      desc: document.getElementById('project-desc')
+    };
+
+    const snapshotRows = document.querySelectorAll('#snapshot .detail-row strong');
+    const summary = document.getElementById('validation-summary');
+
+    function validate() {
+      const nameValid = fields.name.value.trim().length >= 6;
+      const lineValid = !!fields.line.value;
+      const startValid = !!fields.start.value;
+      const endValid = !!fields.end.value && fields.end.value >= fields.start.value;
+      const ownerValid = fields.owner.value.trim().length >= 2;
+      const memberCount = fields.members.value.split('、').filter(Boolean).length;
+      const membersValid = memberCount >= 2;
+      const descValid = fields.desc.value.trim().length >= 24;
+
+      document.getElementById('field-name').classList.toggle('invalid', !nameValid);
+      document.getElementById('field-line').classList.toggle('invalid', !lineValid);
+      document.getElementById('field-start').classList.toggle('invalid', !startValid);
+      document.getElementById('field-end').classList.toggle('invalid', !endValid);
+      document.getElementById('field-owner').classList.toggle('invalid', !ownerValid);
+      document.getElementById('field-members').classList.toggle('invalid', !membersValid);
+      document.getElementById('field-desc').classList.toggle('invalid', !descValid);
+
+      const validCount = [nameValid, lineValid, startValid, endValid, ownerValid, membersValid, descValid].filter(Boolean).length;
+      summary.textContent = validCount === 7 ? '已通过基础校验，可进入审批链' : '已完成 ' + validCount + ' / 7 项校验';
+      return validCount === 7;
+    }
+
+    function syncSnapshot() {
+      snapshotRows[0].textContent = fields.name.value.trim() || '未填写';
+      snapshotRows[1].textContent = fields.line.value || '未选择';
+      snapshotRows[2].textContent = fields.start.value && fields.end.value ? fields.start.value + ' 至 ' + fields.end.value : '待确认';
+      snapshotRows[3].textContent = fields.owner.value.trim() || '未填写';
+      snapshotRows[4].textContent = fields.members.value.trim() || '未填写';
+    }
+
+    Object.values(fields).forEach(function (field) {
+      field.addEventListener('input', function () {
+        validate();
+        syncSnapshot();
+      });
+      field.addEventListener('change', function () {
+        validate();
+        syncSnapshot();
+      });
+    });
+
+    document.getElementById('toggle-rules').addEventListener('click', function () {
+      const box = document.getElementById('rule-box');
+      box.classList.toggle('hidden');
+      this.textContent = box.classList.contains('hidden') ? '查看门禁规则' : '收起门禁规则';
+    });
+
+    document.getElementById('save-draft').addEventListener('click', function () {
+      summary.textContent = '草稿已保存到当前会话，仍需完成审批前校验';
+    });
+
+    document.getElementById('submit-project').addEventListener('click', function (event) {
+      if (!validate()) {
+        event.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>

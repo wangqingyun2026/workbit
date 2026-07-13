@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作台</title>
+    <style id="theme-vars">
+﻿/* ═══════════════════════════════════════════════════════
+   Workbit Design Tokens — Industrial Serenity
+   基于 workbit-design-spec.md v1.0
+   深色主题 · 高信息密度 · 蓝紫单强调色
+   ═══════════════════════════════════════════════════════ */
+
+/* ---------- CSS 变量：背景层级 ---------- */
+:root {
+  --bg-base: #0f1117;
+  --bg-sidebar: #0a0c12;
+  --bg-surface: #1a1d26;
+  --bg-raised: #232733;
+  --bg-hover: #222632;
+  --bg-overlay: rgba(0,0,0,0.6);
+  --bg-input: #15171e;
+
+  /* 文字 */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --text-disabled: #475569;
+  --text-inverse: #ffffff;
+
+  /* 强调色 */
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-active: #4338ca;
+  --accent-subtle: rgba(99,102,241,0.12);
+  --accent-2: #8b5cf6;
+
+  /* 语义色 */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --info: #3b82f6;
+
+  /* 边框 */
+  --border-default: #2a2f3a;
+  --border-strong: #3a4150;
+  --border-focus: #6366f1;
+  --divider: #22262f;
+
+  /* 业务状态色 (PRD §6.4) */
+  --task-pending-approval: #f59e0b;
+  --task-unplanned: #64748b;
+  --task-pending: #3b82f6;
+  --task-in-progress: #6366f1;
+  --task-paused: #f59e0b;
+  --task-in-review: #8b5cf6;
+  --task-completed: #22c55e;
+  --task-rejected: #ef4444;
+  --task-cancelled: #64748b;
+  --project-active: #22c55e;
+  --project-pending-approval: #f59e0b;
+  --project-completed: #3b82f6;
+  --project-cancelled: #64748b;
+  --project-rejected: #ef4444;
+  --project-archived: #475569;
+
+  --priority-urgent: #ef4444;
+  --priority-high: #f59e0b;
+  --priority-medium: #3b82f6;
+  --priority-low: #64748b;
+
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* 阴影 (深色主题) */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.35);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.45);
+
+  /* 间距基准 */
+  --space-unit: 4px;
+
+  /* 布局 */
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 64px;
+  --content-max: 1280px;
+  --topbar-height: 56px;
+  --kanban-col-width: 320px;
+  --drawer-width: 480px;
+
+  /* 过渡 */
+  --ease-out: cubic-bezier(0.16,1,0.3,1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+}
+
+/* ---------- 重置与基型 ---------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.571;
+  color: var(--text-primary);
+  background: var(--bg-base);
+  min-height: 100vh;
+}
+
+/* 等宽字体 */
+.mono, .time, .code, .id-cell {
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+}
+
+/* ---------- 字体尺寸 ---------- */
+.text-3xl { font-size: 30px; line-height: 38px; font-weight: 700; }
+.text-2xl { font-size: 24px; line-height: 32px; font-weight: 600; }
+.text-xl  { font-size: 20px; line-height: 28px; font-weight: 600; }
+.text-lg  { font-size: 18px; line-height: 28px; font-weight: 600; }
+.text-md  { font-size: 16px; line-height: 24px; font-weight: 500; }
+.text-base { font-size: 14px; line-height: 22px; font-weight: 400; }
+.text-sm  { font-size: 13px; line-height: 20px; font-weight: 400; }
+.text-xs  { font-size: 12px; line-height: 16px; font-weight: 400; }
+
+.font-regular { font-weight: 400; }
+.font-medium  { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold    { font-weight: 700; }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 尺寸 */
+.btn-sm { height: 28px; padding: 0 12px; font-size: 13px; }
+.btn-md { height: 36px; padding: 0 16px; font-size: 14px; }
+.btn-lg { height: 44px; padding: 0 20px; font-size: 16px; }
+
+/* 变体 */
+.btn-primary {
+  background: var(--accent);
+  color: var(--text-inverse);
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-primary:active { background: var(--accent-active); border-color: var(--accent-active); transform: scale(0.98); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+.btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn-secondary:active { border-color: var(--border-strong); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+}
+.btn-ghost:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--text-inverse);
+}
+.btn-danger:hover { background: var(--danger-hover); }
+.btn-danger:active { transform: scale(0.98); }
+
+/* 图标按钮 (正方形) */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+.btn-icon:hover { color: var(--text-primary); background: var(--bg-hover); }
+.btn-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-icon-sm { width: 28px; height: 28px; }
+.btn-icon-md { width: 36px; height: 36px; }
+.btn-icon-lg { width: 44px; height: 44px; }
+
+/* ---------- 输入控件 ---------- */
+.form-label {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.form-label .required { color: var(--danger); margin-left: 2px; }
+
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.571;
+  padding: 8px 12px;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.form-input::placeholder, .form-textarea::placeholder {
+  color: var(--text-tertiary);
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px rgba(99,102,241,0.4);
+}
+.form-input.error, .form-textarea.error, .form-select.error {
+  border-color: var(--danger);
+}
+.form-input:disabled, .form-textarea:disabled, .form-select:disabled {
+  background: var(--bg-input);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 32px;
+}
+
+.form-textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.form-error {
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.form-hint {
+  color: var(--text-tertiary);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.card-padded { padding: 20px; }
+.card-hoverable:hover { border-color: var(--border-strong); }
+
+/* ---------- 标签 Tag ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* ---------- 状态点 ---------- */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- 头像 ---------- */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex-shrink: 0;
+  user-select: none;
+}
+.avatar-xs  { width: 20px; height: 20px; font-size: 10px; }
+.avatar-sm  { width: 28px; height: 28px; font-size: 11px; }
+.avatar-md  { width: 36px; height: 36px; font-size: 14px; }
+
+.avatar-group {
+  display: flex;
+  align-items: center;
+}
+.avatar-group .avatar + .avatar { margin-left: -8px; }
+.avatar-overflow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  font-size: 11px;
+  flex-shrink: 0;
+  margin-left: -8px;
+}
+
+/* ---------- 表格 ---------- */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text-primary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.data-table tbody tr { height: 48px; }
+.data-table tbody tr:hover { background: var(--bg-hover); }
+.data-table tbody tr.selected { background: var(--accent-subtle); }
+.data-table.compact tbody tr { height: 36px; }
+
+/* ---------- 分页 ---------- */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 16px 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.pagination .page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+}
+.pagination .page-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.pagination .page-btn.active { background: var(--accent-subtle); color: var(--accent); }
+
+/* ---------- Tab ---------- */
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-bottom: 1px solid var(--border-default);
+}
+.tab-item {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+}
+.tab-item:hover { color: var(--text-primary); }
+.tab-item.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-item .badge {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+/* ---------- 模态 ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: var(--bg-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn var(--duration-slow) var(--ease-out);
+}
+.modal-panel {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 480px;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: modalIn var(--duration-slow) var(--ease-out);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 0;
+}
+.modal-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.modal-body { padding: 20px 24px; }
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 24px 20px;
+}
+
+/* ---------- 抽屉 ---------- */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: var(--bg-overlay);
+  animation: fadeIn var(--duration-slow) var(--ease-out);
+}
+.drawer-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--drawer-width);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+  animation: slideIn var(--duration-slow) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+}
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-default);
+}
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+.drawer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-default);
+}
+
+/* ---------- Toast ---------- */
+.toast-container {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-raised);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  border-left: 3px solid var(--accent);
+  font-size: 13px;
+  color: var(--text-primary);
+  min-width: 280px;
+  max-width: 400px;
+}
+.toast.success { border-left-color: var(--success); }
+.toast.warning { border-left-color: var(--warning); }
+.toast.error   { border-left-color: var(--danger); }
+.toast.info    { border-left-color: var(--info); }
+
+/* ---------- 导航骨架 ---------- */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: width var(--duration-base) var(--ease-out);
+}
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  height: var(--topbar-height);
+  border-bottom: 1px solid var(--divider);
+}
+.sidebar-logo { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+.sidebar-logo .accent { color: var(--accent); }
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+.sidebar-section { padding: 0 12px; }
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 16px 8px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  text-decoration: none;
+  margin-bottom: 2px;
+}
+.nav-item:hover { color: var(--text-primary); background: var(--bg-hover); }
+.nav-item.active { color: var(--text-primary); background: var(--accent-subtle); }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+}
+.nav-item .nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+.nav-item .nav-badge {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  color: white;
+  line-height: 16px;
+}
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid var(--divider);
+}
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  transition: margin-left var(--duration-base) var(--ease-out);
+}
+.topbar {
+  height: var(--topbar-height);
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.page-body {
+  padding: 24px;
+  max-width: var(--content-max);
+}
+
+/* ---------- 空状态 ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  text-align: center;
+}
+.empty-state-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: var(--text-tertiary);
+}
+.empty-state-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+.empty-state-desc { font-size: 13px; color: var(--text-tertiary); margin-bottom: 20px; max-width: 320px; }
+
+/* ---------- 骨架屏 ---------- */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-raised) 50%, var(--bg-surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+.skeleton-text { height: 14px; width: 100%; }
+.skeleton-title { height: 20px; width: 60%; }
+.skeleton-avatar { border-radius: 50%; }
+.skeleton-card { height: 120px; border-radius: var(--radius-lg); }
+
+/* ---------- 看板 ---------- */
+.kanban-wrap {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  min-height: calc(100vh - 160px);
+}
+.kanban-col {
+  flex: 0 0 var(--kanban-col-width);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 180px);
+}
+.kanban-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--divider);
+}
+.kanban-col-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.kanban-col-count {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  background: var(--bg-hover);
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+}
+.kanban-col-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kanban-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+.kanban-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.kanban-card-title { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; }
+.kanban-card-id { font-size: 11px; color: var(--text-tertiary); margin-bottom: 8px; }
+.kanban-card-footer { display: flex; align-items: center; justify-content: space-between; }
+.kanban-card-due { font-size: 11px; color: var(--text-tertiary); }
+.kanban-card-due.overdue { color: var(--danger); }
+
+/* ---------- 审批链进度条 ---------- */
+.approval-chain {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+.approval-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+}
+.approval-step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+.approval-step-line {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  z-index: 0;
+}
+.approval-step:last-child .approval-step-line { display: none; }
+.approval-step-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+  text-align: center;
+}
+.approval-step-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-top: 2px;
+  text-align: center;
+}
+
+/* ---------- 统计卡 ---------- */
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.stat-card-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-card-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.stat-card-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+/* ---------- 动画 ---------- */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* 工具类 */
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.gap-6 { gap: 24px; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-4 { margin-top: 16px; }
+.mt-6 { margin-top: 24px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+.ml-auto { margin-left: auto; }
+.p-4 { padding: 16px; }
+.p-5 { padding: 20px; }
+.py-2 { padding-top: 8px; padding-bottom: 8px; }
+.py-3 { padding-top: 12px; padding-bottom: 12px; }
+.px-4 { padding-left: 16px; padding-right: 16px; }
+.w-full { width: 100%; }
+.min-w-0 { min-width: 0; }
+.flex-1 { flex: 1; }
+.flex-shrink-0 { flex-shrink: 0; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.uppercase { text-transform: uppercase; }
+.relative { position: relative; }
+.hidden { display: none; }
+.overflow-auto { overflow: auto; }
+.overflow-hidden { overflow: hidden; }
+.select-none { user-select: none; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-input: var(--bg-input);
+    --color-sidebar: var(--bg-sidebar);
+  }
+  @layer base {
+    body { background: var(--bg-surface); color: var(--bg-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+      <div class="app-layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+          <div class="sidebar-header">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            <span class="sidebar-logo">Workbit<span class="accent">.</span></span>
+          </div>
+          <div class="sidebar-nav">
+            <div class="sidebar-section">
+              <div class="sidebar-section-title">主工作区</div>
+              <a class="nav-item active" data-dom-id="nav-dashboard" href="dashboard.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+                <span>工作台</span>
+              </a>
+              <a class="nav-item" data-dom-id="nav-tasks" href="my-tasks.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>
+                <span>我的任务</span>
+              </a>
+              <a class="nav-item" data-dom-id="nav-calendar" href="calendar.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+                <span>日历</span>
+              </a>
+            </div>
+            <div class="sidebar-section">
+              <div class="sidebar-section-title">协作</div>
+              <a class="nav-item" data-dom-id="nav-projects" href="projects.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg></span>
+                <span>项目</span>
+              </a>
+              <a class="nav-item" data-dom-id="nav-approvals" href="approvals.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+                <span>待我审批</span>
+                <span class="nav-badge">3</span>
+              </a>
+              <a class="nav-item" data-dom-id="nav-notifications" href="notifications.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span>
+                <span>通知</span>
+              </a>
+            </div>
+            <div class="sidebar-section">
+              <div class="sidebar-section-title">复盘</div>
+              <a class="nav-item" data-dom-id="nav-analytics-personal" href="personal-efficiency.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+                <span>个人效率</span>
+              </a>
+              <a class="nav-item" data-dom-id="nav-analytics-project" href="project-stats.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/></svg></span>
+                <span>项目统计</span>
+              </a>
+              <a class="nav-item" data-dom-id="nav-analytics-team" href="team-stats.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span>
+                <span>团队统计</span>
+              </a>
+            </div>
+            <div class="sidebar-section">
+              <div class="sidebar-section-title">治理</div>
+              <a class="nav-item" data-dom-id="nav-org" href="org.html">
+                <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span>
+                <span>组织架构</span>
+              </a>
+            </div>
+          </div>
+          <div class="sidebar-footer">
+            <div class="flex items-center gap-3 p-4" style="color:var(--text-secondary);font-size:13px;">
+              <div class="avatar avatar-sm" style="background:var(--accent);">张</div>
+              <span style="color:var(--text-primary);font-weight:500;">张明</span>
+              <span class="ml-auto" style="font-size:11px;color:var(--text-tertiary);">项目负责人</span>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+          <!-- Top Bar -->
+          <header class="topbar">
+            <div class="topbar-left">
+              <span class="text-md font-semibold" style="color:var(--text-primary);">工作台</span>
+            </div>
+            <div class="topbar-right">
+              <button class="btn-icon btn-icon-md" aria-label="搜索" title="搜索">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </button>
+              <button class="btn-icon btn-icon-md" aria-label="通知" title="通知" style="position:relative;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                <span style="position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--danger);"></span>
+              </button>
+              <div class="avatar avatar-sm" style="background:var(--accent);">张</div>
+            </div>
+          </header>
+
+          <div class="page-body">
+
+            <!-- Region 1: Statistics Cards -->
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;">
+              <!-- Card: 待处理 -->
+              <div class="stat-card relative" data-dom-id="stat-pending-tasks" style="cursor:pointer;">
+                <div class="stat-card-value mono" style="color:var(--accent);">12</div>
+                <div class="stat-card-label">待处理任务</div>
+                <div class="stat-card-sub">其中 3 项今日到期</div>
+                <div style="position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent);border-radius:3px 0 0 3px;opacity:0;transition:opacity var(--duration-fast) var(--ease-out);" class="stat-card-indicator"></div>
+              </div>
+              <!-- Card: 待审核 -->
+              <div class="stat-card relative" data-dom-id="stat-pending-approval">
+                <div class="stat-card-value mono" style="color:var(--warning);">5</div>
+                <div class="stat-card-label">待审核事项</div>
+                <div class="stat-card-sub">3 项项目立项 + 2 项任务审核</div>
+              </div>
+              <!-- Card: 已逾期 -->
+              <div class="stat-card relative" data-dom-id="stat-overdue">
+                <div class="stat-card-value mono" style="color:var(--danger);">3</div>
+                <div class="stat-card-label">已逾期</div>
+                <div class="stat-card-sub">需立即处理</div>
+              </div>
+              <!-- Card: 活跃项目 -->
+              <div class="stat-card relative" data-dom-id="stat-active-projects">
+                <div class="stat-card-value mono" style="color:var(--success);">8</div>
+                <div class="stat-card-label">活跃项目</div>
+                <div class="stat-card-sub">其中 2 个我负责</div>
+              </div>
+            </div>
+
+            <!-- Region 2+3: Two-Column Layout -->
+            <div style="display:grid; grid-template-columns:7fr 5fr; gap:24px; margin-bottom:24px;">
+
+              <!-- Region 2: My Tasks (60% left) -->
+              <div class="card card-padded" style="display:flex; flex-direction:column; min-height:440px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                  <span class="text-lg" style="color:var(--text-primary);">我的任务</span>
+                  <a href="my-tasks.html" class="btn-sm" style="display:inline-flex; align-items:center; gap:4px; color:var(--text-secondary); font-size:13px; text-decoration:none; padding:4px 0; transition:color var(--duration-fast);">
+                    全部任务
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                  </a>
+                </div>
+
+                <!-- Tab bar -->
+                <div class="tab-bar" style="margin-bottom:0;">
+                  <div class="tab-item active" data-dom-id="tab-pending" style="position:relative;">
+                    待处理
+                    <span class="badge">7</span>
+                  </div>
+                  <div class="tab-item" data-dom-id="tab-in-progress" style="position:relative;">
+                    进行中
+                    <span class="badge">5</span>
+                  </div>
+                  <div class="tab-item" data-dom-id="tab-review" style="position:relative;">
+                    待验收
+                    <span class="badge">3</span>
+                  </div>
+                </div>
+
+                <!-- Task list (pending tab content) -->
+                <div style="flex:1; overflow-y:auto; padding-top:12px;">
+                  <!-- Overdue task -->
+                  <div data-dom-id="task-item-1" style="display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid var(--divider);">
+                    <div style="flex-shrink:0; padding-top:1px;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                    </div>
+                    <div style="flex:1; min-w-0;">
+                      <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                        <span class="truncate" style="font-size:14px; font-weight:500; color:var(--danger);">数据看板重构-前端接口联调</span>
+                        <span class="tag" style="background:rgba(239,68,68,0.12); color:var(--danger); flex-shrink:0;">逾期2天</span>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="truncate" style="font-size:12px; color:var(--text-tertiary);">运营数据平台</span>
+                        <span style="font-size:12px; color:var(--danger); flex-shrink:0;">6月25日</span>
+                        <span class="tag" style="background:rgba(239,68,68,0.1); color:var(--priority-urgent); flex-shrink:0;">紧急</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Task 2 -->
+                  <div data-dom-id="task-item-2" style="display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid var(--divider);">
+                    <div style="flex-shrink:0; padding-top:1px;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                    </div>
+                    <div style="flex:1; min-w:0;">
+                      <div style="margin-bottom:4px;">
+                        <span class="truncate" style="font-size:14px; font-weight:500; color:var(--text-primary);">用户管理模块 PRD 评审意见修订</span>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="truncate" style="font-size:12px; color:var(--text-tertiary);">用户中心</span>
+                        <span style="font-size:12px; color:var(--text-secondary); flex-shrink:0;">6月28日</span>
+                        <span class="tag" style="background:rgba(245,158,11,0.1); color:var(--priority-high); flex-shrink:0;">高</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Task 3 -->
+                  <div data-dom-id="task-item-3" style="display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid var(--divider);">
+                    <div style="flex-shrink:0; padding-top:1px;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                    </div>
+                    <div style="flex:1; min-w:0;">
+                      <div style="margin-bottom:4px;">
+                        <span class="truncate" style="font-size:14px; font-weight:500; color:var(--text-primary);">消息推送服务容器化部署</span>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="truncate" style="font-size:12px; color:var(--text-tertiary);">基础设施</span>
+                        <span style="font-size:12px; color:var(--text-secondary); flex-shrink:0;">6月29日</span>
+                        <span class="tag" style="background:rgba(59,130,246,0.1); color:var(--priority-medium); flex-shrink:0;">中</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Task 4 -->
+                  <div data-dom-id="task-item-4" style="display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid var(--divider);">
+                    <div style="flex-shrink:0; padding-top:1px;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                    </div>
+                    <div style="flex:1; min-w:0;">
+                      <div style="margin-bottom:4px;">
+                        <span class="truncate" style="font-size:14px; font-weight:500; color:var(--text-primary);">周报模板升级-新增风险项追踪</span>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="truncate" style="font-size:12px; color:var(--text-tertiary);">内部工具</span>
+                        <span style="font-size:12px; color:var(--text-secondary); flex-shrink:0;">6月30日</span>
+                        <span class="tag" style="background:rgba(100,116,139,0.1); color:var(--priority-low); flex-shrink:0;">低</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Task 5 - today due -->
+                  <div data-dom-id="task-item-5" style="display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid var(--divider);">
+                    <div style="flex-shrink:0; padding-top:1px;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                    </div>
+                    <div style="flex:1; min-w:0;">
+                      <div style="margin-bottom:4px;">
+                        <span class="truncate" style="font-size:14px; font-weight:500; color:var(--text-primary);">统一登录页视觉优化</span>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="truncate" style="font-size:12px; color:var(--text-tertiary);">用户中心</span>
+                        <span style="font-size:12px; color:var(--warning); flex-shrink:0;">今日截止</span>
+                        <span class="tag" style="background:rgba(245,158,11,0.1); color:var(--priority-high); flex-shrink:0;">高</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Region 3: Approval Queue (40% right) -->
+              <div class="card card-padded" style="display:flex; flex-direction:column; min-height:440px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="text-lg" style="color:var(--text-primary);">待我审批</span>
+                    <span class="tag" style="background:var(--accent-subtle); color:var(--accent);">5</span>
+                  </div>
+                  <a href="approvals.html" class="btn-sm" style="display:inline-flex; align-items:center; gap:4px; color:var(--accent); font-size:13px; text-decoration:none; padding:4px 0; transition:opacity var(--duration-fast);">
+                    查看全部
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                  </a>
+                </div>
+
+                <!-- Approval items -->
+                <div style="flex:1; overflow-y:auto;">
+                  <!-- Item 1: Project approval -->
+                  <div data-dom-id="approval-item-1" style="position:relative; padding:12px 0 12px 16px; border-bottom:1px solid var(--divider);">
+                    <div style="position:absolute; left:0; top:12px; bottom:12px; width:2px; background:var(--accent); border-radius:1px;"></div>
+                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:8px;">
+                      <span style="font-size:18px; flex-shrink:0; line-height:1;">🏗</span>
+                      <div style="flex:1; min-w:0;">
+                        <div class="truncate" style="font-size:14px; font-weight:500; color:var(--text-primary); margin-bottom:2px;">用户管理模块 PRD 项目立项</div>
+                        <div style="font-size:12px; color:var(--text-tertiary);">提交人: 王磊 · 2小时前</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:4px; margin-bottom:10px; margin-left:28px;">
+                      <span style="font-size:11px; color:var(--info); background:rgba(59,130,246,0.1); padding:1px 6px; border-radius:var(--radius-sm);">L1 直属负责人审批中</span>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-left:28px;">
+                      <button class="btn btn-sm btn-primary" data-dom-id="approve-btn-1" style="height:28px; padding:0 14px; font-size:12px;">通过</button>
+                      <button class="btn btn-sm btn-secondary" data-dom-id="reject-btn-1" style="height:28px; padding:0 14px; font-size:12px;">驳回</button>
+                    </div>
+                  </div>
+
+                  <!-- Item 2: Task approval -->
+                  <div data-dom-id="approval-item-2" style="position:relative; padding:12px 0 12px 16px; border-bottom:1px solid var(--divider);">
+                    <div style="position:absolute; left:0; top:12px; bottom:12px; width:2px; background:var(--accent); border-radius:1px;"></div>
+                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:8px;">
+                      <span style="font-size:18px; flex-shrink:0; line-height:1;">📋</span>
+                      <div style="flex:1; min-w:0;">
+                        <div class="truncate" style="font-size:14px; font-weight:500; color:var(--text-primary); margin-bottom:2px;">数据看板重构 任务验收审核</div>
+                        <div style="font-size:12px; color:var(--text-tertiary);">提交人: 陈芳 · 5小时前</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-left:28px;">
+                      <button class="btn btn-sm btn-primary" data-dom-id="approve-btn-2" style="height:28px; padding:0 14px; font-size:12px;">通过</button>
+                      <button class="btn btn-sm btn-secondary" data-dom-id="reject-btn-2" style="height:28px; padding:0 14px; font-size:12px;">驳回</button>
+                    </div>
+                  </div>
+
+                  <!-- Item 3: Project approval -->
+                  <div data-dom-id="approval-item-3" style="position:relative; padding:12px 0 12px 16px; border-bottom:1px solid var(--divider);">
+                    <div style="position:absolute; left:0; top:12px; bottom:12px; width:2px; background:var(--warning); border-radius:1px;"></div>
+                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:8px;">
+                      <span style="font-size:18px; flex-shrink:0; line-height:1;">🏗</span>
+                      <div style="flex:1; min-w:0;">
+                        <div class="truncate" style="font-size:14px; font-weight:500; color:var(--text-primary); margin-bottom:2px;">实时消息推送平台 项目立项</div>
+                        <div style="font-size:12px; color:var(--text-tertiary);">提交人: 刘洋 · 8小时前</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:4px; margin-bottom:10px; margin-left:28px;">
+                      <span style="font-size:11px; color:var(--warning); background:rgba(245,158,11,0.1); padding:1px 6px; border-radius:var(--radius-sm);">L1 直属负责人审批中</span>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-left:28px;">
+                      <button class="btn btn-sm btn-primary" data-dom-id="approve-btn-3" style="height:28px; padding:0 14px; font-size:12px;">通过</button>
+                      <button class="btn btn-sm btn-secondary" data-dom-id="reject-btn-3" style="height:28px; padding:0 14px; font-size:12px;">驳回</button>
+                    </div>
+                  </div>
+
+                  <!-- Item 4: Task approval -->
+                  <div data-dom-id="approval-item-4" style="position:relative; padding:12px 0 12px 16px; border-bottom:1px solid var(--divider);">
+                    <div style="position:absolute; left:0; top:12px; bottom:12px; width:2px; background:var(--accent); border-radius:1px;"></div>
+                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:8px;">
+                      <span style="font-size:18px; flex-shrink:0; line-height:1;">📋</span>
+                      <div style="flex:1; min-w:0;">
+                        <div class="truncate" style="font-size:14px; font-weight:500; color:var(--text-primary); margin-bottom:2px;">消息推送服务容器化 任务完成审核</div>
+                        <div style="font-size:12px; color:var(--text-tertiary);">提交人: 赵伟 · 昨天</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-left:28px;">
+                      <button class="btn btn-sm btn-primary" data-dom-id="approve-btn-4" style="height:28px; padding:0 14px; font-size:12px;">通过</button>
+                      <button class="btn btn-sm btn-secondary" data-dom-id="reject-btn-4" style="height:28px; padding:0 14px; font-size:12px;">驳回</button>
+                    </div>
+                  </div>
+
+                  <!-- Item 5: Project approval -->
+                  <div data-dom-id="approval-item-5" style="position:relative; padding:12px 0 12px 16px;">
+                    <div style="position:absolute; left:0; top:12px; bottom:12px; width:2px; background:var(--accent); border-radius:1px;"></div>
+                    <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:8px;">
+                      <span style="font-size:18px; flex-shrink:0; line-height:1;">🏗</span>
+                      <div style="flex:1; min-w:0;">
+                        <div class="truncate" style="font-size:14px; font-weight:500; color:var(--text-primary); margin-bottom:2px;">自动化测试平台建设 项目立项</div>
+                        <div style="font-size:12px; color:var(--text-tertiary);">提交人: 孙悦 · 昨天</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:4px; margin-bottom:10px; margin-left:28px;">
+                      <span style="font-size:11px; color:var(--info); background:rgba(59,130,246,0.1); padding:1px 6px; border-radius:var(--radius-sm);">L1 直属负责人审批中</span>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-left:28px;">
+                      <button class="btn btn-sm btn-primary" data-dom-id="approve-btn-5" style="height:28px; padding:0 14px; font-size:12px;">通过</button>
+                      <button class="btn btn-sm btn-secondary" data-dom-id="reject-btn-5" style="height:28px; padding:0 14px; font-size:12px;">驳回</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Region 4: Team Activity Timeline -->
+            <div class="card card-padded">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                <span class="text-lg" style="color:var(--text-primary);">团队动态</span>
+                <span style="font-size:12px; color:var(--text-tertiary);">最近 24 小时</span>
+              </div>
+              <div style="position:relative;">
+                <!-- Timeline vertical line -->
+                <div style="position:absolute; left:14px; top:0; bottom:0; width:1px; background:var(--divider);"></div>
+                <!-- Activity items -->
+                <div style="display:flex; flex-direction:column; gap:0;">
+                  <!-- Activity 1 -->
+                  <div data-dom-id="activity-1" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--accent); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--accent); flex-shrink:0; margin-top:2px;">王</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">王磊</span>
+                        <span style="color:var(--text-secondary);"> 提交了审核 </span>
+                        <span style="color:var(--accent);">数据看板重构任务</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">12 分钟前</span>
+                    </div>
+                  </div>
+                  <!-- Activity 2 -->
+                  <div data-dom-id="activity-2" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--success); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--success); flex-shrink:0; margin-top:2px;">李</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">李娜</span>
+                        <span style="color:var(--text-secondary);"> 通过了 </span>
+                        <span style="color:var(--accent);">用户管理模块 PRD 项目立项申请</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">1 小时前</span>
+                    </div>
+                  </div>
+                  <!-- Activity 3 -->
+                  <div data-dom-id="activity-3" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--info); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--info); flex-shrink:0; margin-top:2px;">陈</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">陈芳</span>
+                        <span style="color:var(--text-secondary);"> 完成了任务 </span>
+                        <span style="color:var(--accent);">周报模板升级-新增风险项追踪</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">2 小时前</span>
+                    </div>
+                  </div>
+                  <!-- Activity 4 -->
+                  <div data-dom-id="activity-4" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--warning); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--warning); flex-shrink:0; margin-top:2px;">刘</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">刘洋</span>
+                        <span style="color:var(--text-secondary);"> 创建了新项目 </span>
+                        <span style="color:var(--accent);">实时消息推送平台</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">3 小时前</span>
+                    </div>
+                  </div>
+                  <!-- Activity 5 -->
+                  <div data-dom-id="activity-5" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--danger); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--danger); flex-shrink:0; margin-top:2px;">赵</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">赵伟</span>
+                        <span style="color:var(--text-secondary);"> 驳回了 </span>
+                        <span style="color:var(--accent);">消息推送服务容器化 任务验收审核</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">4 小时前</span>
+                    </div>
+                  </div>
+                  <!-- Activity 6 -->
+                  <div data-dom-id="activity-6" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--accent); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--accent); flex-shrink:0; margin-top:2px;">王</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">王磊</span>
+                        <span style="color:var(--text-secondary);"> 更新了项目进度 </span>
+                        <span style="color:var(--accent);">运营数据平台</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">5 小时前</span>
+                    </div>
+                  </div>
+                  <!-- Activity 7 -->
+                  <div data-dom-id="activity-7" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--success); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--success); flex-shrink:0; margin-top:2px;">李</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">李娜</span>
+                        <span style="color:var(--text-secondary);"> 分配了新任务给 </span>
+                        <span style="font-weight:500;">陈芳</span>
+                        <span style="color:var(--text-secondary);">: </span>
+                        <span style="color:var(--accent);">统一登录页视觉优化</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">6 小时前</span>
+                    </div>
+                  </div>
+                  <!-- Activity 8 -->
+                  <div data-dom-id="activity-8" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--info); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--info); flex-shrink:0; margin-top:2px;">陈</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">陈芳</span>
+                        <span style="color:var(--text-secondary);"> 开始进行处理任务 </span>
+                        <span style="color:var(--accent);">消息推送服务容器化部署</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">8 小时前</span>
+                    </div>
+                  </div>
+                  <!-- Activity 9 -->
+                  <div data-dom-id="activity-9" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--accent); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--accent); flex-shrink:0; margin-top:2px;">张</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">张明</span>
+                        <span style="color:var(--text-secondary);"> 将任务标记为高优先级 </span>
+                        <span style="color:var(--accent);">统一登录页视觉优化</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">10 小时前</span>
+                    </div>
+                  </div>
+                  <!-- Activity 10 -->
+                  <div data-dom-id="activity-10" style="display:flex; align-items:flex-start; gap:12px; padding:10px 0 10px 32px; position:relative;">
+                    <div style="position:absolute; left:14px; top:14px; width:8px; height:8px; border-radius:50%; background:var(--text-tertiary); transform:translateX(-4px);"></div>
+                    <div class="avatar avatar-xs" style="background:var(--text-tertiary); flex-shrink:0; margin-top:2px;">孙</div>
+                    <div style="flex:1; min-w:0;">
+                      <span style="font-size:13px; color:var(--text-primary);">
+                        <span style="font-weight:500;">孙悦</span>
+                        <span style="color:var(--text-secondary);"> 提交了验收申请 </span>
+                        <span style="color:var(--accent);">自动化测试平台建设 项目立项</span>
+                      </span>
+                      <span style="font-size:11px; color:var(--text-tertiary); margin-left:8px; flex-shrink:0;">22 小时前</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /page-body -->
+        </div><!-- /main-content -->
+      </div><!-- /app-layout -->
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

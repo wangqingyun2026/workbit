@@ -1,4 +1,4 @@
-<h2>系统架构总览 v2</h2>
+<h2>系统架构总览 v3</h2>
 <p class="subtitle">方案一：Next.js 全栈 — 响应式 Web，一套代码覆盖 PC 和移动端</p>
 
 <div class="section">
@@ -35,7 +35,7 @@
     <div style="display:flex;gap:16px">
       <div style="flex:1;background:#064e3b;padding:16px;border-radius:8px;text-align:center">
         <div style="color:#6ee7b7;font-weight:bold;margin-bottom:8px">🗄️ PostgreSQL</div>
-        <div style="color:#94a3b8;font-size:12px">主数据库</div>
+        <div style="color:#94a3b8;font-size:12px">主数据库 · 24（v1.0）→ 25（v1.1 Sprint）张表</div>
       </div>
       <div style="flex:1;background:#7c2d12;padding:16px;border-radius:8px;text-align:center">
         <div style="color:#fdba74;font-weight:bold;margin-bottom:8px">📦 Redis</div>
@@ -58,49 +58,79 @@
 
     <div style="background:#f0f9ff;padding:16px;border-radius:8px;border-left:3px solid #0ea5e9">
       <strong>🏢 组织架构管理</strong>
-      <p style="color:#64748b;font-size:13px;margin-top:4px">部门树 CRUD · 人员管理 · 上下级关系 · 物化路径查询</p>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">部门树 CRUD · 人员管理 · 上下级关系 · 物化路径查询 · 角色分配</p>
     </div>
 
     <div style="background:#fef3c7;padding:16px;border-radius:8px;border-left:3px solid #f59e0b">
       <strong>🔐 权限控制</strong>
-      <p style="color:#64748b;font-size:13px;margin-top:4px">RBAC · 组织架构数据权限 · 功能权限 · 上级可见下级数据</p>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">RBAC 5 角色（company_head/system_admin/dept_leader/project_owner/member）· org-scope 数据权限 · 权限码细粒度控制 · system_admin 运维子集不涉业务</p>
     </div>
 
     <div style="background:#dcfce7;padding:16px;border-radius:8px;border-left:3px solid #22c55e">
       <strong>📁 项目管理</strong>
-      <p style="color:#64748b;font-size:13px;margin-top:4px">项目 CRUD · 成员管理 · 产品线标签 · 项目审核人配置</p>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">项目 CRUD · 成员管理（owner/member 2 角色）· 产品线标签 · 项目创建三级审批链 · 归档/恢复 · <span style="color:#92400e">Sprint 迭代管理（v1.1，FR-PROJ-018~021）</span></p>
     </div>
 
     <div style="background:#f3e8ff;padding:16px;border-radius:8px;border-left:3px solid #a855f7">
       <strong>✅ 任务管理</strong>
-      <p style="color:#64748b;font-size:13px;margin-top:4px">任务 CRUD · 状态流转 · 审核 · 指派 · 协作人 · 子任务</p>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">任务 9 状态机（pending_approval/unplanned/pending/in_progress/paused/in_review/completed/rejected/cancelled）· 审核门禁 · 指派 · 协作人 · 子任务 · 暂停/恢复 · 看板拖拽</p>
     </div>
 
     <div style="background:#e0f2fe;padding:16px;border-radius:8px;border-left:3px solid #0284c7">
       <strong>📊 工作台 Dashboard</strong>
-      <p style="color:#64748b;font-size:13px;margin-top:4px">我的待办 · 我负责的项目 · 待我审核 · 权限驱动千人千面</p>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">权限驱动的个人数据聚合看板（今日待办/我的任务/待我审核/我负责的项目/我发起的审批/团队动态）</p>
     </div>
 
     <div style="background:#fff7ed;padding:16px;border-radius:8px;border-left:3px solid #ea580c">
       <strong>📝 复盘统计</strong>
-      <p style="color:#64748b;font-size:13px;margin-top:4px">预估 vs 实际耗时 · 项目维度统计 · 个人效率分析</p>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">预估 vs 实际耗时 · 项目维度统计 · 个人效率分析 · 周报/月报 · 数据导出</p>
     </div>
 
     <div style="background:#f1f5f9;padding:16px;border-radius:8px;border-left:3px solid #64748b">
       <strong>📋 操作日志</strong>
-      <p style="color:#64748b;font-size:13px;margin-top:4px">全操作审计 · 谁在什么时候改了审了什么</p>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">全操作审计 · 哈希链防篡改预留</p>
     </div>
 
     <div style="background:#ecfdf5;padding:16px;border-radius:8px;border-left:3px solid #10b981">
       <strong>📎 文件附件</strong>
-      <p style="color:#64748b;font-size:13px;margin-top:4px">任务附件上传下载 · 截图文档</p>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">任务附件上传下载</p>
     </div>
 
     <div style="background:#fdf2f8;padding:16px;border-radius:8px;border-left:3px solid #db2777">
       <strong>⚙️ 系统设置</strong>
-      <p style="color:#64748b;font-size:13px;margin-top:4px">产品线标签管理 · 全局配置 · 审核开关</p>
+      <p style="color:#64748b;font-size:13px;margin-top:4px">产品线标签管理 · 全局配置 · 通知设置 · 标签管理</p>
     </div>
 
+  </div>
+</div>
+
+<div class="section">
+  <h3>数据表清单（24 张表 v1.0 → 25 张表 v1.1 Sprint）</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;font-size:13px">
+    <div style="background:#f0f9ff;padding:12px;border-radius:8px;border-left:3px solid #0ea5e9">
+      <strong>🏢 组织架构域（2 表）</strong>
+      <p style="color:#64748b;font-size:12px;margin-top:4px">Department · User</p>
+    </div>
+    <div style="background:#fef3c7;padding:12px;border-radius:8px;border-left:3px solid #f59e0b">
+      <strong>🔐 权限域（4 表）</strong>
+      <p style="color:#64748b;font-size:12px;margin-top:4px">Role · UserRole · Permission · RolePermission</p>
+    </div>
+    <div style="background:#dcfce7;padding:12px;border-radius:8px;border-left:3px solid #22c55e">
+      <strong>📁 项目域（5 表 v1.0 → 6 表 v1.1）</strong>
+      <p style="color:#64748b;font-size:12px;margin-top:4px">ProductLine · Project · ProjectMember · ProjectReviewerConfig · ProjectApproval · <span style="color:#92400e">Sprint（v1.1）</span></p>
+    </div>
+    <div style="background:#f3e8ff;padding:12px;border-radius:8px;border-left:3px solid #a855f7">
+      <strong>✅ 任务域（8 表）</strong>
+      <p style="color:#64748b;font-size:12px;margin-top:4px">Task · TaskCollaborator · TaskReview · TaskProjectLink · TaskProgressLog · TaskWatcher · Tag · TaskTag</p>
+    </div>
+    <div style="background:#fdf2f8;padding:12px;border-radius:8px;border-left:3px solid #ec4899">
+      <strong>🔧 通用服务域（5 表）</strong>
+      <p style="color:#64748b;font-size:12px;margin-top:4px">Notification · UserNotificationPref · OperationLog · File · SystemConfig</p>
+    </div>
+  </div>
+  <div style="background:#fef3c7;padding:10px;border-radius:6px;margin-top:12px;font-size:12px;color:#92400e;line-height:1.6">
+    <strong>v1.0 新增 6 表：</strong>ProjectApproval · TaskProjectLink · Tag · TaskTag · TaskProgressLog · TaskWatcher<br>
+    <strong>v1.1 规划：</strong>Sprint 表（FR-PROJ-018~021，SprintStatus: active/completed/cancelled）+ User.resetToken/resetTokenExpiresAt（FR-AUTH-005）+ NotificationType.password_reset
   </div>
 </div>
 
@@ -115,5 +145,5 @@
     <span style="color:#94a3b8">+</span>
     <div style="background:#22c55e;color:#fff;padding:8px 16px;border-radius:20px;white-space:nowrap">飞书推送</div>
   </div>
-  <p style="color:#64748b;font-size:13px;margin-top:8px">通知场景：任务指派、审核请求、审核结果（通过/驳回）、任务到期提醒、协作人添加</p>
+  <p style="color:#64748b;font-size:13px;margin-top:8px">通知场景：任务指派、审核请求、审核结果（通过/驳回）、任务到期提醒、协作人添加、任务取消、项目立项审批（三级审批链各级通知）、任务暂停/恢复</p>
 </div>

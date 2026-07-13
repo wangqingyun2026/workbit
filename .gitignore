@@ -41,3 +41,9 @@ docs/_archive/reference/session.md
 
 # Claude Code local settings (personal)
 .claude/settings.local.json
+
+# local tooling / editor workspaces (not versioned)
+.obsidian/
+.playwright-mcp/
+.trae/
+.dev.log

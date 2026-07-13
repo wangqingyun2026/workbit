@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>API 接口设计 v2</title>
+<title>API 接口设计 v3</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box }
   body { font-family: -apple-system, 'Segoe UI', sans-serif; background:#f1f5f9; color:#1e293b; padding:24px 16px }
@@ -18,7 +18,9 @@
   .badge-put { background:#fef3c7; color:#92400e }
   .badge-delete { background:#fce4ec; color:#991b1b }
   .badge-patch { background:#f3e8ff; color:#7c3aed }
-  .badge-new { background:#fce4ec; color:#991b1b; font-size:10px; padding:1px 5px; border-radius:3px; margin-left:4px }
+  .badge-new { background:#dcfce7; color:#166534; font-size:10px; padding:1px 5px; border-radius:3px; margin-left:4px }
+  .badge-v11 { background:#e0e7ff; color:#4338ca; font-size:10px; padding:1px 5px; border-radius:3px; margin-left:4px }
+  .badge-removed { background:#fce4ec; color:#991b1b; font-size:10px; padding:1px 5px; border-radius:3px; margin-left:4px; text-decoration:line-through }
   table { width:100%; border-collapse:collapse; font-size:13px }
   th { background:#f8fafc; padding:10px 12px; text-align:left; font-weight:600; border-bottom:2px solid #e2e8f0 }
   td { padding:8px 12px; border-bottom:1px solid #f1f5f9; vertical-align:top }
@@ -54,29 +56,36 @@
 <body>
 <div class="container">
 
-<h2>API 接口设计 v2</h2>
-<p class="subtitle">RESTful · JWT Bearer Token · <code>/api/v1</code> 版本前缀 · 7 状态机 · 90 个接口</p>
+<h2>API 接口设计 v3</h2>
+<p class="subtitle">RESTful · JWT Bearer Token · <code>/api/v1</code> 版本前缀 · 9 状态机 · 93 个接口</p>
 
-<!-- ====== v1→v2 变更日志 ====== -->
+<!-- ====== v2→v3 变更日志 ====== -->
 <div class="changelog">
-  <h4>📋 v1 → v2 变更清单（技术评审后修订）</h4>
+  <h4>📋 v2 → v3 变更清单（9 状态机 + 权限修正 + 暂停恢复）</h4>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:8px">
     <div>
-      <li><span class="tag tag-fix">🔴 必须</span> 新增全局搜索 <code>GET /search</code></li>
-      <li><span class="tag tag-fix">🔴 必须</span> 新增加看板拖拽排序 <code>PATCH /tasks/:id/move</code></li>
-      <li><span class="tag tag-fix">🔴 必须</span> 新增 cancelled 状态 + <code>POST /tasks/:id/cancel</code></li>
-      <li><span class="tag tag-fix">🔴 必须</span> 新增重分配 <code>POST /tasks/:id/reassign</code></li>
-      <li><span class="tag tag-fix">🔴 必须</span> 新增项目恢复 <code>POST /projects/:id/restore</code></li>
-      <li><span class="tag tag-improve">🟡 改进</span> 全部路径加 <code>/v1</code> 版本前缀</li>
-      <li><span class="tag tag-improve">🟡 改进</span> 部分更新 <code>PUT</code> → <code>PATCH</code></li>
+      <li><span class="tag tag-fix">🔴 必须</span> 任务状态机 7→9 态：新增 pending_approval / paused</li>
+      <li><span class="tag tag-fix">🔴 必须</span> 新增 <code>POST /tasks/:id/pause</code>（in_progress → paused）</li>
+      <li><span class="tag tag-fix">🔴 必须</span> 新增 <code>POST /tasks/:id/resume</code>（paused → in_progress）</li>
+      <li><span class="tag tag-fix">🔴 必须</span> 新增 <code>POST /tasks/:id/approve-creation</code>（pending_approval → unplanned）</li>
+      <li><span class="tag tag-fix">🔴 必须</span> 新增 <code>POST /tasks/:id/reject-creation</code>（pending_approval → rejected）</li>
+      <li><span class="tag tag-fix">🔴 必须</span> POST /tasks 创建规则更新：非 owner → pending_approval；owner → unplanned/pending</li>
+      <li><span class="tag tag-fix">🔴 必须</span> DELETE /tasks/:id 允许删除状态新增 paused</li>
+      <li><span class="tag tag-fix">🔴 必须</span> 状态机乐观锁覆盖全部 9 态</li>
+      <li><span class="tag tag-improve">🟡 改进</span> 项目权限修正：PATCH/DELETE 改为 Owner（去 Manager）</li>
     </div>
     <div>
-      <li><span class="tag tag-improve">🟡 改进</span> 新增 <code>GET /health</code> + <code>GET /ready</code></li>
-      <li><span class="tag tag-improve">🟡 改进</span> 列表接口增加 <code>?fields=</code> 轻量返回</li>
-      <li><span class="tag tag-improve">🟡 改进</span> 新增通知偏好 <code>/profile/notification-prefs</code></li>
-      <li><span class="tag tag-notice">🟢 建议</span> 并发状态转换 → 乐观锁（标注）</li>
-      <li><span class="tag tag-notice">🟢 建议</span> 操作日志防篡改 → 哈希链（标注）</li>
-      <li><span class="tag tag-notice">🟢 建议</span> Dashboard 聚合 → Redis 缓存（标注）</li>
+      <li><span class="tag tag-improve">🟡 改进</span> 成员管理权限全部 Owner（去 Manager 引用）</li>
+      <li><span class="tag tag-removed" style="background:#fce4ec;color:#991b1b;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:600;margin-right:4px">🔴 删除</span> PATCH /projects/:id/members/:userId（FR-PROJ-009 删除，角色变更走转让）</li>
+      <li><span class="tag tag-improve">🟡 改进</span> POST /projects 权限改为 project:create 权限码</li>
+      <li><span class="tag tag-notice">🟢 标注</span> 审核人配置子资源标注 v1.1（FR-PROJ-011~012 延后）</li>
+      <li><span class="tag tag-notice">🟢 标注</span> POST /members body 枚举修正：owner / member（去 manager）</li>
+      <li><span class="tag tag-notice">🟢 标注</span> PATCH /auth/password → v1.1 管理员重置密码 FR-AUTH-005</li>
+      <li><span class="tag tag-fix">🆕 新增</span> <code>POST /projects/:id/approval</code>（FR-PROJ-013 立项审批，v1.0）</li>
+      <li><span class="tag tag-fix">🆕 新增</span> <code>POST /projects/:id/transfer</code>（FR-PROJ-014 负责人转让，v1.0；原标 v1.1 → 修正为 v1.0）</li>
+      <li><span class="tag tag-fix">🆕 新增</span> <code>GET /dashboard/my-initiated</code>（FR-DASH-004 我发起的审批追踪，v1.0）</li>
+      <li><span class="tag tag-fix">🆕 新增</span> <code>POST /tasks/:id/cancel</code> 支持 rejected→cancelled（放弃，FR-TASK-013）</li>
+      <li><span class="tag tag-fix">🆕 修正</span> 子任务免审（直接进 unplanned，不进 pending_approval）；删除 5 个虚构通知类型</li>
     </div>
   </div>
 </div>
@@ -154,7 +163,7 @@
     </div>
     <div class="convention-card">
       <h4>状态转换并发控制</h4>
-      <p>所有任务状态流转接口使用乐观锁：<br><code>UPDATE ... WHERE id=? AND status=?</code><br>影响行数=0 时返回 <code>40900</code> 冲突</p>
+      <p>所有任务状态流转接口使用乐观锁：<br><code>UPDATE ... WHERE id=? AND status=?</code><br>影响行数=0 时返回 <code>40900</code> 冲突。<br>v3 覆盖全部 9 个状态</p>
     </div>
   </div>
 </div>
@@ -224,7 +233,7 @@
     <tr>
       <td><span class="badge badge-patch">PATCH</span></td>
       <td class="path">/api/v1/auth/password</td>
-      <td class="desc">修改密码。Body: { oldPassword, newPassword }</td>
+      <td class="desc">修改密码。Body: { oldPassword, newPassword }。<span class="badge-v11">v1.1</span> 新增管理员重置密码接口 <code>POST /auth/reset-password</code>（FR-AUTH-005）</td>
       <td class="auth-required">需要</td>
     </tr>
   </table>
@@ -345,14 +354,14 @@
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/projects</td>
-      <td class="desc">项目列表。支持 <code>?status=&productLineId=&keyword=&leaderId=&fields=</code> 筛选 + 分页。按数据权限仅返回可见项目</td>
+      <td class="desc">项目列表。支持 <code>?status=&productLineId=&keyword=&ownerId=&fields=</code> 筛选 + 分页。按数据权限仅返回可见项目</td>
       <td class="auth-required">需要</td>
     </tr>
     <tr>
       <td><span class="badge badge-post">POST</span></td>
       <td class="path">/api/v1/projects</td>
-      <td class="desc">创建项目。Body: { name, description?, leaderId, productLineId?, startDate?, endDate?, memberIds[]?, templateId? }<br>支持从模板创建：传 templateId 预填项目信息和任务模板</td>
-      <td class="auth-required">管理员/部门负责人</td>
+      <td class="desc">创建项目。Body: { name, description?, ownerId, productLineId?, startDate?, endDate?, memberIds[]?, templateId? }<br>支持从模板创建：传 templateId 预填项目信息和任务模板。<br><strong>权限：需 project:create 权限码</strong>（管理员/部门负责人持有）</td>
+      <td class="auth-required">project:create</td>
     </tr>
     <tr>
       <td><span class="badge badge-get">GET</span></td>
@@ -363,24 +372,36 @@
     <tr>
       <td><span class="badge badge-patch">PATCH</span></td>
       <td class="path">/api/v1/projects/:id</td>
-      <td class="desc">编辑项目信息（部分更新）</td>
-      <td class="auth-required">Owner/Manager</td>
+      <td class="desc">编辑项目信息（部分更新）。<strong>仅 Owner 可编辑</strong></td>
+      <td class="auth-required">Owner</td>
     </tr>
     <tr>
       <td><span class="badge badge-delete">DELETE</span></td>
       <td class="path">/api/v1/projects/:id</td>
-      <td class="desc">归档项目（status → archived），不物理删除。有未完成任务时提示确认</td>
-      <td class="auth-required">Owner+管理员</td>
+      <td class="desc">归档项目（status → archived），不物理删除。有未完成任务时提示确认。<strong>仅 Owner + company_head</strong></td>
+      <td class="auth-required">Owner + company_head</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td class="path">/api/v1/projects/:id/restore</td>
+      <td class="desc">恢复已归档项目（archived → active）。Body 为空</td>
+      <td class="auth-required">Owner + company_head</td>
     </tr>
     <tr>
       <td><span class="badge badge-post">POST</span><span class="badge-new">NEW</span></td>
-      <td class="path">/api/v1/projects/:id/restore</td>
-      <td class="desc">恢复已归档项目（archived → active）。Body 为空</td>
-      <td class="auth-required">Owner+管理员</td>
+      <td class="path">/api/v1/projects/:id/approval</td>
+      <td class="desc"><strong>【项目立项审批】</strong> FR-PROJ-013（v1.0）。Body: { action: "approve"|"reject", comment? }。<br>运行时匹配 <code>currentApproverId</code>（非权限码）：approve 推进下一审批级，末级通过 → <code>active</code> 立项；reject → <code>rejected</code>（comment 必填）。通知创建人审批结果</td>
+      <td class="auth-required">当前级审批人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span><span class="badge-new">NEW</span></td>
+      <td class="path">/api/v1/projects/:id/transfer</td>
+      <td class="desc"><strong>【项目负责人转让】</strong> FR-PROJ-014（v1.0）。Body: { newOwnerId }。<br>同一事务：旧 owner→member / 新 owner→owner / <code>Project.ownerId</code> 变更 / 非终态任务 <code>reviewerId</code> 批量转移至新 owner。仅当前 owner 可发起（company_head 自然覆盖）；归档项目不可转让</td>
+      <td class="auth-required">Owner</td>
     </tr>
 
     <!-- 项目成员 -->
-    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">项目成员子资源</td></tr>
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">项目成员子资源 —— 权限全部为 Owner</td></tr>
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/projects/:id/members</td>
@@ -390,35 +411,35 @@
     <tr>
       <td><span class="badge badge-post">POST</span></td>
       <td class="path">/api/v1/projects/:id/members</td>
-      <td class="desc">添加项目成员。Body: { userId, role }。role 枚举: owner / manager / member</td>
-      <td class="auth-required">Owner/Manager</td>
+      <td class="desc">添加项目成员。Body: { userId, role }。role 枚举: <strong>owner / member</strong>（已去 manager）</td>
+      <td class="auth-required">Owner</td>
     </tr>
     <tr>
-      <td><span class="badge badge-patch">PATCH</span></td>
-      <td class="path">/api/v1/projects/:id/members/:userId</td>
-      <td class="desc">修改成员角色</td>
-      <td class="auth-required">Owner/Manager</td>
+      <td><span class="badge badge-patch">PATCH</span><span class="badge-removed">已删除</span></td>
+      <td class="path" style="text-decoration:line-through">/api/v1/projects/:id/members/:userId</td>
+      <td class="desc"><strong>已删除（FR-PROJ-009）</strong>。角色变更改为走项目转让接口 FR-PROJ-014（v1.0，<code>POST /projects/:id/transfer</code>）。成员增减通过 POST/DELETE members 实现</td>
+      <td class="auth-required">—</td>
     </tr>
     <tr>
       <td><span class="badge badge-delete">DELETE</span></td>
       <td class="path">/api/v1/projects/:id/members/:userId</td>
       <td class="desc">移除成员（该成员未完成任务需重新分配）</td>
-      <td class="auth-required">Owner/Manager</td>
+      <td class="auth-required">Owner</td>
     </tr>
 
-    <!-- 审核人配置 -->
-    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">审核人配置子资源</td></tr>
+    <!-- 审核人配置（延后 v1.1） -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">审核人配置子资源 <span class="badge-v11">v1.1</span></td></tr>
     <tr>
-      <td><span class="badge badge-get">GET</span></td>
+      <td><span class="badge badge-get">GET</span><span class="badge-v11">v1.1</span></td>
       <td class="path">/api/v1/projects/:id/reviewers</td>
-      <td class="desc">项目审核人配置列表（每个成员 → 指定审核人的映射）</td>
-      <td class="auth-required">Owner/Manager</td>
+      <td class="desc">项目审核人配置列表（每个成员 → 指定审核人的映射）。FR-PROJ-011~012 延后实现，表已建</td>
+      <td class="auth-required">Owner</td>
     </tr>
     <tr>
-      <td><span class="badge badge-put">PUT</span></td>
+      <td><span class="badge badge-put">PUT</span><span class="badge-v11">v1.1</span></td>
       <td class="path">/api/v1/projects/:id/reviewers</td>
       <td class="desc">批量更新审核人配置（全量替换）。Body: { configs: [{ memberId, reviewerId }] }</td>
-      <td class="auth-required">Owner/Manager</td>
+      <td class="auth-required">Owner</td>
     </tr>
 
     <!-- 项目模板 -->
@@ -449,11 +470,14 @@
 
 <!-- ====== 4. 任务（核心） ====== -->
 <div class="section">
-  <h3>✅ 4. 任务 (Tasks) —— 7 状态机</h3>
+  <h3>✅ 4. 任务 (Tasks) —— 9 状态机</h3>
 
   <div class="note-info">
-    <strong>状态变更：</strong>v2 新增 <code>cancelled</code> 状态。完整 7 状态：unplanned → pending → in_progress → in_review → completed / rejected / cancelled。<br>
-    cancelled 可从 unplanned / pending / in_progress 转入；in_review 和 completed 不可取消（需驳回后重新提交再取消，或由管理员强制操作）。
+    <strong>状态变更（v3）：</strong>v3 新增 <code>pending_approval</code>、<code>paused</code> 状态。完整 9 状态：<br>
+    <code>pending_approval → unplanned → pending → in_progress ⇄ paused → in_review → completed / rejected / cancelled</code><br><br>
+    <strong>创建审核门禁：</strong>非项目 owner 创建任务后进入 pending_approval，需项目负责人审核；owner 创建跳过，直接 unplanned/pending。<br>
+    <strong>暂停恢复：</strong>in_progress ⇄ paused，记录 pausedAt 和 pauseReason。<br>
+    <strong>取消约束：</strong>pending_approval 不可取消（驳回即可）；in_review 不可取消（先驳回）；paused 可取消；rejected 可取消（放弃，FR-TASK-013）；completed/cancelled 终态不可取消。
   </div>
 
   <table>
@@ -469,15 +493,18 @@
     <tr>
       <td><span class="badge badge-post">POST</span></td>
       <td class="path">/api/v1/tasks</td>
-      <td class="desc">创建任务。Body: { projectId, title, description?, priority?, assigneeId?, parentTaskId?, reviewerId?, estimatedHours?, startDate?, dueDate?, collaboratorIds[]?, tagIds[]? }<br>
-        如 assigneeId 为空，状态自动设为 unplanned；有指派人则设为 pending。<br>
-        reviewerId 为空时自动按审核人链路规则计算</td>
+      <td class="desc"><strong>创建任务（v3 新增创建审核门禁）</strong>。<br>
+        Body: { projectId, title, description?, priority?, assigneeId?, parentTaskId?, reviewerId?, estimatedHours?, startDate?, dueDate?, collaboratorIds[]?, tagIds[]? }<br><br>
+        <strong>初始状态规则：</strong><br>
+        · 创建人非项目 owner → <code>pending_approval</code>（需项目负责人审核）<br>
+        · 创建人为项目 owner → 有 assigneeId 时 <code>pending</code>，无 assigneeId 时 <code>unplanned</code><br>
+        · reviewerId 为空时自动按审核人链路规则计算</td>
       <td class="auth-required">项目成员</td>
     </tr>
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/tasks/:id</td>
-      <td class="desc">任务详情（含子任务列表、协作人、审核记录、附件列表、操作日志）</td>
+      <td class="desc">任务详情（含子任务列表、协作人、审核记录、附件列表、操作日志、暂停历史）</td>
       <td class="auth-required">相关人员</td>
     </tr>
     <tr>
@@ -490,17 +517,32 @@
     <tr>
       <td><span class="badge badge-delete">DELETE</span></td>
       <td class="path">/api/v1/tasks/:id</td>
-      <td class="desc">删除任务（仅 unplanned / pending / cancelled 状态可删；有子任务时需先删除子任务）</td>
+      <td class="desc">删除任务（仅 <strong>unplanned / pending / cancelled / paused</strong> 状态可删；有子任务时需先删除子任务）<span class="badge-new">+paused</span></td>
       <td class="auth-required">负责人/上级</td>
     </tr>
 
-    <!-- 状态流转（核心） -->
-    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">状态流转 —— 每个接口对应一个确切的按钮操作 | 服务端乐观锁防并发</td></tr>
+    <!-- 创建审核（v3 新增） -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">创建审核 —— v3 新增 pending_approval 流转 <span class="badge-new">NEW</span></td></tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span><span class="badge-new">NEW</span></td>
+      <td class="path">/api/v1/tasks/:id/approve-creation</td>
+      <td class="desc"><strong>【审核通过-创建】</strong> pending_approval → unplanned。<br>项目负责人审核通过非 owner 成员创建的任务。Body: { comment? }。通知创建人</td>
+      <td class="auth-required">项目 owner</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span><span class="badge-new">NEW</span></td>
+      <td class="path">/api/v1/tasks/:id/reject-creation</td>
+      <td class="desc"><strong>【驳回-创建】</strong> pending_approval → rejected。<br>项目负责人驳回创建申请。Body: { comment } (驳回意见必填)。通知创建人，附驳回原因。<br>⚠ 此 rejected 不可通过 restart 重启（区别于 in_review 驳回）</td>
+      <td class="auth-required">项目 owner</td>
+    </tr>
+
+    <!-- 状态流转 -->
+    <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">状态流转 —— 每个接口对应一个确切的按钮操作 | 服务端乐观锁防并发（覆盖 9 态）</td></tr>
     <tr>
       <td><span class="badge badge-post">POST</span></td>
       <td class="path">/api/v1/tasks/:id/assign</td>
       <td class="desc"><strong>【分配/指派】</strong> unplanned → pending。<br>Body: { assigneeId, reviewerId? }<br>支持跨层级指派：上级可将任务指派给组织架构中任意下级</td>
-      <td class="auth-required">组长/上级</td>
+      <td class="auth-required">项目负责人/上级</td>
     </tr>
     <tr>
       <td><span class="badge badge-post">POST</span></td>
@@ -513,6 +555,18 @@
       <td class="path">/api/v1/tasks/:id/start</td>
       <td class="desc"><strong>【执行】</strong> pending → in_progress。<br>记录实际开始时间，Body: { actualStartTime? }（不传默认当前时间）</td>
       <td class="auth-required">任务负责人</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span><span class="badge-new">NEW</span></td>
+      <td class="path">/api/v1/tasks/:id/pause</td>
+      <td class="desc"><strong>【暂停】</strong> in_progress → paused。<br>Body: { reason } (暂停原因必填)。记录 pausedAt = 当前时间。通知负责人 + 协作人</td>
+      <td class="auth-required">任务负责人 / 上级</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span><span class="badge-new">NEW</span></td>
+      <td class="path">/api/v1/tasks/:id/resume</td>
+      <td class="desc"><strong>【恢复】</strong> paused → in_progress。<br>清除 pausedAt，保留暂停历史到 TaskProgressLog。Body: { comment? }。通知负责人 + 协作人</td>
+      <td class="auth-required">任务负责人 / 上级</td>
     </tr>
     <tr>
       <td><span class="badge badge-post">POST</span></td>
@@ -535,26 +589,26 @@
     <tr>
       <td><span class="badge badge-post">POST</span></td>
       <td class="path">/api/v1/tasks/:id/restart</td>
-      <td class="desc"><strong>【重启任务】</strong> rejected → in_progress。<br>保留历史审核记录在 TaskReview 中，重新进入开发</td>
+      <td class="desc"><strong>【重启任务】</strong> rejected → in_progress。<br>仅 in_review 驳回可重启（pending_approval 驳回不可重启）。保留历史审核记录在 TaskReview 中，重新进入开发</td>
       <td class="auth-required">任务负责人</td>
     </tr>
     <tr>
-      <td><span class="badge badge-post">POST</span><span class="badge-new">NEW</span></td>
+      <td><span class="badge badge-post">POST</span></td>
       <td class="path">/api/v1/tasks/:id/cancel</td>
-      <td class="desc"><strong>【取消任务】</strong> unplanned|pending|in_progress → cancelled。<br>Body: { reason? }。需求变更/项目暂停等原因取消。in_review 和 completed 状态不可取消</td>
+      <td class="desc"><strong>【取消任务】</strong> unplanned|pending|in_progress|<strong>paused</strong>|rejected → cancelled。<br>Body: { reason? }。需求变更/项目暂停等原因取消；rejected 态取消即"放弃"（FR-TASK-013）。<br>pending_approval 和 in_review 状态不可取消；completed/cancelled 终态不可取消；rejected 可取消（放弃）</td>
       <td class="auth-required">负责人/上级/管理员</td>
     </tr>
     <tr>
-      <td><span class="badge badge-post">POST</span><span class="badge-new">NEW</span></td>
+      <td><span class="badge badge-post">POST</span></td>
       <td class="path">/api/v1/tasks/:id/reassign</td>
-      <td class="desc"><strong>【重新分配】</strong> 更换任务负责人（状态不变）。<br>Body: { newAssigneeId, reason? }。仅 pending / in_progress 状态可操作。reassign 后 reviewerId 按新 assignee 的审核链路重新计算</td>
-      <td class="auth-required">组长/上级</td>
+      <td class="desc"><strong>【重新分配】</strong> 更换任务负责人（状态不变）。<br>Body: { newAssigneeId, reason? }。仅 pending / in_progress / paused 状态可操作。reassign 后 reviewerId 按新 assignee 的审核链路重新计算</td>
+      <td class="auth-required">项目负责人/上级</td>
     </tr>
 
     <!-- 看板排序 -->
     <tr><td colspan="4" style="background:#f8fafc;font-weight:600;padding:10px 12px">看板排序</td></tr>
     <tr>
-      <td><span class="badge badge-patch">PATCH</span><span class="badge-new">NEW</span></td>
+      <td><span class="badge badge-patch">PATCH</span></td>
       <td class="path">/api/v1/tasks/:id/move</td>
       <td class="desc"><strong>【看板拖拽】</strong> 移动任务排序位置或切换状态列。<br>Body: { status?, sortOrder?, prevTaskId?, nextTaskId? }<br>仅传 status → 切换状态列（等同于快捷状态变更）；仅传 sortOrder → 同列内排序；同时传 → 跨列移动+排序</td>
       <td class="auth-required">项目成员</td>
@@ -571,7 +625,7 @@
     <tr>
       <td><span class="badge badge-post">POST</span></td>
       <td class="path">/api/v1/tasks/:id/subtasks</td>
-      <td class="desc">创建子任务。Body 同任务创建，parentTaskId 自动设为当前任务</td>
+      <td class="desc">创建子任务。Body 同任务创建，parentTaskId 自动设为当前任务。子任务免审，创建后直接进入 unplanned（不进 pending_approval）</td>
       <td class="auth-required">项目成员</td>
     </tr>
 
@@ -595,7 +649,7 @@
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/tasks/:id/reviews</td>
-      <td class="desc">审核历史记录列表（按时间倒序）</td>
+      <td class="desc">审核历史记录列表（含创建审核 + 成果审核，按时间倒序）</td>
       <td class="auth-required">相关人员</td>
     </tr>
 
@@ -611,12 +665,13 @@
       <td><span class="badge badge-post">POST</span></td>
       <td class="path">/api/v1/task-templates</td>
       <td class="desc">创建任务模板。Body: { name, description?, title?, priority?, estimatedHours?, tagIds[]? }</td>
-      <td class="auth-required">管理员/组长</td>
+      <td class="auth-required">管理员/项目负责人</td>
     </tr>
   </table>
 
   <div class="note-warn">
-    <strong>状态机强校验（乐观锁）：</strong>每个流转接口必须校验 <code>WHERE id=? AND status=当前状态</code>，影响行数为 0 则返回 <code>40900</code>（"任务状态已变更，请刷新后重试"）。防止两人同时操作导致状态错乱。
+    <strong>状态机强校验（乐观锁，v3 覆盖 9 态）：</strong>每个流转接口必须校验 <code>WHERE id=? AND status=当前状态</code>，影响行数为 0 则返回 <code>40900</code>（"任务状态已变更，请刷新后重试"）。防止两人同时操作导致状态错乱。<br>
+    覆盖 9 态：pending_approval / unplanned / pending / in_progress / paused / in_review / completed / rejected / cancelled。
   </div>
 </div>
 
@@ -630,8 +685,8 @@
       <td class="path">/api/v1/dashboard/overview</td>
       <td class="desc"><strong>工作台首页聚合数据：</strong><br>
         · 今日待办焦点（到期今天/已逾期，按优先级排列）<br>
-        · 我的任务按状态分组统计（进行中/待审核/待处理数量）<br>
-        · 待我审核队列（前 5 条 + 总数）<br>
+        · 我的任务按状态分组统计（进行中/待审核/待处理/已暂停数量）<br>
+        · 待我审核队列（成果审核 + 创建审核，前 5 条 + 总数）<br>
         · 我负责的项目（进度概览：总任务数/完成率）<br>
         · 团队动态（近期完成/新增任务时间线，最近 10 条）<br>
         · 快捷统计数据（本月完成任务数/总工时）<br>
@@ -641,14 +696,20 @@
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/dashboard/my-tasks</td>
-      <td class="desc">我的任务列表（分状态 Tab：进行中/待审核/待处理）。支持 ?status= 筛选 + 分页</td>
+      <td class="desc">我的任务列表（分状态 Tab：进行中/待审核/待处理/已暂停）。支持 ?status= 筛选 + 分页</td>
       <td class="auth-required">需要</td>
     </tr>
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/dashboard/review-queue</td>
-      <td class="desc">待我审核队列（分页），支持一键审批。每项含任务摘要 + 提交时间 + 预估工时</td>
+      <td class="desc">待我审核队列（分页），含成果审核 + 创建审核，支持一键审批。每项含任务摘要 + 提交时间 + 预估工时</td>
       <td class="auth-required">有审核权限</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span><span class="badge-new">NEW</span></td>
+      <td class="path">/api/v1/dashboard/my-initiated</td>
+      <td class="desc"><strong>我发起的审批追踪</strong> FR-DASH-004（v1.0）。Query: <code>?type=all|project|task</code>。<br>聚合两类：①项目立项（<code>ownerId=我</code> 且 <code>pending_approval/rejected</code>，含三级审批链进度）②任务审核（<code>creatorId=我</code> 且 <code>in_review/rejected/pending_approval</code>）。返回 <code>{ projects, tasks }</code>；审批终态（active/rejected/completed/cancelled）自动移出</td>
+      <td class="auth-required">需要</td>
     </tr>
   </table>
   <div class="note-info">
@@ -666,7 +727,7 @@
       <td class="path">/api/v1/calendar/events</td>
       <td class="desc">获取日历事件。Query: <code>?startDate=&endDate=&projectId=&assigneeId=&productLineId=</code><br>
         返回时间范围内所有任务（含起止日期、状态、颜色标签）。<br>
-        按项目/负责人/产品线着色区分；到期日红色高亮；已完成任务半透明；已取消任务不显示</td>
+        按项目/负责人/产品线着色区分；到期日红色高亮；已完成任务半透明；已取消/已驳回任务不显示</td>
       <td class="auth-required">需要</td>
     </tr>
   </table>
@@ -680,31 +741,31 @@
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/analytics/personal</td>
-      <td class="desc">个人效率分析：预估 vs 实际工时对比 / 各状态任务分布 / 月度完成趋势 / 审核通过率 / 平均任务周期</td>
+      <td class="desc">个人效率分析：预估 vs 实际工时对比 / 各状态任务分布 / 月度完成趋势 / 审核通过率 / 平均任务周期 / 暂停总时长</td>
       <td class="auth-required">需要</td>
     </tr>
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/analytics/projects</td>
-      <td class="desc">项目维度统计：进度（完成率%）/ 总工时 / 成员贡献分布 / 延期率 / 按 <code>?projectId=</code> 单项目钻取</td>
+      <td class="desc">项目维度统计：进度（完成率%）/ 总工时 / 成员贡献分布 / 延期率 / 暂停率 / 创建审核通过率 / 按 <code>?projectId=</code> 单项目钻取</td>
       <td class="auth-required">需要</td>
     </tr>
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/analytics/team</td>
-      <td class="desc">团队统计（管理者视图）：人均负载（进行中任务数）/ 部门完成率排名 / 审核通过率 / 成员效率排行。数据范围限于当前用户的下级</td>
-      <td class="auth-required">组长/部门负责人</td>
+      <td class="desc">团队统计（管理者视图）：人均负载（进行中+已暂停任务数）/ 部门完成率排名 / 审核通过率 / 成员效率排行。数据范围限于当前用户的下级</td>
+      <td class="auth-required">项目负责人/部门负责人</td>
     </tr>
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/analytics/reports/weekly</td>
-      <td class="desc">周报数据生成。Query: <code>?weekStart=</code>。统计本周完成任务、新增任务、工时汇总、成员贡献（按项目分组）</td>
+      <td class="desc">周报数据生成。Query: <code>?weekStart=</code>。统计本周完成任务、新增任务、工时汇总、暂停任务、成员贡献（按项目分组）</td>
       <td class="auth-required">需要</td>
     </tr>
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/analytics/reports/monthly</td>
-      <td class="desc">月报数据生成。Query: <code>?month=</code>。统计本月完成任务、新增任务、工时汇总、延期任务、团队排名</td>
+      <td class="desc">月报数据生成。Query: <code>?month=</code>。统计本月完成任务、新增任务、工时汇总、延期任务、暂停统计、团队排名</td>
       <td class="auth-required">需要</td>
     </tr>
     <tr>
@@ -724,7 +785,8 @@
     <tr>
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/notifications</td>
-      <td class="desc">我的通知列表。支持 <code>?isRead=&type=&page=&pageSize=</code> 筛选。按时间倒序</td>
+      <td class="desc">我的通知列表。支持 <code>?isRead=&type=&page=&pageSize=</code> 筛选。按时间倒序<br>
+        通知类型复用 PRD 既有 11 类 NotificationType（schema 现有 10：assign/review_request/review_result/collaborator_added/deadline_reminder/task_cancelled/project_approval_request/project_approval_result/project_created/project_member_added；password_reset 待 v1.1 FR-AUTH-005），<strong>不新增</strong> task_created_for_review/task_create_approved/task_create_rejected/task_paused/task_resumed 等虚构类型</td>
       <td class="auth-required">需要</td>
     </tr>
     <tr>
@@ -859,7 +921,7 @@
       <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/logs</td>
       <td class="desc">操作日志查询。支持 <code>?userId=&action=&entityType=&entityId=&createdAtFrom=&createdAtTo=</code> + 分页。<br>
-        detail 字段为 JSONB，存储变更前后的差异</td>
+        detail 字段为 JSONB，存储变更前后的差异。v3 新增 action 类型：approve_task_creation、reject_task_creation、pause_task、resume_task</td>
       <td class="auth-required">管理员/部门负责人</td>
     </tr>
 
@@ -877,14 +939,14 @@
       <td class="auth-required">需要</td>
     </tr>
     <tr>
-      <td><span class="badge badge-get">GET</span><span class="badge-new">NEW</span></td>
+      <td><span class="badge badge-get">GET</span></td>
       <td class="path">/api/v1/profile/notification-prefs</td>
       <td class="desc">获取个人通知偏好。返回各通知类型的渠道设置：<br>
-        <code>{ taskAssigned: "both", reviewRequest: "both", reviewResult: "both", taskRejected: "both", collaboratorAdded: "in_app", deadlineReminder: "both" }</code></td>
+        <code>{ taskAssigned: "both", reviewRequest: "both", reviewResult: "both", taskRejected: "both", taskPaused: "both", taskResumed: "both", collaboratorAdded: "in_app", deadlineReminder: "both" }</code></td>
       <td class="auth-required">需要</td>
     </tr>
     <tr>
-      <td><span class="badge badge-put">PUT</span><span class="badge-new">NEW</span></td>
+      <td><span class="badge badge-put">PUT</span></td>
       <td class="path">/api/v1/profile/notification-prefs</td>
       <td class="desc">更新个人通知偏好（全量替换）。Body 同上。channel 取值: in_app / feishu / both / none</td>
       <td class="auth-required">需要</td>
@@ -892,13 +954,13 @@
   </table>
 
   <div class="note-warn">
-    <strong>审计合规预留：</strong>OperationLog 表 v1 为普通只追加表。v2 规划引入哈希链（每条记录含前一条的 SHA-256 hash），满足政务场景的审计不可篡改要求。当前设计在 <code>OperationLog</code> 表预留 <code>prevHash</code> 字段，v1 暂不使用。
+    <strong>审计合规预留：</strong>OperationLog 表 v1 为普通只追加表。后续版本规划引入哈希链（每条记录含前一条的 SHA-256 hash），满足政务场景的审计不可篡改要求。当前设计在 <code>OperationLog</code> 表预留 <code>prevHash</code> 字段，v1 暂不使用。
   </div>
 </div>
 
 <!-- ====== 接口统计 ====== -->
 <div class="section">
-  <h3>📊 接口汇总</h3>
+  <h3>📊 接口汇总（v3）</h3>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;font-size:13px">
     <div style="background:#dbeafe;padding:16px;border-radius:8px;text-align:center">
       <div style="font-size:28px;font-weight:bold;color:#1e40af">2</div>
@@ -917,16 +979,16 @@
       <div style="color:#64748b">组织架构</div>
     </div>
     <div style="background:#fef3c7;padding:16px;border-radius:8px;text-align:center">
-      <div style="font-size:28px;font-weight:bold;color:#92400e">15</div>
-      <div style="color:#64748b">项目</div>
+      <div style="font-size:28px;font-weight:bold;color:#92400e">16</div>
+      <div style="color:#64748b">项目 <span style="font-size:10px;color:#94a3b8">(-1 删除PATCH, +2 审批/转让)</span></div>
     </div>
     <div style="background:#f3e8ff;padding:16px;border-radius:8px;text-align:center">
-      <div style="font-size:28px;font-weight:bold;color:#7c3aed">25</div>
-      <div style="color:#64748b">任务 (含流转)</div>
+      <div style="font-size:28px;font-weight:bold;color:#7c3aed">26</div>
+      <div style="color:#64748b">任务<span style="font-size:10px;color:#94a3b8"> (+4 流转, +1 暂停, +1 恢复, +1 审核通过创建, +1 驳回创建)</span></div>
     </div>
     <div style="background:#e0f2fe;padding:16px;border-radius:8px;text-align:center">
-      <div style="font-size:28px;font-weight:bold;color:#0369a1">3</div>
-      <div style="color:#64748b">工作台</div>
+      <div style="font-size:28px;font-weight:bold;color:#0369a1">4</div>
+      <div style="color:#64748b">工作台 <span style="font-size:10px;color:#94a3b8">(+1 my-initiated)</span></div>
     </div>
     <div style="background:#fce4ec;padding:16px;border-radius:8px;text-align:center">
       <div style="font-size:28px;font-weight:bold;color:#991b1b">1</div>
@@ -941,9 +1003,12 @@
       <div style="color:#64748b">通知/文件/系统</div>
     </div>
     <div style="background:#0f172a;padding:16px;border-radius:8px;text-align:center">
-      <div style="font-size:32px;font-weight:bold;color:#fff">90</div>
+      <div style="font-size:32px;font-weight:bold;color:#fff">93</div>
       <div style="color:#94a3b8">总计</div>
     </div>
+  </div>
+  <div class="note" style="margin-top:12px">
+    <strong>v3 接口统计说明：</strong>项目模块 -1（删除 PATCH members/:userId）+2（approval、transfer）；任务模块 +4（approve-creation、reject-creation、pause、resume）；工作台 +1（my-initiated，FR-DASH-004）。总接口数 93。审核人配置子资源 2 接口标注 v1.1。
   </div>
 </div>
 

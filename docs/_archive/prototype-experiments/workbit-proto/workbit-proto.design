@@ -1,0 +1,129 @@
+{
+  "data": [
+    {
+      "id": "page-login",
+      "title": "登录",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751023200000,
+      "canvasData": {"x": 0, "y": 0, "group": 0},
+      "devMetadata": {
+        "htmlSrc": "pages/login.html",
+        "interactions": [
+          {"domId": "login-submit", "targetPageId": "page-dashboard", "label": "登录到工作台", "hideEdge": false}
+        ]
+      }
+    },
+    {
+      "id": "page-dashboard",
+      "title": "工作台",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751023200000,
+      "canvasData": {"x": 620, "y": 0, "group": 0},
+      "devMetadata": {
+        "htmlSrc": "pages/dashboard.html",
+        "interactions": [
+          {"domId": "nav-projects", "targetPageId": "page-projects", "label": "项目列表", "hideEdge": false},
+          {"domId": "nav-approvals", "targetPageId": "page-approvals", "label": "审批中心", "hideEdge": true, "reason": "sidebar nav"}
+        ]
+      }
+    },
+    {
+      "id": "page-projects",
+      "title": "项目列表",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751023200000,
+      "canvasData": {"x": 1240, "y": 0, "group": 0},
+      "devMetadata": {
+        "htmlSrc": "pages/projects.html",
+        "interactions": [
+          {"domId": "nav-approvals", "targetPageId": "page-approvals", "label": "审批中心", "hideEdge": false},
+          {"domId": "nav-dashboard", "targetPageId": "page-dashboard", "label": "工作台", "hideEdge": true, "reason": "sidebar back"}
+        ]
+      }
+    },
+    {
+      "id": "page-project-board",
+      "title": "项目看板",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751023200000,
+      "canvasData": {"x": 1860, "y": 0, "group": 0},
+      "devMetadata": {
+        "htmlSrc": "pages/project-board.html",
+        "interactions": [
+          {"domId": "nav-approvals", "targetPageId": "page-approvals", "label": "审批中心", "hideEdge": false},
+          {"domId": "nav-projects", "targetPageId": "page-projects", "label": "项目列表", "hideEdge": true, "reason": "sidebar back"}
+        ]
+      }
+    },
+    {
+      "id": "page-task-detail",
+      "title": "任务详情",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751023200000,
+      "canvasData": {"x": 2480, "y": 0, "group": 0},
+      "devMetadata": {
+        "htmlSrc": "pages/task-detail.html",
+        "interactions": [
+          {"domId": "nav-approvals", "targetPageId": "page-approvals", "label": "审批中心", "hideEdge": false},
+          {"domId": "nav-projects", "targetPageId": "page-projects", "label": "项目列表", "hideEdge": true, "reason": "sidebar back"}
+        ]
+      }
+    },
+    {
+      "id": "page-approvals",
+      "title": "审批中心",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751023200000,
+      "canvasData": {"x": 3100, "y": 0, "group": 0},
+      "devMetadata": {
+        "htmlSrc": "pages/approvals.html",
+        "interactions": [
+          {"domId": "nav-dashboard", "targetPageId": "page-dashboard", "label": "工作台", "hideEdge": false},
+          {"domId": "nav-projects", "targetPageId": "page-projects", "label": "项目列表", "hideEdge": true, "reason": "sidebar nav"}
+        ]
+      }
+    },
+    {
+      "id": "page-new-project",
+      "title": "新建项目",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751023200000,
+      "canvasData": {"x": 3720, "y": 0, "group": 0},
+      "devMetadata": {
+        "htmlSrc": "pages/new-project.html",
+        "interactions": [
+          {"domId": "nav-projects", "targetPageId": "page-projects", "label": "项目列表", "hideEdge": false},
+          {"domId": "nav-approvals", "targetPageId": "page-approvals", "label": "审批中心", "hideEdge": true, "reason": "sidebar nav"}
+        ]
+      }
+    },
+    {
+      "id": "page-approval-status",
+      "title": "审批状态",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751023200000,
+      "canvasData": {"x": 4340, "y": 0, "group": 0},
+      "devMetadata": {
+        "htmlSrc": "pages/approval-status.html",
+        "interactions": [
+          {"domId": "nav-dashboard", "targetPageId": "page-dashboard", "label": "工作台", "hideEdge": true, "reason": "sidebar back"},
+          {"domId": "nav-approvals", "targetPageId": "page-approvals", "label": "审批中心", "hideEdge": true, "reason": "sidebar back"},
+          {"domId": "nav-projects", "targetPageId": "page-projects", "label": "项目列表", "hideEdge": true, "reason": "sidebar nav"}
+        ]
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "desktop",
+    "projectName": "Workbit 交互原型"
+  }
+}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>核心数据模型 v3</title>
+<title>核心数据模型 v4</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box }
   body { font-family: -apple-system, 'Segoe UI', sans-serif; background:#f1f5f9; color:#1e293b; padding:24px 16px }
@@ -21,27 +21,43 @@
   .changelog li { margin-bottom:4px; color:#475569; line-height:1.6 }
   .tag-new { background:#dcfce7; color:#166534; padding:1px 5px; border-radius:3px; font-size:10px; font-weight:600; margin-left:4px }
   .tag-mod { background:#fef3c7; color:#92400e; padding:1px 5px; border-radius:3px; font-size:10px; font-weight:600; margin-left:4px }
+  .tag-removed { background:#fee2e2; color:#991b1b; padding:1px 5px; border-radius:3px; font-size:10px; font-weight:600; margin-left:4px }
   .field-new { color:#166534; font-weight:600 }
   .field-mod { color:#92400e; font-weight:600 }
+  .field-removed { color:#991b1b; font-weight:600; text-decoration:line-through }
 </style>
 </head>
 <body>
 <div class="container">
 
-<h2>核心数据模型 v3</h2>
-<p class="subtitle">18 张表，五域划分，匹配 9 个功能模块 + 看板排序 + 审计预留</p>
+<h2>核心数据模型 v4</h2>
+<p class="subtitle">24（v1.0）→ 25（v1.1 Sprint）张表，五域划分，匹配 9 个功能模块 + 项目三级审批 + 任务联动 + 审计哈希链</p>
 
 <div class="changelog">
-  <h4>📋 v2 → v3 变更</h4>
+  <h4>v3 → v4 变更</h4>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:8px">
     <div>
-      <li><span class="tag-new">NEW</span> Task 新增字段：<code>sortOrder</code>（看板排序）、<code>cancelledAt</code>（取消时间）、<code>cancelReason</code>（取消原因）</li>
-      <li><span class="tag-mod">MOD</span> Task.status 枚举：6→7，新增 <code>cancelled</code></li>
-      <li><span class="tag-mod">MOD</span> Notification.type 枚举：新增 <code>task_cancelled</code></li>
+      <li><span class="tag-mod">MOD</span> 表数：18 → 24（v1.0）→ 25（v1.1 Sprint），新增 6 张表（ProjectApproval、TaskProjectLink、Tag、TaskTag、TaskProgressLog、TaskWatcher）；v1.1 再增 Sprint 表</li>
+      <li><span class="tag-mod">MOD</span> 角色 code：去掉 team_leader，新增 company_head（5 角色：company_head / system_admin / dept_leader / project_owner / member）</li>
+      <li><span class="tag-mod">MOD</span> system_admin = 运维子集（13 码），company_head = 超管全权限（22 码）</li>
+      <li><span class="tag-mod">MOD</span> User.departmentId 必填（NOT NULL，空值回填根部门）</li>
     </div>
     <div>
-      <li><span class="tag-mod">MOD</span> OperationLog 新增 <code>prevHash</code> 字段（审计哈希链预留）</li>
-      <li><span class="tag-new">NEW</span> 新增 <code>UserNotificationPref</code> 表（用户通知偏好）</li>
+      <li><span class="tag-mod">MOD</span> Project.status 枚举：3 → 6（pending_approval / active / completed / archived / cancelled / rejected）</li>
+      <li><span class="tag-mod">MOD</span> Project.leaderId → ownerId（字段重命名）</li>
+      <li><span class="tag-mod">MOD</span> ProjectMember.role 枚举：3 → 2（owner / member，去掉 manager）</li>
+      <li><span class="tag-new">NEW</span> ProjectApproval 表（项目创建三级审批：level 1 直属部门负责人 / 2 上级部门负责人 / 3 company_head）</li>
+      <li><span class="tag-mod">MOD</span> ProjectReviewerConfig 标注 v1.1 延后实现</li>
+    </div>
+    <div>
+      <li><span class="tag-mod">MOD</span> Task.status 枚举：7 → 9（新增 pending_approval / paused）</li>
+      <li><span class="tag-new">NEW</span> Task 新增字段：pausedAt、pauseReason、sprintId（可选，v1.1）</li>
+      <li><span class="tag-new">NEW</span> 新增 TaskProjectLink（任务多项目关联）、TaskProgressLog（进度工时流水）、TaskWatcher（任务关注）</li>
+      <li><span class="tag-new">NEW</span> 新增 Tag + TaskTag（项目内标签系统）</li>
+    </div>
+    <div>
+      <li><span class="tag-mod">MOD</span> NotificationType 枚举：6 → 10（v1.0）→ 11（v1.1 +password_reset）（新增 project_approval_request / project_approval_result / project_created / project_member_added / <span class="field-new">password_reset</span>）</li>
+      <li><span class="tag-new">NEW</span> OperationLog 新增 hash 字段（审计哈希链，v2 启用）</li>
     </div>
   </div>
 </div>
@@ -58,12 +74,17 @@
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">Department 部门</div>
-          <div style="color:#94a3b8;font-size:11px">id · name · parentId → Department · path (物化路径) · level · sort · createdAt</div>
+          <div style="color:#94a3b8;font-size:11px">id · name · parentId → Department · path (物化路径) · level · sort · createdAt · updatedAt</div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">User 用户</div>
-          <div style="color:#94a3b8;font-size:11px">id · name · email · phone · departmentId → Department · position · passwordHash · status · avatar · createdAt</div>
+          <div style="color:#94a3b8;font-size:11px">id · name · email (UNIQUE) · phone · <span class="field-mod">departmentId → Department (NOT NULL)</span> · position · passwordHash · status (active / disabled) · avatar · createdAt · updatedAt</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            <span class="field-mod">departmentId 必填</span>，空值回填根部门<br>
+            <span class="field-new">resetToken / resetTokenExpiresAt（v1.1，FR-AUTH-005 管理员重置密码令牌存储）</span><br>
+            关联：userRoles / projectMembers / ledProjects / assignedTasks / createdTasks / reviewingTasks / reviewerConfigs / reviewerOf / taskReviews / notifications / notificationPrefs / operationLogs / uploadedFiles / taskCollaborations / projectApprovals / taskProgressLogs / watchedTasks / approvingProjects
+          </div>
         </div>
       </div>
 
@@ -73,22 +94,26 @@
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">Role 角色</div>
-          <div style="color:#94a3b8;font-size:11px">id · name · code (system_admin / dept_leader / project_owner / team_leader / member)</div>
+          <div style="color:#94a3b8;font-size:11px">id · name · <span class="field-mod">code (company_head / system_admin / dept_leader / project_owner / member)</span></div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            <span class="field-mod">去掉 team_leader</span> · <span class="field-new">新增 company_head</span>（公司最高负责人，超管全权限 22 码）<br>
+            system_admin = 运维子集（13 码），<strong>不含任何业务写权限</strong>，不兜底业务审批
+          </div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">UserRole 用户-角色</div>
-          <div style="color:#94a3b8;font-size:11px">id · userId → User · roleId → Role</div>
+          <div style="color:#94a3b8;font-size:11px">id · userId → User · roleId → Role @@unique([userId, roleId])</div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">Permission 权限项</div>
-          <div style="color:#94a3b8;font-size:11px">id · name · code · description</div>
+          <div style="color:#94a3b8;font-size:11px">id · name · code (UNIQUE) · description</div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">RolePermission 角色-权限</div>
-          <div style="color:#94a3b8;font-size:11px">id · roleId → Role · permissionId → Permission</div>
+          <div style="color:#94a3b8;font-size:11px">id · roleId → Role · permissionId → Permission @@unique([roleId, permissionId])</div>
         </div>
       </div>
 
@@ -98,23 +123,53 @@
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">ProductLine 产品线</div>
-          <div style="color:#94a3b8;font-size:11px">id · name · description · sort · createdAt</div>
+          <div style="color:#94a3b8;font-size:11px">id · name · description · sort · createdAt · updatedAt</div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
-          <div style="color:#f8fafc">Project 项目</div>
-          <div style="color:#94a3b8;font-size:11px">id · name · description · leaderId → User · productLineId → ProductLine · startDate · endDate · status (active / archived / completed) · createdAt</div>
+          <div style="color:#f8fafc">Project 项目 <span class="tag-mod">MOD</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · name · description · <span class="field-mod">ownerId → User</span> · productLineId → ProductLine · startDate · endDate · <span class="field-mod">status (pending_approval / active / completed / archived / cancelled / rejected)</span> · currentApproverId → User · currentApprovalLevel · createdAt · updatedAt</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            <span class="field-mod">leaderId → ownerId</span> 字段重命名（保数据迁移）<br>
+            <span class="field-mod">status 枚举 3 → 6</span>：新增 pending_approval（审批中）/ cancelled（已取消）/ rejected（审批驳回）<br>
+            currentApproverId + currentApprovalLevel → 跟踪当前审批进度
+          </div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
-          <div style="color:#f8fafc">ProjectMember 项目成员</div>
-          <div style="color:#94a3b8;font-size:11px">id · projectId → Project · userId → User · role (owner / manager / member) · joinedAt</div>
+          <div style="color:#f8fafc">ProjectMember 项目成员 <span class="tag-mod">MOD</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · projectId → Project · userId → User · <span class="field-mod">role (owner / member)</span> · joinedAt @@unique([projectId, userId])</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            <span class="field-mod">role 枚举 3 → 2</span>：<span class="field-removed">manager</span> 已移除，仅保留 owner / member
+          </div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
-          <div style="color:#f8fafc">ProjectReviewerConfig 项目审核人配置</div>
-          <div style="color:#94a3b8;font-size:11px">id · projectId → Project · memberId → User · reviewerId → User</div>
-          <div style="color:#64748b;font-size:10px;margin-top:2px">覆盖规则：项目负责人可为特定成员指定审核人，未配置则默认走组织架构上级</div>
+          <div style="color:#f8fafc">ProjectReviewerConfig 项目审核人配置 <span class="tag-mod">⏳ v1.1</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · projectId → Project · memberId → User · reviewerId → User @@unique([projectId, memberId])</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            覆盖规则：项目负责人可为特定成员指定审核人，未配置则默认走组织架构上级<br>
+            <span class="tag-mod">功能延后至 v1.1</span>，表已创建预留
+          </div>
+        </div>
+
+        <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
+          <div style="color:#f8fafc">ProjectApproval 项目审批记录 <span class="tag-new">NEW</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · projectId → Project · approverId → User · level (1/2/3) · action (approve / reject) · comment · createdAt</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            项目创建三级审批每步记录（FR-PROJ-013）<br>
+            level 1: 直属部门负责人 / level 2: 上级部门负责人 / level 3: company_head
+          </div>
+        </div>
+
+        <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
+          <div style="color:#f8fafc">Sprint 迭代 <span class="tag-new">⏳ v1.1</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · name · projectId → Project · startDate · endDate · status (SprintStatus) · createdAt</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            项目内迭代（FR-PROJ-018~021），v1.1 新增表（schema v1.0 暂无）<br>
+            SprintStatus 枚举：active / completed / cancelled<br>
+            Task.sprintId 关联此表
+          </div>
         </div>
       </div>
 
@@ -123,26 +178,65 @@
         <div style="color:#c084fc;font-weight:bold;margin-bottom:12px">✅ 任务域</div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
-          <div style="color:#f8fafc">Task 任务</div>
+          <div style="color:#f8fafc">Task 任务 <span class="tag-mod">MOD</span></div>
           <div style="color:#94a3b8;font-size:11px">
-            id · projectId → Project · parentTaskId → Task (子任务自引用) · title · description · status · priority · assigneeId → User · creatorId → User · reviewerId → User · estimatedHours · actualHours · startDate · dueDate · <span class="field-new">sortOrder</span> · completedAt · <span class="field-new">cancelledAt</span> · <span class="field-new">cancelReason</span> · createdAt
+            id · projectId → Project · parentTaskId → Task (子任务自引用) · title · description · status · priority · assigneeId → User · creatorId → User · reviewerId → User · estimatedHours · actualHours · startDate · dueDate · sortOrder · completedAt · cancelledAt · cancelReason · <span class="field-new">pausedAt</span> · <span class="field-new">pauseReason</span> · createdAt · updatedAt
           </div>
           <div style="color:#64748b;font-size:10px;margin-top:3px">
-            status 枚举 <span class="field-mod">(v3: 6→7)</span>: unplanned / pending / in_progress / in_review / completed / rejected / <span class="field-new">cancelled</span><br>
-            <span class="field-new">sortOrder</span> → 看板同列内排序序号 (float, 插入时取中值减少重排)<br>
-            <span class="field-new">cancelledAt</span> → 取消时间，仅 cancelled 状态有值<br>
-            <span class="field-new">cancelReason</span> → 取消原因，仅 cancelled 状态有值
+            <span class="field-mod">status 枚举 7 → 9:</span> pending_approval / unplanned / pending / in_progress / <span class="field-new">paused</span> / in_review / completed / rejected / cancelled<br>
+            <span class="field-new">pausedAt</span> → 暂停时间，仅 paused 状态有值<br>
+            <span class="field-new">pauseReason</span> → 暂停原因，仅 paused 状态有值<br>
+            <span class="field-new">sprintId (v1.1)</span> → Sprint 迭代关联，v1.1 新增字段（schema v1.0 暂无此字段）<br>
+            sortOrder → 看板同列内排序序号 (float, 插入时取中值减少重排)<br>
+            cancelledAt / cancelReason → 仅 cancelled 状态有值
           </div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">TaskCollaborator 任务协作人</div>
-          <div style="color:#94a3b8;font-size:11px">id · taskId → Task · userId → User · addedAt</div>
+          <div style="color:#94a3b8;font-size:11px">id · taskId → Task · userId → User · addedAt @@unique([taskId, userId])</div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">TaskReview 审核记录</div>
           <div style="color:#94a3b8;font-size:11px">id · taskId → Task · reviewerId → User · action (approve / reject) · comment · createdAt</div>
+        </div>
+
+        <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
+          <div style="color:#f8fafc">TaskProjectLink 任务多项目关联 <span class="tag-new">NEW</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · taskId → Task · projectId → Project · createdAt @@unique([taskId, projectId])</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            主项目 = Task.projectId 驱动权限，关联项目仅可见（FR-TASK-024）
+          </div>
+        </div>
+
+        <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
+          <div style="color:#f8fafc">TaskProgressLog 进度工时流水 <span class="tag-new">NEW</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · taskId → Task · userId → User · hours (Float) · note · createdAt</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            累计驱动 Task.actualHours（FR-TASK-023）
+          </div>
+        </div>
+
+        <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
+          <div style="color:#f8fafc">TaskWatcher 任务关注 <span class="tag-new">NEW</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · taskId → Task · userId → User · createdAt @@unique([taskId, userId])</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            轻量 star，状态变更通知关注者（FR-TASK-028/029）
+          </div>
+        </div>
+
+        <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
+          <div style="color:#f8fafc">Tag 项目标签 <span class="tag-new">NEW</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · projectId → Project · name · color · createdAt @@unique([projectId, name])</div>
+          <div style="color:#64748b;font-size:10px;margin-top:3px">
+            项目内标签（FR-TASK-025），颜色可选
+          </div>
+        </div>
+
+        <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
+          <div style="color:#f8fafc">TaskTag 任务-标签关联 <span class="tag-new">NEW</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · taskId → Task · tagId → Tag @@unique([taskId, tagId])</div>
         </div>
       </div>
 
@@ -151,29 +245,30 @@
         <div style="color:#f472b6;font-weight:bold;margin-bottom:12px">🔧 通用服务域</div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
-          <div style="color:#f8fafc">Notification 通知</div>
+          <div style="color:#f8fafc">Notification 通知 <span class="tag-mod">MOD</span></div>
           <div style="color:#94a3b8;font-size:11px">id · userId → User · type · title · content · isRead · relatedEntityType · relatedEntityId · sentVia (in_app / feishu) · createdAt</div>
           <div style="color:#64748b;font-size:10px;margin-top:3px">
-            type 枚举: assign / review_request / review_result / collaborator_added / deadline_reminder / <span class="field-new">task_cancelled</span> <span class="tag-new">NEW</span>
+            <span class="field-mod">type 枚举 10（v1.0）→ 11（v1.1 +password_reset）:</span> assign / review_request / review_result / collaborator_added / deadline_reminder / task_cancelled / <span class="field-new">project_approval_request</span> / <span class="field-new">project_approval_result</span> / <span class="field-new">project_created</span> / <span class="field-new">project_member_added</span> / <span class="field-new">password_reset</span>
           </div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
-          <div style="color:#f8fafc">UserNotificationPref 用户通知偏好 <span class="tag-new">NEW</span></div>
-          <div style="color:#94a3b8;font-size:11px">id · userId → User · notificationType · channel</div>
+          <div style="color:#f8fafc">UserNotificationPref 用户通知偏好</div>
+          <div style="color:#94a3b8;font-size:11px">id · userId → User · notificationType (对应 Notification.type) · channel (in_app / feishu / both / none) @@unique([userId, notificationType])</div>
           <div style="color:#64748b;font-size:10px;margin-top:3px">
-            channel 枚举: in_app / feishu / both / none<br>
-            notificationType 对应 Notification.type 的取值<br>
-            未配置的记录默认按全局设置 (SystemConfig) 发送
+            未配置的记录默认按全局设置 (SystemConfig) 发送<br>
+            用户可在 /profile 页面逐类型配置
           </div>
         </div>
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
-          <div style="color:#f8fafc">OperationLog 操作日志</div>
-          <div style="color:#94a3b8;font-size:11px">id · userId → User · action · entityType · entityId · detail (JSON) · <span class="field-new">prevHash</span> · createdAt</div>
+          <div style="color:#f8fafc">OperationLog 操作日志 <span class="tag-mod">MOD</span></div>
+          <div style="color:#94a3b8;font-size:11px">id · userId → User · action · entityType · entityId · detail (JSON) · prevHash · <span class="field-new">hash</span> · createdAt</div>
           <div style="color:#64748b;font-size:10px;margin-top:3px">
-            <span class="field-new">prevHash</span> → 上一条日志的 SHA-256，v1 暂不使用，v2 启用审计哈希链 <span class="tag-new">NEW</span><br>
-            action 新增: <span class="field-new">cancel_task</span>、<span class="field-new">reassign_task</span>、<span class="field-new">move_task</span>
+            detail 用 JSON 存储变更前后差异，不建多张日志表<br>
+            entityType 区分 project / task / user / department 等<br>
+            <span class="field-mod">prevHash + hash</span>：审计哈希链，v2 启用防篡改（SHA-256 链式哈希）<br>
+            action 示例：create_task / update_task / cancel_task / reassign_task / move_task / approve_project / reject_project 等
           </div>
         </div>
 
@@ -184,7 +279,7 @@
 
         <div style="background:#1e293b;padding:10px;border-radius:4px;margin-bottom:6px">
           <div style="color:#f8fafc">SystemConfig 系统配置</div>
-          <div style="color:#94a3b8;font-size:11px">id · key · value · description · updatedAt</div>
+          <div style="color:#94a3b8;font-size:11px">id · key (UNIQUE) · value · description · updatedAt</div>
         </div>
       </div>
 
@@ -193,18 +288,18 @@
 </div>
 
 <div class="section">
-  <h3>模块 → 表映射</h3>
+  <h3>模块 → 表映射 (24 张表 v1.0 → 25 张表 v1.1 Sprint)</h3>
   <table style="width:100%;border-collapse:collapse;font-size:13px">
     <tr style="background:#f8fafc">
       <th style="padding:10px;text-align:left">模块</th><th style="padding:10px;text-align:left">使用的表</th>
     </tr>
     <tr><td style="padding:8px 10px">🏢 组织架构管理</td><td style="padding:8px 10px">Department, User</td></tr>
     <tr style="background:#f8fafc"><td style="padding:8px 10px">🔐 权限控制</td><td style="padding:8px 10px">Role, UserRole, Permission, RolePermission, Department (数据权限查询)</td></tr>
-    <tr><td style="padding:8px 10px">📁 项目管理</td><td style="padding:8px 10px">Project, ProjectMember, ProjectReviewerConfig, ProductLine</td></tr>
-    <tr style="background:#f8fafc"><td style="padding:8px 10px">✅ 任务管理</td><td style="padding:8px 10px">Task, TaskCollaborator, TaskReview</td></tr>
+    <tr><td style="padding:8px 10px">📁 项目管理</td><td style="padding:8px 10px">Project, ProjectMember, ProjectReviewerConfig <span class="tag-mod">⏳ v1.1</span>, ProductLine, <span class="field-new">ProjectApproval</span>, <span class="field-new">Sprint <span class="tag-mod">⏳ v1.1</span></span></td></tr>
+    <tr style="background:#f8fafc"><td style="padding:8px 10px">✅ 任务管理</td><td style="padding:8px 10px">Task, TaskCollaborator, TaskReview, <span class="field-new">TaskProjectLink, TaskProgressLog, TaskWatcher, Tag, TaskTag</span></td></tr>
     <tr><td style="padding:8px 10px">📊 工作台</td><td style="padding:8px 10px">Task + User + Department (聚合查询，无独立表)</td></tr>
-    <tr style="background:#f8fafc"><td style="padding:8px 10px">📝 复盘统计</td><td style="padding:8px 10px">Task (estimatedHours/actualHours 聚合，无独立表)</td></tr>
-    <tr><td style="padding:8px 10px">📢 通知</td><td style="padding:8px 10px">Notification<span class="field-new">, UserNotificationPref</span></td></tr>
+    <tr style="background:#f8fafc"><td style="padding:8px 10px">📝 复盘统计</td><td style="padding:8px 10px">Task (estimatedHours/actualHours 聚合) + TaskProgressLog (明细)，无独立表</td></tr>
+    <tr><td style="padding:8px 10px">📢 通知</td><td style="padding:8px 10px">Notification, UserNotificationPref</td></tr>
     <tr style="background:#f8fafc"><td style="padding:8px 10px">📋 操作日志</td><td style="padding:8px 10px">OperationLog</td></tr>
     <tr><td style="padding:8px 10px">📎 文件附件</td><td style="padding:8px 10px">File</td></tr>
     <tr style="background:#f8fafc"><td style="padding:8px 10px">⚙️ 系统设置</td><td style="padding:8px 10px">SystemConfig, ProductLine</td></tr>
@@ -215,20 +310,44 @@
   <h3>关键设计说明</h3>
   <table style="width:100%;border-collapse:collapse">
     <tr style="background:#f8fafc">
-      <td style="padding:10px;font-weight:bold;white-space:nowrap;width:120px">审核人链路</td>
-      <td style="padding:10px">Task.reviewerId = 优先取 ProjectReviewerConfig.reviewerId，未配置则取组织架构直属上级。reassign 后 reviewerId 按新 assignee 的审核链路自动重算</td>
+      <td style="padding:10px;font-weight:bold;white-space:nowrap;width:130px">9 态任务状态机</td>
+      <td style="padding:10px">pending_approval → unplanned → pending → in_progress → in_review → completed。附加 paused（暂停）、rejected（驳回）、cancelled（取消）三个终态/暂态。paused 态记录 pausedAt + pauseReason，可恢复至原状态</td>
     </tr>
     <tr>
+      <td style="padding:10px;font-weight:bold;white-space:nowrap">审核人链路</td>
+      <td style="padding:10px">Task.reviewerId 优先取 ProjectReviewerConfig.reviewerId（v1.1 启用），未配置则取组织架构直属上级。reassign 后 reviewerId 按新 assignee 的审核链路自动重算。审核走 TaskReview 表记录每次 approve/reject</td>
+    </tr>
+    <tr style="background:#f8fafc">
       <td style="padding:10px;font-weight:bold;white-space:nowrap">子任务</td>
       <td style="padding:10px">Task.parentTaskId 自引用，v1 只支持一层。子任务不独立走审核流程，状态跟随父任务或仅做简单标记</td>
     </tr>
-    <tr style="background:#f8fafc">
+    <tr>
       <td style="padding:10px;font-weight:bold;white-space:nowrap">跨层级指派</td>
-      <td style="padding:10px">Task.assigneeId 不限制必须是直属下级——只要指派人在组织架构中高于被指派人（Department.path 前缀匹配），且拥有对应功能权限即可</td>
+      <td style="padding:10px">Task.assigneeId 不限制必须是直属下级——只要指派人在组织架构中高于被指派人（Department.path 前缀匹配），且拥有对应功能权限（dept_leader 及以上）即可</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:10px;font-weight:bold;white-space:nowrap">项目三级审批</td>
+      <td style="padding:10px"><span class="field-new">ProjectApproval 逐级记录审批动作。项目创建后状态为 pending_approval，三级审批全部 approve 后 → active；任一级 reject → rejected。审批人链路：直属部门负责人 → 上级部门负责人 → company_head</span></td>
     </tr>
     <tr>
+      <td style="padding:10px;font-weight:bold;white-space:nowrap">任务多项目关联</td>
+      <td style="padding:10px"><span class="field-new">TaskProjectLink 支持任务关联多个项目。主项目 = Task.projectId 驱动权限校验；关联项目仅提供可见性与筛选维度，不参与权限计算</span></td>
+    </tr>
+    <tr style="background:#f8fafc">
       <td style="padding:10px;font-weight:bold;white-space:nowrap">看板排序</td>
-      <td style="padding:10px"><span class="field-new">Task.sortOrder 使用 float 类型，插入时取相邻两条的中间值（如 1.0 和 2.0 之间插入取 1.5），减少大批量重排。仅在极端精度耗尽时触发整列重排（间隔 < 0.001）</span></td>
+      <td style="padding:10px">Task.sortOrder 使用 float 类型，插入时取相邻两条的中间值（如 1.0 和 2.0 之间插入取 1.5），减少大批量重排。仅在极端精度耗尽时触发整列重排（间隔 < 0.001）</td>
+    </tr>
+    <tr>
+      <td style="padding:10px;font-weight:bold;white-space:nowrap">工时与进度</td>
+      <td style="padding:10px"><span class="field-new">TaskProgressLog 按用户记录每次工时录入（hours + note），累计驱动 Task.actualHours。支持进度追踪与复盘明细查询</span></td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:10px;font-weight:bold;white-space:nowrap">任务关注</td>
+      <td style="padding:10px"><span class="field-new">TaskWatcher 轻量 star 机制，关注者在任务状态变更时收到通知。不限关注数量</span></td>
+    </tr>
+    <tr>
+      <td style="padding:10px;font-weight:bold;white-space:nowrap">项目标签</td>
+      <td style="padding:10px"><span class="field-new">Tag 按项目隔离（@@unique([projectId, name])），支持颜色标记。TaskTag 多对多关联，任务可附加多个标签</span></td>
     </tr>
     <tr style="background:#f8fafc">
       <td style="padding:10px;font-weight:bold;white-space:nowrap">复盘数据</td>
@@ -236,47 +355,92 @@
     </tr>
     <tr>
       <td style="padding:10px;font-weight:bold;white-space:nowrap">操作日志</td>
-      <td style="padding:10px">OperationLog.detail 用 JSON 存储变更前后的差异，不建多张日志表。entityType 区分 project / task / user / department 等。<span class="field-new">prevHash 字段 v1 预留，v2 启用哈希链防篡改</span></td>
+      <td style="padding:10px">OperationLog.detail 用 JSON 存储变更前后的差异，不建多张日志表。entityType 区分 project / task / user / department 等。<span class="field-new">hash 字段 + prevHash 构成审计哈希链（SHA-256），v2 启用防篡改校验</span></td>
     </tr>
     <tr style="background:#f8fafc">
-      <td style="padding:10px;font-weight:bold;white-space:nowrap"><span class="field-new">通知偏好</span></td>
-      <td style="padding:10px"><span class="field-new">UserNotificationPref 按用户+通知类型存储渠道偏好。未配置时回退到 SystemConfig 中的全局默认设置。用户可在 /profile 页面逐类型配置</span></td>
+      <td style="padding:10px;font-weight:bold;white-space:nowrap">通知偏好</td>
+      <td style="padding:10px">UserNotificationPref 按用户+通知类型存储渠道偏好（in_app / feishu / both / none）。未配置时回退到 SystemConfig 中的全局默认设置。用户可在 /profile 页面逐类型配置</td>
     </tr>
   </table>
 </div>
 
 <div class="section">
-  <h3>v2 → v3 变更汇总</h3>
+  <h3>v3 → v4 变更汇总</h3>
   <table style="width:100%;border-collapse:collapse;font-size:13px">
     <tr style="background:#f8fafc">
-      <th style="padding:10px;text-align:left;width:60px">表</th>
-      <th style="padding:10px;text-align:left;width:80px">变更类型</th>
+      <th style="padding:10px;text-align:left;width:80px">表</th>
+      <th style="padding:10px;text-align:left;width:90px">变更类型</th>
       <th style="padding:10px;text-align:left">变更内容</th>
     </tr>
     <tr>
-      <td style="padding:8px 10px">Task</td>
+      <td style="padding:8px 10px">Role</td>
       <td style="padding:8px 10px"><span class="tag-mod">MOD</span></td>
-      <td style="padding:8px 10px">status 枚举新增 <code>cancelled</code>（6→7）</td>
+      <td style="padding:8px 10px">code 枚举：去掉 team_leader，新增 company_head。5 角色：company_head / system_admin / dept_leader / project_owner / member</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">User</td>
+      <td style="padding:8px 10px"><span class="tag-mod">MOD</span></td>
+      <td style="padding:8px 10px">departmentId 必填（NOT NULL），空值回填根部门；v1.1 新增 resetToken / resetTokenExpiresAt（FR-AUTH-005 管理员重置密码）</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">Project</td>
+      <td style="padding:8px 10px"><span class="tag-mod">MOD</span></td>
+      <td style="padding:8px 10px">leaderId → ownerId（字段重命名）；status 枚举 3 → 6（pending_approval / active / completed / archived / cancelled / rejected）；新增 currentApproverId + currentApprovalLevel</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">ProjectMember</td>
+      <td style="padding:8px 10px"><span class="tag-mod">MOD</span></td>
+      <td style="padding:8px 10px">role 枚举 3 → 2（owner / member），去掉 manager</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">ProjectApproval</td>
+      <td style="padding:8px 10px"><span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px"><strong>新增表</strong>。项目创建三级审批每步记录：projectId + approverId + level (1/2/3) + action + comment</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">Sprint</td>
+      <td style="padding:8px 10px"><span class="tag-new">⏳ v1.1</span></td>
+      <td style="padding:8px 10px"><strong>v1.1 新增表</strong>（schema v1.0 暂无）。项目内迭代：id + name + projectId + startDate + endDate + status (SprintStatus: active/completed/cancelled) + createdAt（FR-PROJ-018~021）</td>
     </tr>
     <tr style="background:#f8fafc">
       <td style="padding:8px 10px">Task</td>
-      <td style="padding:8px 10px"><span class="tag-new">NEW</span></td>
-      <td style="padding:8px 10px">新增 <code>sortOrder</code> (Float)、<code>cancelledAt</code> (DateTime?)、<code>cancelReason</code> (String?)</td>
+      <td style="padding:8px 10px"><span class="tag-mod">MOD</span></td>
+      <td style="padding:8px 10px">status 枚举 7 → 9：新增 pending_approval / paused；新增字段 pausedAt、pauseReason、sprintId（可选 v1.1）</td>
     </tr>
     <tr>
+      <td style="padding:8px 10px">TaskProjectLink</td>
+      <td style="padding:8px 10px"><span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px"><strong>新增表</strong>。任务多项目关联：taskId + projectId @@unique</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">TaskProgressLog</td>
+      <td style="padding:8px 10px"><span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px"><strong>新增表</strong>。进度工时流水：taskId + userId + hours + note，累计驱动 Task.actualHours</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">TaskWatcher</td>
+      <td style="padding:8px 10px"><span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px"><strong>新增表</strong>。任务关注：taskId + userId @@unique，状态变更通知关注者</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">Tag</td>
+      <td style="padding:8px 10px"><span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px"><strong>新增表</strong>。项目内标签：projectId + name @@unique，color 可选</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">TaskTag</td>
+      <td style="padding:8px 10px"><span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px"><strong>新增表</strong>。任务-标签关联：taskId + tagId @@unique</td>
+    </tr>
+    <tr style="background:#f8fafc">
       <td style="padding:8px 10px">Notification</td>
       <td style="padding:8px 10px"><span class="tag-mod">MOD</span></td>
-      <td style="padding:8px 10px">type 枚举新增 <code>task_cancelled</code></td>
-    </tr>
-    <tr style="background:#f8fafc">
-      <td style="padding:8px 10px">OperationLog</td>
-      <td style="padding:8px 10px"><span class="tag-new">NEW</span></td>
-      <td style="padding:8px 10px">新增 <code>prevHash</code> (String?) 字段；action 枚举新增 <code>cancel_task</code>、<code>reassign_task</code>、<code>move_task</code></td>
+      <td style="padding:8px 10px">type 枚举 6 → 10（v1.0）→ 11（v1.1 +password_reset）：新增 project_approval_request / project_approval_result / project_created / project_member_added / password_reset</td>
     </tr>
     <tr>
-      <td style="padding:8px 10px">UserNotificationPref</td>
-      <td style="padding:8px 10px"><span class="tag-new">NEW</span></td>
-      <td style="padding:8px 10px"><strong>新增表</strong>。userId + notificationType + channel (in_app / feishu / both / none)</td>
+      <td style="padding:8px 10px">OperationLog</td>
+      <td style="padding:8px 10px"><span class="tag-mod">MOD</span></td>
+      <td style="padding:8px 10px">新增 hash 字段（String?），与 prevHash 构成审计哈希链（SHA-256），v2 启用防篡改</td>
     </tr>
   </table>
 </div>

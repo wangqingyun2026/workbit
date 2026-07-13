@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>任务状态机 v3</title>
+<title>任务状态机 v4</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box }
   body { font-family: -apple-system, 'Segoe UI', sans-serif; background:#f1f5f9; color:#1e293b; padding:24px 16px }
-  .container { max-width:1200px; margin:0 auto }
+  .container { max-width:1280px; margin:0 auto }
   h2 { font-size:24px; margin-bottom:4px }
   .subtitle { color:#64748b; font-size:14px; margin-bottom:24px }
   .section { background:#fff; border-radius:12px; padding:24px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,.08) }
@@ -25,19 +25,59 @@
 <body>
 <div class="container">
 
-<h2>任务状态机 v3</h2>
-<p class="subtitle">双入口 · 七状态 · 审核门禁 · 驳回重启 · 新增取消</p>
+<h2>任务状态机 v4</h2>
+<p class="subtitle">双入口 · 9 状态 · 审核门禁 · 暂停恢复 · 新增 pending_approval / paused</p>
 
 <div class="changelog">
-  <h4>📋 v2 → v3 变更</h4>
-  <li><span class="tag-new">NEW</span> 新增 <strong>cancelled（已取消）</strong> 状态：unplanned / pending / in_progress 均可取消</li>
-  <li><span class="tag-new">NEW</span> 新增通知触发：任务取消 → 通知负责人和协作人</li>
-  <li><span class="tag-new">NEW</span> 新增操作按钮：【取消任务】及其权限和约束条件</li>
+  <h4>📋 v3 → v4 变更</h4>
+  <li><span class="tag-new">NEW</span> 新增 <strong>pending_approval（待审核-创建）</strong> 状态：非项目 owner 的普通成员创建任务后进入此状态，需项目负责人审核后方可排期</li>
+  <li><span class="tag-new">NEW</span> pending_approval → unplanned（审核通过）/ rejected（驳回）：项目 owner 创建任务跳过此状态，直接进入 unplanned/pending</li>
+  <li><span class="tag-new">NEW</span> 新增 <strong>paused（已暂停）</strong> 状态：in_progress 可暂停，paused 可恢复至 in_progress</li>
+  <li><span class="tag-new">NEW</span> 新增操作按钮：【审核通过】/【驳回】（pending_approval 态）、【暂停】/【恢复】（in_progress/paused 态）</li>
+  <li><span class="tag-new">NEW</span> paused 态展示 <code>pausedAt</code>、<code>pauseReason</code> 字段</li>
+  <li>更新禁止取消约束：pending_approval 不可取消（项目负责人驳回即可）；in_review 不可取消（需审核人先驳回）</li>
+  <li>通知触发点更新为 9 状态机逻辑</li>
+  <li>状态总数：7 → 9</li>
 </div>
 
 <div class="section">
   <h3>完整状态流转图</h3>
   <div style="background:#1e293b;padding:32px 24px;border-radius:12px;overflow-x:auto">
+
+    <!-- pending_approval 入口 -->
+    <div style="margin-bottom:36px">
+      <div style="color:#94a3b8;font-size:12px;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">🆕 创建审核（v4 新增）—— 非 owner 创建须经项目负责人审核</div>
+      <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap;margin-bottom:16px">
+        <div style="background:#eab308;color:#1e293b;padding:14px 24px;border-radius:8px;text-align:center;min-width:120px">
+          <div style="font-weight:bold;font-size:16px">待审核-创建</div>
+          <div style="font-size:11px;color:#92400e;margin-top:4px">pending_approval</div>
+        </div>
+        <div style="padding:0 14px;color:#64748b;font-size:20px">→</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="background:#22c55e;color:#fff;padding:6px 14px;border-radius:16px;font-size:11px;white-space:nowrap">【审核通过】项目负责人</div>
+            <div style="color:#64748b;font-size:16px">→</div>
+            <div style="background:#475569;color:#e2e8f0;padding:10px 18px;border-radius:8px;text-align:center;font-size:13px;min-width:80px">
+              <div style="font-weight:bold">未排期</div>
+              <div style="font-size:10px;color:#94a3b8">unplanned</div>
+            </div>
+            <span style="color:#94a3b8;font-size:11px">↳ 进入正常路线</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="background:#ef4444;color:#fff;padding:6px 14px;border-radius:16px;font-size:11px;white-space:nowrap">【驳回】项目负责人</div>
+            <div style="color:#64748b;font-size:16px">→</div>
+            <div style="background:#ef4444;color:#fff;padding:10px 18px;border-radius:8px;text-align:center;font-size:13px;min-width:80px">
+              <div style="font-weight:bold">已驳回</div>
+              <div style="font-size:10px;color:#fce4ec">rejected</div>
+            </div>
+            <span style="color:#fca5a5;font-size:11px">可放弃（→cancelled，FR-TASK-013）</span>
+          </div>
+        </div>
+      </div>
+      <div style="color:#94a3b8;font-size:11px;margin-top:6px;padding-left:8px;border-left:2px solid #475569">
+        项目 owner 创建任务 → <strong>跳过</strong> pending_approval，直接进入 unplanned 或 pending（视有无指派人）
+      </div>
+    </div>
 
     <!-- 未分配路线 -->
     <div style="margin-bottom:36px">
@@ -60,7 +100,7 @@
       </div>
     </div>
 
-    <!-- 主流程 -->
+    <!-- 主流程（含暂停恢复） -->
     <div>
       <div style="color:#94a3b8;font-size:12px;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">📋 已分配 / 已认领</div>
       <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap">
@@ -79,11 +119,21 @@
           <div style="font-weight:bold;font-size:16px">进行中</div>
           <div style="font-size:11px;color:#bfdbfe;margin-top:4px">in_progress</div>
         </div>
+        <!-- 暂停/恢复 -->
+        <div style="padding:0 12px;text-align:center">
+          <div style="color:#64748b;font-size:16px">⇄</div>
+          <div style="background:#f97316;color:#fff;padding:5px 10px;border-radius:14px;font-size:10px;margin-top:2px;white-space:nowrap">暂停↔恢复</div>
+        </div>
+        <!-- 已暂停 -->
+        <div style="background:#f97316;color:#fff;padding:14px 20px;border-radius:10px;text-align:center;min-width:100px;border:2px dashed #fdba74">
+          <div style="font-weight:bold;font-size:15px">⏸ 已暂停</div>
+          <div style="font-size:11px;color:#fed7aa;margin-top:4px">paused</div>
+        </div>
         <!-- 点击完成任务 -->
         <div style="padding:0 14px;text-align:center">
           <div style="color:#64748b;font-size:20px">→</div>
           <div style="background:#f59e0b;color:#fff;padding:6px 12px;border-radius:16px;font-size:11px;margin-top:4px;white-space:nowrap">【点击完成任务】</div>
-          <div style="color:#94a3b8;font-size:10px;margin-top:2px">提交给组长审核</div>
+          <div style="color:#94a3b8;font-size:10px;margin-top:2px">提交给项目负责人/审核人审核</div>
         </div>
         <!-- 待审核 -->
         <div style="background:#8b5cf6;color:#fff;padding:16px 24px;border-radius:10px;text-align:center;min-width:110px">
@@ -128,14 +178,15 @@
         <span style="color:#fca5a5;font-size:12px;margin-left:8px">↺ 驳回 → 重启 → 修改 → 再次提交审核</span>
       </div>
 
-      <!-- 取消分支（新增） -->
+      <!-- 取消分支 -->
       <div style="margin-top:20px;padding:14px 16px;background:#1e1b4b;border-radius:8px;border:1px dashed #a78bfa">
-        <div style="color:#c4b5fd;font-size:12px;margin-bottom:8px;font-weight:600">🆕 取消分支（v3 新增）</div>
+        <div style="color:#c4b5fd;font-size:12px;margin-bottom:8px;font-weight:600">🚫 取消分支——非审核中间态可取消，rejected 可放弃（FR-TASK-013）</div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <div style="display:flex;flex-direction:column;gap:6px">
             <div style="background:#475569;color:#e2e8f0;padding:8px 14px;border-radius:6px;text-align:center;font-size:12px">未排期</div>
             <div style="background:#f59e0b;color:#fff;padding:8px 14px;border-radius:6px;text-align:center;font-size:12px">待处理</div>
             <div style="background:#3b82f6;color:#fff;padding:8px 14px;border-radius:6px;text-align:center;font-size:12px">进行中</div>
+            <div style="background:#f97316;color:#fff;padding:8px 14px;border-radius:6px;text-align:center;font-size:12px">已暂停</div>
           </div>
           <div style="text-align:center">
             <div style="color:#64748b;font-size:18px">→</div>
@@ -149,8 +200,10 @@
           </div>
         </div>
         <div style="color:#a5b4fc;font-size:11px;margin-top:10px">
-          ⚠ 约束：仅在 unplanned / pending / in_progress 状态可取消<br>
-          ⛔ in_review 和 completed 状态不可取消（审核中需先驳回，已完成不可逆）<br>
+          ✅ 可取消：unplanned / pending / in_progress / paused / rejected（放弃，FR-TASK-013）<br>
+          ⛔ <strong>不可取消：pending_approval</strong>（项目负责人驳回即可）<br>
+          ⛔ <strong>不可取消：in_review</strong>（需审核人先驳回再取消）<br>
+          ⛔ 不可取消：completed / cancelled（终态不可逆）<br>
           🗑 已取消的任务可在任务列表中删除
         </div>
       </div>
@@ -159,20 +212,35 @@
 </div>
 
 <div class="section">
-  <h3>状态转换规则表</h3>
+  <h3>状态转换规则表（9 状态 15 条规则）</h3>
   <table style="width:100%;border-collapse:collapse;font-size:13px">
     <tr style="background:#f8fafc">
-      <th style="padding:10px;text-align:left;width:90px">当前状态</th>
-      <th style="padding:10px;text-align:left;width:90px">目标状态</th>
+      <th style="padding:10px;text-align:left;width:110px">当前状态</th>
+      <th style="padding:10px;text-align:left;width:110px">目标状态</th>
       <th style="padding:10px;text-align:left;width:130px">操作按钮</th>
-      <th style="padding:10px;text-align:left;width:130px">操作者</th>
+      <th style="padding:10px;text-align:left;width:140px">操作者</th>
       <th style="padding:10px;text-align:left">说明</th>
+    </tr>
+    <!-- pending_approval 规则（v4 新增） -->
+    <tr style="background:#fffbeb">
+      <td style="padding:8px 10px"><span style="background:#eab308;color:#1e293b;padding:2px 8px;border-radius:3px;font-size:12px">待审核-创建</span></td>
+      <td style="padding:8px 10px">未排期</td>
+      <td style="padding:8px 10px">审核通过 <span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px">项目负责人 (owner)</td>
+      <td style="padding:8px 10px">非 owner 成员创建任务 → 项目负责人审核通过后进入排期池。owner 创建的跳过此步</td>
+    </tr>
+    <tr style="background:#fffbeb">
+      <td style="padding:8px 10px"><span style="background:#eab308;color:#1e293b;padding:2px 8px;border-radius:3px;font-size:12px">待审核-创建</span></td>
+      <td style="padding:8px 10px"><span style="background:#ef4444;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已驳回</span></td>
+      <td style="padding:8px 10px">驳回 <span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px">项目负责人 (owner)</td>
+      <td style="padding:8px 10px">任务创建不合理，驳回并附原因。驳回后任务终态，不可重启</td>
     </tr>
     <tr>
       <td style="padding:8px 10px"><span style="background:#475569;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">未排期</span></td>
       <td style="padding:8px 10px">待处理</td>
       <td style="padding:8px 10px">分配 / 认领</td>
-      <td style="padding:8px 10px">上级 / 组长 / 成员本人</td>
+      <td style="padding:8px 10px">上级 / 项目负责人 / 成员本人</td>
       <td style="padding:8px 10px">上级跨层级指派，或成员从任务池主动认领</td>
     </tr>
     <tr style="background:#f8fafc">
@@ -184,10 +252,24 @@
     </tr>
     <tr>
       <td style="padding:8px 10px"><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">进行中</span></td>
+      <td style="padding:8px 10px"><span style="background:#f97316;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已暂停</span></td>
+      <td style="padding:8px 10px">暂停 <span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px">任务负责人 / 上级</td>
+      <td style="padding:8px 10px">因外部阻塞/优先级调整等原因暂停任务。记录 <code>pausedAt</code> 和 <code>pauseReason</code></td>
+    </tr>
+    <tr style="background:#fff7ed">
+      <td style="padding:8px 10px"><span style="background:#f97316;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已暂停</span></td>
+      <td style="padding:8px 10px">进行中</td>
+      <td style="padding:8px 10px">恢复 <span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px">任务负责人 / 上级</td>
+      <td style="padding:8px 10px">阻塞解除后恢复执行。清除 <code>pausedAt</code>，保留暂停历史</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px"><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">进行中</span></td>
       <td style="padding:8px 10px">待审核</td>
       <td style="padding:8px 10px">点击完成任务</td>
       <td style="padding:8px 10px">任务负责人</td>
-      <td style="padding:8px 10px">任务完成，提交给组长审核。填写实际耗时</td>
+      <td style="padding:8px 10px">任务完成，提交给项目负责人/审核人审核。填写实际耗时</td>
     </tr>
     <tr style="background:#f8fafc">
       <td style="padding:8px 10px"><span style="background:#8b5cf6;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">待审核</span></td>
@@ -208,101 +290,293 @@
       <td style="padding:8px 10px">进行中</td>
       <td style="padding:8px 10px">重启任务</td>
       <td style="padding:8px 10px">任务负责人</td>
-      <td style="padding:8px 10px">查看驳回意见 → 重启 → 修改 → 再次提交</td>
+      <td style="padding:8px 10px">查看驳回意见 → 重启 → 修改 → 再次提交。仅 in_review 驳回可重启；pending_approval 驳回不可重启</td>
     </tr>
-    <!-- 取消行（新增） -->
+    <!-- 取消行 -->
     <tr style="background:#fffbeb">
       <td style="padding:8px 10px"><span style="background:#475569;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">未排期</span></td>
       <td style="padding:8px 10px"><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已取消</span></td>
-      <td style="padding:8px 10px">取消任务 <span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px">取消任务</td>
       <td style="padding:8px 10px">上级 / 管理员</td>
       <td style="padding:8px 10px">需求变更等原因取消未分配任务</td>
     </tr>
     <tr style="background:#fffbeb">
       <td style="padding:8px 10px"><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">待处理</span></td>
       <td style="padding:8px 10px"><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已取消</span></td>
-      <td style="padding:8px 10px">取消任务 <span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px">取消任务</td>
       <td style="padding:8px 10px">任务负责人 / 上级 / 管理员</td>
       <td style="padding:8px 10px">任务不再需要执行，直接取消</td>
     </tr>
     <tr style="background:#fffbeb">
       <td style="padding:8px 10px"><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">进行中</span></td>
       <td style="padding:8px 10px"><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已取消</span></td>
-      <td style="padding:8px 10px">取消任务 <span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px">取消任务</td>
       <td style="padding:8px 10px">任务负责人 / 上级 / 管理员</td>
       <td style="padding:8px 10px">需求变更/项目暂停，进行中的任务不再继续</td>
+    </tr>
+    <tr style="background:#fffbeb">
+      <td style="padding:8px 10px"><span style="background:#f97316;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已暂停</span></td>
+      <td style="padding:8px 10px"><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已取消</span></td>
+      <td style="padding:8px 10px">取消任务 <span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px">任务负责人 / 上级 / 管理员</td>
+      <td style="padding:8px 10px">已暂停任务确认不再恢复，直接取消</td>
+    </tr>
+    <tr style="background:#fffbeb">
+      <td style="padding:8px 10px"><span style="background:#ef4444;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已驳回</span></td>
+      <td style="padding:8px 10px"><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:3px;font-size:12px">已取消</span></td>
+      <td style="padding:8px 10px">放弃（取消任务） <span class="tag-new">NEW</span></td>
+      <td style="padding:8px 10px">任务负责人 / 上级</td>
+      <td style="padding:8px 10px">已驳回任务放弃处理（FR-TASK-013），记录 cancelledAt + cancelReason，reason 必填。区别于重启：放弃后终态不可恢复</td>
     </tr>
   </table>
 
   <div style="margin-top:12px;background:#fef3c7;padding:10px 14px;border-radius:8px;font-size:12px;color:#92400e;border-left:3px solid #eab308">
-    <strong>禁止取消的情况：</strong><br>
+    <strong>禁止操作约束：</strong><br>
+    · <code>pending_approval</code>（待审核-创建）→ 不可取消，项目负责人驳回即可（驳回后可放弃）<br>
     · <code>in_review</code>（待审核）→ 不可取消，需审核人先驳回，再取消<br>
-    · <code>completed</code>（已完成）→ 不可取消，已完成任务不可逆<br>
-    · <code>rejected</code>（已驳回）→ 不可取消，驳回后应重启修改或重新分配<br>
-    · <code>cancelled</code>（已取消）→ 终态，不可再次取消
+    · <code>completed</code>（已完成）→ 终态，不可再次转换<br>
+    · <code>cancelled</code>（已取消）→ 终态，不可再次转换<br>
+    · <code>rejected</code>（已驳回，来自 in_review）→ 可取消（放弃，FR-TASK-013）或重启修改<br>
+    · <code>rejected</code>（已驳回，来自 pending_approval）→ 可取消（放弃，FR-TASK-013）；不可重启（创建审核驳回不同于成果审核驳回）
+  </div>
+  <div style="margin-top:12px;background:#dbeafe;padding:10px 14px;border-radius:8px;font-size:12px;color:#1e40af;border-left:3px solid #3b82f6">
+    <strong>实现阶段标注：</strong>FR-TASK-026/027（pause/resume，对应 <code>paused</code> 态）属 Story Map Round 3，依赖 FR-TASK-008（in_progress 态）。schema 已迁移 <code>paused</code> 枚举 + <code>pausedAt</code>/<code>pauseReason</code> 字段，<code>POST /tasks/:id/pause</code> 与 <code>/resume</code> 路由待 Round 3 实现。
   </div>
 </div>
 
 <div class="section">
-  <h3>通知触发点（7 个场景）</h3>
+  <h3>看板拖拽 → 状态流转映射（11 行）</h3>
+  <div style="color:#64748b;font-size:13px;margin-bottom:12px">看板 9 列对应 9 态 TaskStatus。跨列拖拽触发对应流转接口（服务端乐观锁校验源状态）；同列内拖拽仅调整排序或 reassign。</div>
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    <tr style="background:#f8fafc">
+      <th style="padding:10px;text-align:left;width:50px">#</th>
+      <th style="padding:10px;text-align:left;width:210px">拖拽源列 → 目标列</th>
+      <th style="padding:10px;text-align:left;width:170px">流转动作</th>
+      <th style="padding:10px;text-align:left;width:230px">接口</th>
+      <th style="padding:10px;text-align:left">说明</th>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">1</td>
+      <td style="padding:8px 10px">unplanned → pending</td>
+      <td style="padding:8px 10px">认领 / 分配（claim/assign）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/claim</code> 或 <code>/assign</code></td>
+      <td style="padding:8px 10px">成员主动认领或上级指派，assignee 落定</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">2</td>
+      <td style="padding:8px 10px">pending → in_progress</td>
+      <td style="padding:8px 10px">开始执行（start）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/start</code></td>
+      <td style="padding:8px 10px">记录实际开始时间</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">3</td>
+      <td style="padding:8px 10px">in_progress → paused</td>
+      <td style="padding:8px 10px">暂停（pause）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/pause</code></td>
+      <td style="padding:8px 10px">弹出 pauseReason 输入框（必填）</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">4</td>
+      <td style="padding:8px 10px">paused → in_progress</td>
+      <td style="padding:8px 10px">恢复（resume）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/resume</code></td>
+      <td style="padding:8px 10px">清除 pausedAt，保留暂停历史</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">5</td>
+      <td style="padding:8px 10px">in_progress → in_review</td>
+      <td style="padding:8px 10px">提交审核（submit）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/submit</code></td>
+      <td style="padding:8px 10px">填写实际工时，提交给审核人</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">6</td>
+      <td style="padding:8px 10px">in_review → completed</td>
+      <td style="padding:8px 10px">审核通过（approve）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/approve</code></td>
+      <td style="padding:8px 10px">审核人确认，任务关闭</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">7</td>
+      <td style="padding:8px 10px">in_review → rejected</td>
+      <td style="padding:8px 10px">审核驳回（reject）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/reject</code></td>
+      <td style="padding:8px 10px">驳回意见必填</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">8</td>
+      <td style="padding:8px 10px">rejected → in_progress</td>
+      <td style="padding:8px 10px">重启（restart）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/restart</code></td>
+      <td style="padding:8px 10px">仅 in_review 驳回可重启；pending_approval 驳回不可重启</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">9</td>
+      <td style="padding:8px 10px">rejected → cancelled</td>
+      <td style="padding:8px 10px">放弃（cancel）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/cancel</code></td>
+      <td style="padding:8px 10px">FR-TASK-013 放弃，reason 必填，终态不可恢复</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">10</td>
+      <td style="padding:8px 10px">* → cancelled</td>
+      <td style="padding:8px 10px">取消（cancel）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/cancel</code></td>
+      <td style="padding:8px 10px">unplanned/pending/in_progress/paused 通用取消，reason 必填</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">11</td>
+      <td style="padding:8px 10px">同列内拖拽</td>
+      <td style="padding:8px 10px">重新分配（reassign）</td>
+      <td style="padding:8px 10px"><code>POST /tasks/:id/reassign</code> 或 <code>PATCH /tasks/:id/move</code></td>
+      <td style="padding:8px 10px">仅调 sortOrder 或更换负责人，状态不变；reassign 后 reviewerId 重算</td>
+    </tr>
+  </table>
+  <div style="margin-top:12px;background:#fef3c7;padding:10px 14px;border-radius:8px;font-size:12px;color:#92400e;border-left:3px solid #eab308">
+    <strong>拖拽校验：</strong>跨列拖拽先校验源→目标是否为合法流转（命中上表 11 行之一），非法流转返回 <code>40900</code>；同列拖拽仅更新 sortOrder。completed/cancelled 终态列不接受拖出。
+  </div>
+</div>
+
+<div class="section">
+  <h3>pending_approval 详情（v4 核心新增）</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div>
+      <h4 style="font-size:14px;margin-bottom:8px;color:#0f172a">入口条件</h4>
+      <ul style="font-size:13px;color:#475569;line-height:1.8;padding-left:18px">
+        <li>创建人 <strong>不是</strong> 目标项目的 owner</li>
+        <li>创建人角色为 member（普通成员）</li>
+        <li>任务创建后自动进入 pending_approval</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="font-size:14px;margin-bottom:8px;color:#0f172a">跳过条件</h4>
+      <ul style="font-size:13px;color:#475569;line-height:1.8;padding-left:18px">
+        <li>创建人 <strong>是</strong> 目标项目的 owner</li>
+        <li>company_head 创建任务</li>
+        <li>system_admin 创建任务</li>
+        <li>跳过 pending_approval，直接进入 unplanned（无指派人）或 pending（有指派人）</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div>
+      <h4 style="font-size:14px;margin-bottom:8px;color:#0f172a">审核通过</h4>
+      <ul style="font-size:13px;color:#475569;line-height:1.8;padding-left:18px">
+        <li>操作者：项目负责人 (owner)</li>
+        <li>结果：pending_approval → unplanned</li>
+        <li>任务进入正常排期池</li>
+        <li>通知任务创建人（站内 + 飞书）</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="font-size:14px;margin-bottom:8px;color:#0f172a">驳回</h4>
+      <ul style="font-size:13px;color:#475569;line-height:1.8;padding-left:18px">
+        <li>操作者：项目负责人 (owner)</li>
+        <li>结果：pending_approval → rejected（不可重启，可放弃 → cancelled）</li>
+        <li>必须填写驳回意见</li>
+        <li>通知任务创建人（站内 + 飞书），附驳回原因</li>
+        <li>⚠ 此 rejected 不可重启（区别于 in_review 驳回），可放弃（FR-TASK-013 → cancelled）</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:12px;background:#fff7ed;padding:10px 14px;border-radius:8px;font-size:12px;color:#9a3412;border-left:3px solid #f97316">
+    <strong>子任务免审规则：</strong>子任务创建后<strong>直接进入 <code>unplanned</code></strong>，不进入 pending_approval（即使创建人非项目 owner）。子任务是父任务的工作拆解，不是独立交付物；若需审核子任务，应将其拆为独立任务（非子任务）。对应 PRD §7.4 子任务审核规则。
+  </div>
+</div>
+
+<div class="section">
+  <h3>通知触发点（复用 PRD 既有 11 类 NotificationType，不新增枚举）</h3>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;font-size:13px">
+    <div style="background:#fffbeb;padding:12px;border-radius:8px;border-left:3px solid #eab308">
+      <strong>创建 → pending_approval（待审核-创建）<span class="tag-new">NEW</span></strong>
+      <p style="color:#64748b;margin:4px 0 0">通知项目负责人审核新创建的任务。类型 <code>review_request</code>（站内 + 飞书）</p>
+    </div>
+    <div style="background:#dcfce7;padding:12px;border-radius:8px;border-left:3px solid #22c55e">
+      <strong>pending_approval → unplanned（审核通过）<span class="tag-new">NEW</span></strong>
+      <p style="color:#64748b;margin:4px 0 0">通知任务创建人：任务已通过创建审核。类型 <code>review_result</code>（站内 + 飞书）</p>
+    </div>
+    <div style="background:#fce4ec;padding:12px;border-radius:8px;border-left:3px solid #ef4444">
+      <strong>pending_approval → rejected（创建驳回）<span class="tag-new">NEW</span></strong>
+      <p style="color:#64748b;margin:4px 0 0">通知任务创建人，附驳回原因。类型 <code>review_result</code>（站内 + 飞书）</p>
+    </div>
     <div style="background:#fef3c7;padding:12px;border-radius:8px;border-left:3px solid #f59e0b">
       <strong>未排期 → 待处理（分配/认领）</strong>
-      <p style="color:#64748b;margin:4px 0 0">通知被指派人（站内 + 飞书）</p>
+      <p style="color:#64748b;margin:4px 0 0">通知被指派人。类型 <code>assign</code>（站内 + 飞书）</p>
     </div>
     <div style="background:#dbeafe;padding:12px;border-radius:8px;border-left:3px solid #3b82f6">
       <strong>进行中 → 待审核（点击完成任务）</strong>
-      <p style="color:#64748b;margin:4px 0 0">通知审核人/组长（站内 + 飞书）</p>
+      <p style="color:#64748b;margin:4px 0 0">通知审核人/项目负责人。类型 <code>review_request</code>（站内 + 飞书）</p>
     </div>
     <div style="background:#dcfce7;padding:12px;border-radius:8px;border-left:3px solid #22c55e">
       <strong>待审核 → 已完成（审核通过）</strong>
-      <p style="color:#64748b;margin:4px 0 0">通知任务负责人（站内 + 飞书）</p>
+      <p style="color:#64748b;margin:4px 0 0">通知任务负责人。类型 <code>review_result</code>（站内 + 飞书）</p>
     </div>
     <div style="background:#fce4ec;padding:12px;border-radius:8px;border-left:3px solid #ef4444">
       <strong>待审核 → 已驳回（驳回）</strong>
-      <p style="color:#64748b;margin:4px 0 0">通知任务负责人，附驳回原因（站内 + 飞书）</p>
+      <p style="color:#64748b;margin:4px 0 0">通知任务负责人，附驳回原因。类型 <code>review_result</code>（站内 + 飞书）</p>
     </div>
     <div style="background:#f1f5f9;padding:12px;border-radius:8px;border-left:3px solid #6b7280">
-      <strong>→ 已取消（取消任务）<span class="tag-new">NEW</span></strong>
-      <p style="color:#64748b;margin:4px 0 0">通知任务负责人 + 协作人，附取消原因（站内 + 飞书）</p>
+      <strong>→ 已取消（取消任务）</strong>
+      <p style="color:#64748b;margin:4px 0 0">通知任务负责人 + 协作人，附取消原因。类型 <code>task_cancelled</code>（站内 + 飞书）</p>
+    </div>
+    <div style="background:#fff7ed;padding:12px;border-radius:8px;border-left:3px solid #f97316">
+      <strong>暂停 / 恢复 <span class="tag-new">NEW</span></strong>
+      <p style="color:#64748b;margin:4px 0 0">暂停/恢复时通知任务负责人 + 协作人。v1.0 复用现有通知机制（<strong>不新增</strong> task_paused/task_resumed 枚举），站内 + 飞书</p>
     </div>
     <div style="background:#f3e8ff;padding:12px;border-radius:8px;border-left:3px solid #a855f7">
       <strong>添加协作人</strong>
-      <p style="color:#64748b;margin:4px 0 0">通知被添加的协作人（站内 + 飞书）</p>
+      <p style="color:#64748b;margin:4px 0 0">通知被添加的协作人。类型 <code>collaborator_added</code>（站内 + 飞书）</p>
     </div>
     <div style="background:#fff7ed;padding:12px;border-radius:8px;border-left:3px solid #ea580c">
       <strong>任务即将到期</strong>
-      <p style="color:#64748b;margin:4px 0 0">到期前 24h / 1h，通知负责人（站内 + 飞书）</p>
+      <p style="color:#64748b;margin:4px 0 0">到期前 24h / 1h，通知负责人。类型 <code>deadline_reminder</code>（站内 + 飞书）</p>
     </div>
+  </div>
+  <div style="margin-top:12px;background:#dbeafe;padding:10px 14px;border-radius:8px;font-size:12px;color:#1e40af;border-left:3px solid #3b82f6">
+    <strong>类型复用说明：</strong>创建审核 / 暂停 / 恢复 场景均复用 PRD 既有 11 类 NotificationType（schema 现有 10：assign / review_request / review_result / collaborator_added / deadline_reminder / task_cancelled / project_approval_request / project_approval_result / project_created / project_member_added；password_reset 待 v1.1 FR-AUTH-005），<strong>不新增</strong> task_created_for_review / task_create_approved / task_create_rejected / task_paused / task_resumed 等虚构类型。
   </div>
 </div>
 
 <div class="section">
-  <h3>v2 → v3 数据模型影响</h3>
+  <h3>v3 → v4 数据模型影响</h3>
   <table style="width:100%;border-collapse:collapse;font-size:13px">
     <tr style="background:#f8fafc">
-      <th style="padding:10px;text-align:left;width:180px">影响项</th>
+      <th style="padding:10px;text-align:left;width:200px">影响项</th>
       <th style="padding:10px;text-align:left">说明</th>
     </tr>
     <tr>
       <td style="padding:8px 10px">Task.status 枚举</td>
-      <td style="padding:8px 10px">新增 <code>cancelled</code>，现共 7 个枚举值：<code>unplanned | pending | in_progress | in_review | completed | rejected | cancelled</code></td>
+      <td style="padding:8px 10px">新增 <code>pending_approval</code> 和 <code>paused</code>，现共 <strong>9</strong> 个枚举值：<br>
+        <code>pending_approval | unplanned | pending | in_progress | paused | in_review | completed | rejected | cancelled</code></td>
     </tr>
     <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">Task 新增字段</td>
+      <td style="padding:8px 10px"><code>pausedAt</code> (DateTime?) — 暂停时间；<code>pauseReason</code> (String?) — 暂停原因</td>
+    </tr>
+    <tr>
       <td style="padding:8px 10px">Notification.type 枚举</td>
-      <td style="padding:8px 10px">新增 <code>task_cancelled</code> 通知类型</td>
-    </tr>
-    <tr>
-      <td style="padding:8px 10px">OperationLog.action</td>
-      <td style="padding:8px 10px">新增 <code>cancel_task</code> 操作类型</td>
+      <td style="padding:8px 10px"><strong>不新增</strong> NotificationType 枚举。复用 PRD 既有 11 类型（schema 现有 10：assign/review_request/review_result/collaborator_added/deadline_reminder/task_cancelled/project_approval_request/project_approval_result/project_created/project_member_added；password_reset 待 v1.1 FR-AUTH-005）。创建审核复用 review_request/review_result，取消复用 task_cancelled，暂停/恢复复用现有通知机制</td>
     </tr>
     <tr style="background:#f8fafc">
-      <td style="padding:8px 10px">删除任务前置条件</td>
-      <td style="padding:8px 10px">允许删除状态从 unplanned / pending 扩展为 unplanned / pending / <strong>cancelled</strong></td>
+      <td style="padding:8px 10px">OperationLog.action</td>
+      <td style="padding:8px 10px">新增 <code>approve_task_creation</code>、<code>reject_task_creation</code>、<code>pause_task</code>、<code>resume_task</code></td>
     </tr>
     <tr>
+      <td style="padding:8px 10px">API 状态流转接口</td>
+      <td style="padding:8px 10px">新增 <code>POST /tasks/:id/approve-creation</code>（pending_approval → unplanned）、<code>POST /tasks/:id/reject-creation</code>（pending_approval → rejected）、<code>POST /tasks/:id/pause</code>（in_progress → paused）、<code>POST /tasks/:id/resume</code>（paused → in_progress）</td>
+    </tr>
+    <tr style="background:#f8fafc">
+      <td style="padding:8px 10px">创建任务逻辑</td>
+      <td style="padding:8px 10px">POST /tasks 创建后状态依据创建人角色：非 owner → pending_approval；owner → unplanned（无指派人）/ pending（有指派人）</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 10px">删除任务前置条件</td>
+      <td style="padding:8px 10px">允许删除状态：unplanned / pending / cancelled <strong>/ paused</strong>（v4 新增 paused）</td>
+    </tr>
+    <tr style="background:#f8fafc">
       <td style="padding:8px 10px">复盘统计</td>
-      <td style="padding:8px 10px">已取消任务不计入完成率，但计入总任务数；统计报表需单独展示取消率</td>
+      <td style="padding:8px 10px">暂停时长单独统计（总暂停时长 / 平均暂停次数）；pending_approval 到审核通过的时长计入「创建审核周期」指标</td>
     </tr>
   </table>
 </div>

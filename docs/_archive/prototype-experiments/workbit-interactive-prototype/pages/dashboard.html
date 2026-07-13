@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workbit 工作台</title>
+    <style id="theme-vars">
+:root {
+  --bg-app: #0a0c12;
+  --bg-base: #0f1117;
+  --bg-panel: #1a1d26;
+  --bg-elevated: #232733;
+  --bg-soft: rgba(99, 102, 241, 0.12);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --text-quaternary: #475569;
+  --accent: #6366f1;
+  --accent-strong: #4f46e5;
+  --accent-deep: #4338ca;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  --border: #2a2f3a;
+  --border-strong: #3a4150;
+  --border-soft: #22262f;
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.22);
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --sidebar-width: 260px;
+  --topbar-height: 72px;
+  --content-max: 1600px;
+  --font-sans: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+body {
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.page-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(99, 102, 241, 0.08), transparent 28%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 14%),
+    var(--bg-app);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100vh;
+  padding: 20px 18px;
+  background: rgba(15, 17, 23, 0.92);
+  border-right: 1px solid var(--border-soft);
+}
+
+.page-shell.collapsed {
+  grid-template-columns: 88px minmax(0, 1fr);
+}
+
+.page-shell.collapsed .sidebar {
+  padding-inline: 14px;
+}
+
+.page-shell.collapsed .sidebar .brand-copy,
+.page-shell.collapsed .sidebar .nav-label,
+.page-shell.collapsed .sidebar .sidebar-section-title,
+.page-shell.collapsed .sidebar .sidebar-footer p,
+.page-shell.collapsed .sidebar .sidebar-metric strong:last-child,
+.page-shell.collapsed .sidebar .sidebar-metric span {
+  display: none;
+}
+
+.page-shell.collapsed .brand-block {
+  justify-content: center;
+}
+
+.page-shell.collapsed .nav-link {
+  justify-content: center;
+}
+
+.sidebar-card,
+.surface-card {
+  background: rgba(26, 29, 38, 0.9);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, rgba(99, 102, 241, 0.22), rgba(79, 70, 229, 0.08));
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  color: var(--text-primary);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.brand-copy h1,
+.brand-copy h2,
+.brand-copy h3,
+.brand-copy h4,
+.brand-copy p {
+  margin: 0;
+}
+
+.brand-copy p {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.sidebar-group {
+  display: grid;
+  gap: 8px;
+}
+
+.sidebar-section-title {
+  padding: 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-quaternary);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  transition: 0.18s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--text-primary);
+  border-color: rgba(99, 102, 241, 0.22);
+}
+
+.nav-icon {
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px;
+}
+
+.sidebar-footer p {
+  margin: 0 0 10px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.sidebar-metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.sidebar-metric strong {
+  font-size: 18px;
+}
+
+.app-main {
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  height: var(--topbar-height);
+  padding: 0 28px;
+  border-bottom: 1px solid var(--border-soft);
+  backdrop-filter: blur(12px);
+  background: rgba(10, 12, 18, 0.84);
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.page-title h2,
+.page-title p {
+  margin: 0;
+}
+
+.page-title h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.page-title p {
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+.icon-button,
+.ghost-button,
+.primary-button,
+.danger-button {
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  height: 40px;
+  border-radius: 12px;
+  padding: 0 14px;
+  transition: 0.18s ease;
+}
+
+.icon-button {
+  width: 40px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+
+.ghost-button:hover,
+.icon-button:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.primary-button {
+  background: var(--accent);
+  border-color: rgba(99, 102, 241, 0.55);
+}
+
+.primary-button:hover {
+  background: var(--accent-strong);
+}
+
+.danger-button {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fecaca;
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.content-wrap {
+  padding: 28px;
+}
+
+.content-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.grid {
+  display: grid;
+  gap: 20px;
+}
+
+.grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.panel {
+  background: rgba(26, 29, 38, 0.92);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.panel-header,
+.panel-body,
+.panel-footer {
+  padding: 18px 20px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.panel-header h3,
+.panel-header p,
+.panel-body p,
+.stat-card p,
+.stat-card h3,
+.stat-card strong {
+  margin: 0;
+}
+
+.subtle {
+  color: var(--text-tertiary);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.tiny {
+  font-size: 12px;
+}
+
+.stat-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(35, 39, 51, 0.96), rgba(26, 29, 38, 0.94));
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -12% -48% auto;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(99, 102, 241, 0.08);
+  filter: blur(10px);
+}
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.stat-title {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.trend-up,
+.trend-down,
+.trend-neutral {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.trend-up {
+  background: rgba(34, 197, 94, 0.1);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.22);
+}
+
+.trend-down {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.22);
+}
+
+.trend-neutral {
+  background: rgba(59, 130, 246, 0.08);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.2);
+}
+
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(15, 17, 23, 0.86);
+  border: 1px solid var(--border-soft);
+}
+
+.tab-button,
+.chip,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.tab-button.active,
+.chip.active {
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.28);
+  color: var(--text-primary);
+}
+
+.tag {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.tag.accent {
+  background: rgba(99, 102, 241, 0.12);
+  color: #c7d2fe;
+  border-color: rgba(99, 102, 241, 0.26);
+}
+
+.tag.success {
+  background: rgba(34, 197, 94, 0.1);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.22);
+}
+
+.tag.warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.22);
+}
+
+.tag.danger {
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.22);
+}
+
+.tag.info {
+  background: rgba(59, 130, 246, 0.1);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.22);
+}
+
+.search-box,
+.input-field,
+.select-field,
+.textarea-field {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: rgba(15, 17, 23, 0.94);
+  color: var(--text-primary);
+  border-radius: 12px;
+  padding: 11px 14px;
+  outline: none;
+  transition: 0.18s ease;
+}
+
+.search-box:focus,
+.input-field:focus,
+.select-field:focus,
+.textarea-field:focus {
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+}
+
+.textarea-field {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.project-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: rgba(26, 29, 38, 0.94);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 16px;
+}
+
+.project-card-header,
+.between,
+.list-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meta-list,
+.detail-list,
+.timeline,
+.audit-list {
+  display: grid;
+  gap: 12px;
+}
+
+.meta-row,
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.meta-row strong,
+.detail-row strong {
+  color: var(--text-primary);
+}
+
+.avatar-stack {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(99, 102, 241, 0.16);
+  border: 1px solid rgba(99, 102, 241, 0.24);
+  color: var(--text-primary);
+  font-size: 12px;
+  margin-left: -8px;
+}
+
+.avatar:first-child {
+  margin-left: 0;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 13px;
+}
+
+th {
+  color: var(--text-tertiary);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+
+tbody tr:hover {
+  background: rgba(99, 102, 241, 0.05);
+}
+
+.timeline-item,
+.approval-item,
+.task-item,
+.comment-item,
+.subtask-item,
+.record-item {
+  position: relative;
+  padding: 14px 14px 14px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: rgba(15, 17, 23, 0.72);
+}
+
+.timeline-item::before,
+.record-item::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 18px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+}
+
+.kanban-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(260px, 1fr));
+  gap: 16px;
+  min-width: 2160px;
+}
+
+.kanban-column {
+  background: rgba(15, 17, 23, 0.82);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  min-height: 600px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.kanban-column-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.kanban-column-body {
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.kanban-card {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(26, 29, 38, 0.98);
+  display: grid;
+  gap: 12px;
+}
+
+.kanban-card h4,
+.kanban-card p,
+.list-item h4,
+.list-item p {
+  margin: 0;
+}
+
+.mini-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metric-box {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(15, 17, 23, 0.72);
+  border: 1px solid var(--border-soft);
+}
+
+.metric-box strong {
+  display: block;
+  font-size: 18px;
+  margin-top: 8px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.field-group {
+  display: grid;
+  gap: 8px;
+}
+
+.field-group label {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.field-help,
+.error-text {
+  font-size: 12px;
+}
+
+.field-help {
+  color: var(--text-tertiary);
+}
+
+.error-text {
+  color: #fca5a5;
+  display: none;
+}
+
+.field-group.invalid .input-field,
+.field-group.invalid .select-field,
+.field-group.invalid .textarea-field {
+  border-color: rgba(239, 68, 68, 0.45);
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+}
+
+.field-group.invalid .error-text {
+  display: block;
+}
+
+.approval-chain {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.chain-card {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(26, 29, 38, 0.94);
+  position: relative;
+}
+
+.chain-card:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-quaternary);
+  font-size: 20px;
+}
+
+.list-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.list-item {
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(26, 29, 38, 0.94);
+  display: grid;
+  gap: 14px;
+}
+
+.split-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.detail-section {
+  display: grid;
+  gap: 18px;
+}
+
+.action-strip {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.drawer,
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+}
+
+.drawer.open,
+.modal-mask.open {
+  display: block;
+}
+
+.modal-mask {
+  background: rgba(2, 6, 23, 0.7);
+}
+
+.modal-card {
+  width: min(460px, calc(100vw - 32px));
+  margin: 12vh auto 0;
+  background: rgba(26, 29, 38, 0.98);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+}
+
+.drawer-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 420px;
+  height: 100%;
+  background: rgba(15, 17, 23, 0.98);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  padding: 22px;
+  overflow: auto;
+}
+
+.login-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  background:
+    radial-gradient(circle at top left, rgba(99, 102, 241, 0.12), transparent 26%),
+    radial-gradient(circle at bottom right, rgba(67, 56, 202, 0.08), transparent 20%),
+    var(--bg-app);
+}
+
+.login-story {
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid var(--border-soft);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  background: rgba(99, 102, 241, 0.1);
+  color: #c7d2fe;
+  font-size: 12px;
+}
+
+.hero-title {
+  margin: 20px 0 14px;
+  font-size: clamp(38px, 6vw, 62px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.hero-copy {
+  max-width: 600px;
+  color: var(--text-secondary);
+  font-size: 17px;
+}
+
+.quote-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.quote-card {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(26, 29, 38, 0.78);
+}
+
+.login-panel-wrap {
+  display: grid;
+  place-items: center;
+  padding: 48px;
+}
+
+.login-card {
+  width: min(480px, 100%);
+  padding: 28px;
+}
+
+.status-ring {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 6px solid rgba(99, 102, 241, 0.16);
+  border-top-color: var(--accent);
+  font-weight: 700;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 1280px) {
+  .grid.cols-4,
+  .project-grid,
+  .approval-chain,
+  .quote-grid,
+  .mini-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split-layout,
+  .login-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 980px) {
+  .page-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: relative;
+    height: auto;
+  }
+
+  .grid.cols-3,
+  .grid.cols-2,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .content-wrap,
+  .topbar,
+  .login-story,
+  .login-panel-wrap {
+    padding: 20px;
+  }
+
+  .grid.cols-4,
+  .project-grid,
+  .approval-chain,
+  .quote-grid,
+  .mini-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--text-primary);
+    --color-secondary: var(--text-secondary);
+  }
+  @layer base {
+    body { background: var(--text-background); color: var(--text-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+  <div class="page-shell" id="dashboard-shell">
+    <aside class="sidebar">
+      <div class="surface-card brand-block">
+        <div class="brand-mark">WB</div>
+        <div class="brand-copy">
+          <h3>Workbit</h3>
+          <p>企业协作驾驶舱</p>
+        </div>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-section-title">主导航</div>
+        <a href="#" class="nav-link active">
+          <span class="nav-icon">⌂</span>
+          <span class="nav-label">工作台</span>
+        </a>
+        <a href="#" class="nav-link" data-dom-id="nav-projects">
+          <span class="nav-icon">▦</span>
+          <span class="nav-label">项目管理</span>
+        </a>
+        <a href="#" class="nav-link" data-dom-id="nav-approvals">
+          <span class="nav-icon">✓</span>
+          <span class="nav-label">待我审批</span>
+        </a>
+        <a href="#" class="nav-link">
+          <span class="nav-icon">◎</span>
+          <span class="nav-label">审计日志</span>
+        </a>
+      </div>
+
+      <div class="panel sidebar-footer">
+        <p>当前角色</p>
+        <div class="sidebar-metric">
+          <strong>产品交付负责人</strong>
+          <span class="tag accent">L4</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button" id="toggle-sidebar">≡</button>
+          <div class="page-title">
+            <h2>工作台</h2>
+            <p>以角色视角聚合待办、审批与团队动态，保持执行与决策同屏。</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <input class="search-box" style="width:280px;" placeholder="搜索任务、项目、审批单号">
+          <span class="tag info">今日在线 42 人</span>
+          <span class="tag accent mono">RID-240626-09</span>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <div class="content-inner grid">
+          <section class="grid cols-4">
+            <article class="stat-card">
+              <div class="stat-top">
+                <span class="stat-title">待处理</span>
+                <span class="trend-up">较昨日 +6</span>
+              </div>
+              <strong class="stat-value">18</strong>
+              <p class="muted">需要你立即推进的任务与反馈项</p>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <span class="stat-title">待审核</span>
+                <span class="trend-neutral">新增 4 单</span>
+              </div>
+              <strong class="stat-value">07</strong>
+              <p class="muted">项目立项与任务审核混合队列</p>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <span class="stat-title">已逾期</span>
+                <span class="trend-down">风险上升</span>
+              </div>
+              <strong class="stat-value">03</strong>
+              <p class="muted">集中在硬件联调与安全验收阶段</p>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <span class="stat-title">活跃项目</span>
+                <span class="trend-up">跨部门 11 个</span>
+              </div>
+              <strong class="stat-value">24</strong>
+              <p class="muted">当前由你关注或需要决策留痕的项目</p>
+            </article>
+          </section>
+
+          <section class="grid cols-2">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>我的任务</h3>
+                  <p class="muted">按状态查看当前责任任务，保持推进节奏。</p>
+                </div>
+                <div class="tabs" id="task-tabs">
+                  <button class="tab-button active" data-tab="pending">待开始</button>
+                  <button class="tab-button" data-tab="in_progress">执行中</button>
+                  <button class="tab-button" data-tab="in_review">待审核</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="list-stack task-panel" data-panel="pending">
+                  <div class="task-item">
+                    <div class="list-item-top">
+                      <div>
+                        <h4>工业网关 2.1 发版准备</h4>
+                        <p class="muted tiny">需要确认风险清单与上线窗口</p>
+                      </div>
+                      <span class="tag warning">今日到期</span>
+                    </div>
+                    <div class="between">
+                      <span class="tag accent">项目任务</span>
+                      <a href="#" data-dom-id="link-task-detail" class="tiny">查看详情</a>
+                    </div>
+                  </div>
+                  <div class="task-item">
+                    <div class="list-item-top">
+                      <div>
+                        <h4>客户现场 POC 设备调拨</h4>
+                        <p class="muted tiny">等待你确认资产调拨单与负责人</p>
+                      </div>
+                      <span class="tag danger">逾期 1 天</span>
+                    </div>
+                    <div class="between">
+                      <span class="tag info">运营支持</span>
+                      <span class="tiny subtle">责任人：陈域</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="list-stack task-panel hidden" data-panel="in_progress">
+                  <div class="task-item">
+                    <div class="list-item-top">
+                      <div>
+                        <h4>多组织权限模型复核</h4>
+                        <p class="muted tiny">与你的 AI 执行代理同步规则差异</p>
+                      </div>
+                      <span class="tag info">执行中</span>
+                    </div>
+                    <div class="between">
+                      <span class="tag accent">制度设计</span>
+                      <span class="tiny subtle">已登记工时 6.5h</span>
+                    </div>
+                  </div>
+                  <div class="task-item">
+                    <div class="list-item-top">
+                      <div>
+                        <h4>供应商安全评估补件</h4>
+                        <p class="muted tiny">已向法务与安全团队发起协同</p>
+                      </div>
+                      <span class="tag warning">等待回传</span>
+                    </div>
+                    <div class="between">
+                      <span class="tag info">合规协作</span>
+                      <span class="tiny subtle">最近更新 18:20</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="list-stack task-panel hidden" data-panel="in_review">
+                  <div class="task-item">
+                    <div class="list-item-top">
+                      <div>
+                        <h4>边缘 AI 训练平台试点验收</h4>
+                        <p class="muted tiny">你已提交审核，等待技术委员会反馈</p>
+                      </div>
+                      <span class="tag accent">待审核</span>
+                    </div>
+                    <div class="between">
+                      <span class="tag success">材料齐全</span>
+                      <span class="tiny subtle">提交于 17:05</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>待我审批</h3>
+                  <p class="muted">项目立项与关键任务审核合并展示。</p>
+                </div>
+                <button class="ghost-button" id="queue-filter">仅看高风险</button>
+              </div>
+              <div class="panel-body">
+                <div class="list-stack" id="approval-queue">
+                  <div class="approval-item" data-risk="high">
+                    <div class="list-item-top">
+                      <div>
+                        <p class="tiny subtle">项目立项</p>
+                        <h4>华东产线视觉质检升级</h4>
+                      </div>
+                      <span class="tag warning">高风险</span>
+                    </div>
+                    <div class="between">
+                      <span class="tiny muted">发起人：周楠 · 19:10</span>
+                      <button class="primary-button open-drawer">审阅</button>
+                    </div>
+                  </div>
+                  <div class="approval-item" data-risk="normal">
+                    <div class="list-item-top">
+                      <div>
+                        <p class="tiny subtle">任务审核</p>
+                        <h4>设备联调完成确认</h4>
+                      </div>
+                      <span class="tag info">常规</span>
+                    </div>
+                    <div class="between">
+                      <span class="tiny muted">发起人：刘沛 · 18:42</span>
+                      <button class="ghost-button open-drawer">查看</button>
+                    </div>
+                  </div>
+                  <div class="approval-item" data-risk="high">
+                    <div class="list-item-top">
+                      <div>
+                        <p class="tiny subtle">预算变更</p>
+                        <h4>工业机器人臂采购追加申请</h4>
+                      </div>
+                      <span class="tag danger">金额超阈值</span>
+                    </div>
+                    <div class="between">
+                      <span class="tiny muted">发起人：许岚 · 17:56</span>
+                      <button class="ghost-button open-drawer">查看</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>团队动态时间线</h3>
+                <p class="muted">记录关键提交、审批动作与跨部门同步节点。</p>
+              </div>
+              <div class="filter-bar" id="timeline-filters">
+                <button class="chip active" data-type="all">全部</button>
+                <button class="chip" data-type="submit">提交</button>
+                <button class="chip" data-type="approve">审批</button>
+                <button class="chip" data-type="risk">风险</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="timeline">
+                <div class="timeline-item" data-type="submit">
+                  <div class="between">
+                    <strong>陈域提交《工业网关 2.1 发版准备》审核</strong>
+                    <span class="tiny subtle">19:12</span>
+                  </div>
+                  <p class="muted tiny">已附上线窗口、回滚预案与客户影响范围。</p>
+                </div>
+                <div class="timeline-item" data-type="approve">
+                  <div class="between">
+                    <strong>周楠通过“边缘 AI 训练平台试点验收”</strong>
+                    <a href="#" data-dom-id="link-project-board" class="tiny">查看项目</a>
+                  </div>
+                  <p class="muted tiny">自动生成审计日志与验收归档编号。</p>
+                </div>
+                <div class="timeline-item" data-type="risk">
+                  <div class="between">
+                    <strong>系统检测到“硬件联调”泳道逾期趋势上升</strong>
+                    <span class="tag warning">需干预</span>
+                  </div>
+                  <p class="muted tiny">建议调整测试资源并重排截止日期。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="approval-drawer">
+    <div class="modal-mask open" id="drawer-mask"></div>
+    <div class="drawer-panel">
+      <div class="between" style="margin-bottom:14px;">
+        <div>
+          <p class="tiny subtle">审批预览</p>
+          <h3 style="margin:0;">华东产线视觉质检升级</h3>
+        </div>
+        <button class="icon-button" id="close-drawer">×</button>
+      </div>
+      <div class="detail-list">
+        <div class="detail-row"><span>发起人</span><strong>周楠 / 智能制造部</strong></div>
+        <div class="detail-row"><span>预算影响</span><strong>+ 120 万</strong></div>
+        <div class="detail-row"><span>审批要求</span><strong>需 3 级审批留痕</strong></div>
+      </div>
+      <div class="panel" style="margin-top:18px;">
+        <div class="panel-body">
+          <p class="muted">建议关注项目交付窗口与产线停机影响，必要时转交财务联签。</p>
+          <div class="action-strip" style="margin-top:14px;">
+            <button class="primary-button">通过</button>
+            <button class="danger-button">驳回</button>
+            <button class="ghost-button">转交联签</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const shell = document.getElementById('dashboard-shell');
+    document.getElementById('toggle-sidebar').addEventListener('click', function () {
+      shell.classList.toggle('collapsed');
+    });
+
+    const tabButtons = document.querySelectorAll('#task-tabs .tab-button');
+    const taskPanels = document.querySelectorAll('.task-panel');
+    tabButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        tabButtons.forEach(function (item) { item.classList.remove('active'); });
+        taskPanels.forEach(function (panel) {
+          panel.classList.toggle('hidden', panel.dataset.panel !== button.dataset.tab);
+        });
+        button.classList.add('active');
+      });
+    });
+
+    const drawer = document.getElementById('approval-drawer');
+    const drawerMask = document.getElementById('drawer-mask');
+    const closeDrawer = document.getElementById('close-drawer');
+    document.querySelectorAll('.open-drawer').forEach(function (button) {
+      button.addEventListener('click', function () {
+        drawer.classList.add('open');
+      });
+    });
+    function hideDrawer() {
+      drawer.classList.remove('open');
+    }
+    closeDrawer.addEventListener('click', hideDrawer);
+    drawerMask.addEventListener('click', hideDrawer);
+
+    const filterBtn = document.getElementById('queue-filter');
+    let highOnly = false;
+    filterBtn.addEventListener('click', function () {
+      highOnly = !highOnly;
+      document.querySelectorAll('#approval-queue .approval-item').forEach(function (item) {
+        item.classList.toggle('hidden', highOnly && item.dataset.risk !== 'high');
+      });
+      filterBtn.textContent = highOnly ? '显示全部队列' : '仅看高风险';
+    });
+
+    const chips = document.querySelectorAll('#timeline-filters .chip');
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        chips.forEach(function (item) { item.classList.remove('active'); });
+        chip.classList.add('active');
+        timelineItems.forEach(function (item) {
+          item.classList.toggle('hidden', chip.dataset.type !== 'all' && item.dataset.type !== chip.dataset.type);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
