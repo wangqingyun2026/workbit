@@ -30,6 +30,8 @@ import {
   CheckCircle2,
   Circle,
   Play,
+  Pause,
+  Hourglass,
   Eye,
   XCircle,
   Ban,
@@ -46,9 +48,11 @@ const COLUMNS: {
   color: string
   bgColor: string
 }[] = [
+  { status: 'pending_approval', label: '待立项', icon: <Hourglass size={14} />, color: '#a78bfa', bgColor: 'bg-[#1a1d26]' },
   { status: 'unplanned', label: '未排期', icon: <Circle size={14} />, color: '#64748b', bgColor: 'bg-[#1a1d26]' },
   { status: 'pending', label: '待处理', icon: <AlertCircle size={14} />, color: '#eab308', bgColor: 'bg-[#1a1d26]' },
   { status: 'in_progress', label: '进行中', icon: <Play size={14} />, color: '#3b82f6', bgColor: 'bg-[#1a1d26]' },
+  { status: 'paused', label: '已暂停', icon: <Pause size={14} />, color: '#f97316', bgColor: 'bg-[#1a1d26]' },
   { status: 'in_review', label: '待审核', icon: <Eye size={14} />, color: '#8b5cf6', bgColor: 'bg-[#1a1d26]' },
   { status: 'completed', label: '已完成', icon: <CheckCircle2 size={14} />, color: '#22c55e', bgColor: 'bg-[#1a1d26]' },
   { status: 'rejected', label: '已驳回', icon: <XCircle size={14} />, color: '#ef4444', bgColor: 'bg-[#1a1d26]' },

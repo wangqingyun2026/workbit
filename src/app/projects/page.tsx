@@ -14,13 +14,13 @@ export default function ProjectsPage() {
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">项目</h1>
-        <Link href="/projects/new" className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700">+ 新建项目</Link>
+        <h1 className="text-2xl font-bold text-foreground">项目</h1>
+        <Link href="/projects/new" className="px-4 py-2 bg-primary text-white text-sm rounded-md hover:bg-primary/80">+ 新建项目</Link>
       </div>
       <div className="flex gap-2 mb-4">
         {['', 'active', 'completed', 'archived'].map(s => (
           <button key={s} onClick={() => setStatus(s)}
-            className={`px-3 py-1.5 text-sm rounded-md ${status === s ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-100'}`}>
+            className={`px-3 py-1.5 text-sm rounded-md ${status === s ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-muted-foreground/10'}`}>
             {s === '' ? '全部' : s === 'active' ? '进行中' : s === 'completed' ? '已完成' : '已归档'}
           </button>
         ))}

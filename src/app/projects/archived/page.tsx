@@ -106,7 +106,7 @@ export default function ArchivedProjectsPage() {
                   <button
                     onClick={() => handleRestore(project.id)}
                     disabled={restoring === project.id}
-                    className="p-1.5 text-[#475569] hover:text-green-400 transition-colors rounded-lg hover:bg-green-500/10"
+                    className="p-1.5 text-[#475569] hover:text-green-400 transition-colors rounded-lg hover:bg-primary/100/10"
                     title="恢复项目"
                   >
                     <RotateCcw size={16} className={restoring === project.id ? 'animate-spin' : ''} />

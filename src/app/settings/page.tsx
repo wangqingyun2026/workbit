@@ -114,8 +114,8 @@ function ProductLinesTab() {
         <div
           className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
             message.type === 'success'
-              ? 'bg-green-500/10 border border-green-500/20 text-green-400'
-              : 'bg-red-500/10 border border-red-500/20 text-red-400'
+              ? 'bg-primary/10 border border-green-500/20 text-green-400'
+              : 'bg-primary/10 border border-red-500/20 text-red-400'
           }`}
         >
           {message.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}

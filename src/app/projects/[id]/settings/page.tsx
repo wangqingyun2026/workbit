@@ -19,7 +19,7 @@ import {
   Crown,
 } from 'lucide-react'
 
-type Tab = 'general' | 'members' | 'reviewers' | 'danger'
+type Tab = 'general' | 'members' | 'reviewers' | 'tags' | 'danger'
 
 export default function ProjectSettingsPage() {
   const params = useParams()
@@ -50,15 +50,24 @@ export default function ProjectSettingsPage() {
   const [reviewerMemberId, setReviewerMemberId] = useState('')
   const [reviewerReviewerId, setReviewerReviewerId] = useState('')
 
+  // Transfer (FR-PROJ-014)
+  const [transferOwnerId, setTransferOwnerId] = useState('')
+
+  // Tags
+  const [projectTags, setProjectTags] = useState<any[]>([])
+  const [newTagName, setNewTagName] = useState('')
+  const [newTagColor, setNewTagColor] = useState('')
+
   useEffect(() => {
     loadAll()
   }, [projectId])
 
   async function loadAll() {
-    const [projRes, linesRes, usersRes] = await Promise.all([
+    const [projRes, linesRes, usersRes, tagsRes] = await Promise.all([
       fetch(`/api/v1/projects/${projectId}`),
       fetch('/api/v1/settings/product-lines'),
       fetch('/api/v1/users?pageSize=100'),
+      fetch(`/api/v1/projects/${projectId}/tags`),
     ])
     const proj = (await projRes.json()).data
     const lines = (await linesRes.json()).data || []
@@ -67,6 +76,7 @@ export default function ProjectSettingsPage() {
     setProject(proj)
     setProductLines(lines)
     setAllUsers(users)
+    setProjectTags(((await tagsRes.json()).data) || [])
 
     setEditName(proj.name || '')
     setEditDesc(proj.description || '')
@@ -75,6 +85,30 @@ export default function ProjectSettingsPage() {
     setEditEndDate(proj.endDate ? proj.endDate.split('T')[0] : '')
 
     setLoading(false)
+  }
+
+  async function handleTransfer() {
+    if (!transferOwnerId) return
+    if (!confirm('确认将项目负责人转让给该成员？非终态任务审核人将同步转移。')) return
+    setSaving(true)
+    setError('')
+    try {
+      const res = await fetch(`/api/v1/projects/${projectId}/transfer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newOwnerId: transferOwnerId }),
+      })
+      const json = await res.json()
+      if (json.code === 0) {
+        setSuccess('项目已转让')
+        setTransferOwnerId('')
+        loadAll()
+      } else {
+        setError(json.message || '转让失败')
+      }
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function handleSaveGeneral() {
@@ -156,6 +190,26 @@ export default function ProjectSettingsPage() {
     loadAll()
   }
 
+  async function handleCreateTag() {
+    const name = newTagName.trim()
+    if (!name) return
+    setSaving(true)
+    const res = await fetch(`/api/v1/projects/${projectId}/tags`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, color: newTagColor || null }),
+    })
+    const json = await res.json()
+    if (json.code === 0) {
+      setNewTagName('')
+      setNewTagColor('')
+      loadAll()
+    } else {
+      setError(json.message || '创建失败')
+    }
+    setSaving(false)
+  }
+
   async function handleArchive() {
     if (!confirm('确定归档此项目？归档后任务仍可查看但不能修改。')) return
     const res = await fetch(`/api/v1/projects/${projectId}`, { method: 'DELETE' })
@@ -184,6 +238,7 @@ export default function ProjectSettingsPage() {
     { key: 'general', label: '基本信息', icon: <Settings size={16} /> },
     { key: 'members', label: '成员管理', icon: <Users size={16} /> },
     { key: 'reviewers', label: '审核配置', icon: <Shield size={16} /> },
+    { key: 'tags', label: '标签管理', icon: <span className="text-xs">#</span> },
     { key: 'danger', label: '危险操作', icon: <AlertCircle size={16} /> },
   ]
 
@@ -213,12 +268,12 @@ export default function ProjectSettingsPage() {
 
       {/* Alerts */}
       {error && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+        <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/100/10 border border-red-500/20 text-red-400 text-sm">
           <AlertCircle size={16} />{error}
         </div>
       )}
       {success && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 text-sm">
+        <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/100/10 border border-green-500/20 text-green-400 text-sm">
           <CheckCircle2 size={16} />{success}
         </div>
       )}
@@ -342,7 +397,6 @@ export default function ProjectSettingsPage() {
                   className="pl-3 pr-8 py-2 text-sm bg-[#252833] border border-[#333847] rounded-lg text-[#e2e8f0] focus:outline-none focus:border-indigo-500 appearance-none"
                 >
                   <option value="member">成员</option>
-                  <option value="manager">管理员</option>
                   <option value="owner">负责人</option>
                 </select>
               </div>
@@ -388,12 +442,10 @@ export default function ProjectSettingsPage() {
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                           m.role === 'owner'
                             ? 'bg-yellow-500/10 text-yellow-400'
-                            : m.role === 'manager'
-                            ? 'bg-blue-500/10 text-blue-400'
                             : 'bg-[#252833] text-[#94a3b8]'
                         }`}>
                           {m.role === 'owner' && <Crown size={12} />}
-                          {m.role === 'owner' ? '负责人' : m.role === 'manager' ? '管理员' : '成员'}
+                          {m.role === 'owner' ? '负责人' : '成员'}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -489,10 +541,79 @@ export default function ProjectSettingsPage() {
           </div>
         )}
 
+        {/* Tags Tab */}
+        {activeTab === 'tags' && (
+          <div className="space-y-6">
+            <p className="text-sm text-[#64748b]">
+              管理项目标签。标签可用于分组任务，添加后可在任务详情中为任务打标签。
+            </p>
+
+            <div className="flex items-end gap-3 max-w-lg">
+              <div className="flex-1">
+                <label className="block text-xs text-[#64748b] mb-1.5">标签名称</label>
+                <input
+                  type="text"
+                  value={newTagName}
+                  onChange={(e) => setNewTagName(e.target.value)}
+                  placeholder="输入标签名"
+                  className="w-full px-3 py-2 text-sm bg-[#252833] border border-[#333847] rounded-lg text-[#e2e8f0] placeholder-[#475569] focus:outline-none focus:border-indigo-500"
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleCreateTag() }}
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#64748b] mb-1.5">颜色（选填）</label>
+                <input
+                  type="color"
+                  value={newTagColor}
+                  onChange={(e) => setNewTagColor(e.target.value)}
+                  className="w-10 h-9 rounded-lg border border-[#333847] bg-[#252833] cursor-pointer"
+                />
+              </div>
+              <button
+                onClick={handleCreateTag}
+                disabled={!newTagName.trim() || saving}
+                className="px-4 py-2 text-sm font-medium text-white rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 transition-all disabled:opacity-50"
+              >
+                <Plus size={16} />
+              </button>
+            </div>
+
+            {projectTags.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-[#252833]">
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-[#64748b]">标签</th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-[#64748b]">使用次数</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {projectTags.map((tag: any) => (
+                      <tr key={tag.id} className="border-b border-[#1e2130]">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            {tag.color && (
+                              <span className="size-3 rounded-full" style={{ backgroundColor: tag.color }} />
+                            )}
+                            <span className="text-sm text-[#e2e8f0]">{tag.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-[#94a3b8]">{tag._count?.taskTags ?? 0}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-sm text-[#475569] py-4">暂无标签，创建第一个标签吧</p>
+            )}
+          </div>
+        )}
+
         {/* Danger Tab */}
         {activeTab === 'danger' && (
           <div className="space-y-6 max-w-xl">
-            <div className="p-4 rounded-lg border border-red-500/20 bg-red-500/5">
+            <div className="p-4 rounded-lg border border-red-500/20 bg-destructive/100/5">
               <h3 className="text-sm font-semibold text-red-400 mb-2 flex items-center gap-2">
                 <AlertCircle size={16} />
                 危险操作区域
@@ -509,7 +630,7 @@ export default function ProjectSettingsPage() {
                   </div>
                   <button
                     onClick={handleArchive}
-                    className="px-3 py-1.5 text-xs font-medium text-red-400 border border-red-500/20 rounded-lg hover:bg-red-500/10 transition-colors"
+                    className="px-3 py-1.5 text-xs font-medium text-red-400 border border-red-500/20 rounded-lg hover:bg-destructive/100/10 transition-colors"
                   >
                     <Archive size={14} className="inline mr-1" />
                     归档
@@ -523,11 +644,37 @@ export default function ProjectSettingsPage() {
                   </div>
                   <button
                     onClick={() => handleStatusChange('completed')}
-                    className="px-3 py-1.5 text-xs font-medium text-green-400 border border-green-500/20 rounded-lg hover:bg-green-500/10 transition-colors"
+                    className="px-3 py-1.5 text-xs font-medium text-green-400 border border-green-500/20 rounded-lg hover:bg-primary/100/10 transition-colors"
                   >
                     <CheckCircle2 size={14} className="inline mr-1" />
                     完成
                   </button>
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-lg bg-[#252833]">
+                  <div>
+                    <p className="text-sm text-[#e2e8f0] font-medium">转让项目</p>
+                    <p className="text-xs text-[#64748b]">负责人转给项目内其他成员，非终态任务审核人同步转移</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={transferOwnerId}
+                      onChange={e => setTransferOwnerId(e.target.value)}
+                      className="px-2 py-1.5 text-xs border border-input rounded-lg bg-[#1a1d26] text-[#e2e8f0]"
+                    >
+                      <option value="">选择新负责人</option>
+                      {project?.members?.filter((m: any) => m.role !== 'owner').map((m: any) => (
+                        <option key={m.user.id} value={m.user.id}>{m.user.name}</option>
+                      ))}
+                    </select>
+                    <button
+                      onClick={handleTransfer}
+                      disabled={!transferOwnerId || saving}
+                      className="px-3 py-1.5 text-xs font-medium text-red-400 border border-red-500/20 rounded-lg hover:bg-destructive/100/10 transition-colors disabled:opacity-50"
+                    >
+                      转让
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -161,7 +161,7 @@ export default function ProjectsAnalyticsPage() {
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                           project.status === 'active'
-                            ? 'bg-green-500/10 text-green-400'
+                            ? 'bg-primary/100/10 text-green-400'
                             : project.status === 'archived'
                             ? 'bg-[#252833] text-[#475569]'
                             : 'bg-blue-500/10 text-blue-400'

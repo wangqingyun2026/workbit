@@ -187,7 +187,7 @@ export default function UserDetailPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+        <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/100/10 border border-red-500/20 text-red-400 text-sm">
           <AlertCircle size={16} />
           {error}
         </div>
@@ -296,8 +296,8 @@ export default function UserDetailPage() {
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                     userData.status === 'active'
-                      ? 'bg-green-500/10 text-green-400'
-                      : 'bg-red-500/10 text-red-400'
+                      ? 'bg-primary/100/10 text-green-400'
+                      : 'bg-destructive/100/10 text-red-400'
                   }`}
                 >
                   {userData.status === 'active' ? (

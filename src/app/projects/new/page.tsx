@@ -65,10 +65,19 @@ export default function NewProjectPage() {
     if (!form.name.trim()) return
     setSubmitting(true)
     try {
+      const payload = {
+        name: form.name.trim(),
+        description: form.description || undefined,
+        productLineId: form.productLineId || undefined,
+        startDate: form.startDate || undefined,
+        endDate: form.endDate || undefined,
+        ownerId: form.ownerId || undefined,
+        memberIds: form.memberIds,
+      }
       const res = await fetch('/api/v1/projects', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       })
       const json = await res.json()
       if (json.code === 0 && json.data?.id) {

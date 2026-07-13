@@ -146,7 +146,7 @@ export default function DepartmentDetailPage() {
               </button>
               <button
                 onClick={handleDelete}
-                className="inline-flex items-center gap-2 px-3 py-2 text-sm text-red-400 border border-red-500/20 rounded-lg hover:bg-red-500/10 transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-2 text-sm text-red-400 border border-red-500/20 rounded-lg hover:bg-destructive/100/10 transition-colors"
               >
                 <Trash2 size={16} />
                 删除
@@ -334,8 +334,8 @@ export default function DepartmentDetailPage() {
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                           user.status === 'active'
-                            ? 'bg-green-500/10 text-green-400'
-                            : 'bg-red-500/10 text-red-400'
+                            ? 'bg-primary/100/10 text-green-400'
+                            : 'bg-destructive/100/10 text-red-400'
                         }`}
                       >
                         {user.status === 'active' ? '活跃' : '禁用'}

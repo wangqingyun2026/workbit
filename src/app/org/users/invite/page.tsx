@@ -176,7 +176,7 @@ export default function InviteUserPage() {
       {/* Form Card */}
       <div className="rounded-xl border border-[#252833] bg-[#1a1d26] p-6">
         {error && (
-          <div className="flex items-center gap-2 p-3 mb-6 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+          <div className="flex items-center gap-2 p-3 mb-6 rounded-lg bg-destructive/100/10 border border-red-500/20 text-red-400 text-sm">
             <AlertCircle size={16} />
             {error}
           </div>

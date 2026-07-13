@@ -148,7 +148,7 @@ export default function RolesPage() {
             </button>
           </div>
           {createError && (
-            <div className="flex items-center gap-2 p-3 mb-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+            <div className="flex items-center gap-2 p-3 mb-4 rounded-lg bg-destructive/100/10 border border-red-500/20 text-red-400 text-sm">
               <AlertCircle size={16} />
               {createError}
             </div>
