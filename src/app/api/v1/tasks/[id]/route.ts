@@ -35,7 +35,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (!existing) return notFound('Task not found')
   if (isTerminalState(existing.status)) return conflict('Task is in terminal state, restart before editing')
 
-  const updateData: any = {}
+  const updateData: Record<string, unknown> = {}
   if (body.title !== undefined) updateData.title = body.title
   if (body.description !== undefined) updateData.description = body.description
   if (body.priority !== undefined) updateData.priority = body.priority

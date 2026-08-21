@@ -17,7 +17,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   })
   if (!task) return notFound('Task not found')
 
-  let body: any
+  let body: { tagIds?: string[] }
   try {
     body = await req.json()
   } catch {

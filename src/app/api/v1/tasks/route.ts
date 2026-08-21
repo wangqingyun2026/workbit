@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { TaskStatus, NotificationType } from '@prisma/client'
+import { TaskStatus, NotificationType, Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, paginated, unauthorized, badRequest, forbidden } from '@/lib/api-response'
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
   if (Object.keys(scopeFilter).length > 0) where.AND = [scopeFilter]
 
   const select = fields === 'id,title,status,assigneeId,sortOrder'
-    ? { id: true, title: true, status: true, assigneeId: true, sortOrder: true }
+    ? { id: true, title: true, status: true, assigneeId: true, sortOrder: true } satisfies Prisma.TaskSelect
     : {
         id: true, title: true, status: true, priority: true,
         assignee: { select: { id: true, name: true, avatar: true } },
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
       }
 
   const [tasks, total] = await Promise.all([
-    prisma.task.findMany({ where, select: select as any, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }], skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.task.findMany({ where, select, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }], skip: (page - 1) * pageSize, take: pageSize }),
     prisma.task.count({ where }),
   ])
   return paginated(tasks, total, page, pageSize)

@@ -62,9 +62,16 @@ const GATE_CONFIGS: Record<string, { title: string; fields: GateField[] }> = {
   },
 }
 
+type KanbanTask = {
+  id: string; title: string; status: string; priority?: string
+  assignee?: { id: string; name: string }
+  project?: { id: string; name: string }
+  dueDate?: string; estimatedHours?: number; sortOrder?: number
+}
+
 type GateAction = {
   gate: string
-  task: any
+  task: KanbanTask
   targetStatus: string
 }
 
@@ -91,9 +98,9 @@ export function getTaskTransitions(status: string): string[] {
 /* ------------------------------------------------------------------ */
 
 export default function KanbanBoard({ projectId }: { projectId: string }) {
-  const [tasks, setTasks] = useState<Record<string, any[]>>({})
-  const [activeTask, setActiveTask] = useState<any>(null)
-  const [, setMe] = useState<any>(null)
+  const [tasks, setTasks] = useState<Record<string, KanbanTask[]>>({})
+  const [activeTask, setActiveTask] = useState<KanbanTask | null>(null)
+  const [, setMe] = useState<Record<string, unknown> | null>(null)
   const [gate, setGate] = useState<GateAction | null>(null)
   const [gateLoading, setGateLoading] = useState(false)
   const { toast } = useToast()
@@ -116,9 +123,9 @@ export default function KanbanBoard({ projectId }: { projectId: string }) {
     fetch(`/api/v1/tasks?projectId=${projectId}&pageSize=100`)
       .then((r) => r.json())
       .then((json) => {
-        const grouped: Record<string, any[]> = {}
+        const grouped: Record<string, KanbanTask[]> = {}
         COLUMNS.forEach((c) => { grouped[c.status] = [] })
-        ;(json.data?.list || []).forEach((t: any) => grouped[t.status]?.push(t))
+        ;(json.data?.list || []).forEach((t: KanbanTask) => grouped[t.status]?.push(t))
         setTasks(grouped)
       })
       .catch(() => {})
@@ -171,7 +178,7 @@ export default function KanbanBoard({ projectId }: { projectId: string }) {
 
   /* ---- 执行流转 ---- */
   async function finalizeDrop(
-    task: any,
+    task: KanbanTask,
     targetStatus: string,
     gateValues?: Record<string, string>,
   ) {
@@ -346,7 +353,7 @@ export default function KanbanBoard({ projectId }: { projectId: string }) {
 
 import { useDraggable } from '@dnd-kit/core'
 
-function TaskCard({ task }: { task: any }) {
+function TaskCard({ task }: { task: KanbanTask }) {
   return (
     <Card className="p-3 bg-[#232733] border-[#2a2f3a]">
       <div className="text-sm font-medium line-clamp-2 text-[#f1f5f9]">
@@ -363,7 +370,7 @@ function TaskCard({ task }: { task: any }) {
   )
 }
 
-function DroppableArea({ task, isActive }: { task: any; isActive: boolean }) {
+function DroppableArea({ task, isActive }: { task: KanbanTask; isActive: boolean }) {
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: task.id,
     data: { task },

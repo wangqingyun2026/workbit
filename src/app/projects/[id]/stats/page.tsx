@@ -197,11 +197,11 @@ export default function StatsPage() {
   const params = useParams()
   const projectId = params.id as string
 
-  const [project, setProject] = useState<any>(null)
-  const [tasks, setTasks] = useState<any[]>([])
-  const [members, setMembers] = useState<any[]>([])
+  const [project, setProject] = useState<{ name?: string; members?: { user?: { id: string; name: string; email: string } }[] } | null>(null)
+  const [tasks, setTasks] = useState<{ id: string; title: string; status: string; priority?: string; assigneeId?: string; assignee?: { id: string; name: string }; dueDate?: string; estimatedHours?: number; actualHours?: number; completedAt?: string; project?: { name: string } }[]>([])
+  const [members, setMembers] = useState<{ id: string; name: string; email: string }[]>([])
   const [loading, setLoading] = useState(true)
-  const [health, setHealth] = useState<any>(null)
+  const [health, setHealth] = useState<{ overdueTasks?: unknown[]; memberLoads?: { userId: string; inProgressTasks: number; estimatedHours?: number }[]; riskLevel?: string; progressRate?: number } | null>(null)
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d')
 
   useEffect(() => {
@@ -216,9 +216,9 @@ export default function StatsPage() {
       setProject(projJson.data)
       setTasks(tasksJson.data?.list || [])
       // Extract unique members
-      const memberMap = new Map<string, any>()
+      const memberMap = new Map<string, { id: string; name: string; email: string }>()
       const projMembers = projJson.data?.members || []
-      projMembers.forEach((m: any) => {
+      projMembers.forEach((m: { user?: { id: string; name: string; email: string } }) => {
         if (m.user) memberMap.set(m.user.id, m.user)
       })
       setMembers(Array.from(memberMap.values()))
@@ -426,7 +426,7 @@ export default function StatsPage() {
               <p className="text-xs text-[#64748b] mb-1">逾期任务</p>
               <p className="text-xl font-bold text-red-400">{health.overdueTasks?.length || 0}</p>
             </div>
-            {health.memberLoads?.slice(0, 2).map((ml: any, i: number) => (
+            {health.memberLoads?.slice(0, 2).map((ml: { userId: string; inProgressTasks: number; estimatedHours?: number }, i: number) => (
               <div key={i} className="rounded-lg bg-[#252833] p-3 text-center">
                 <p className="text-xs text-[#64748b] mb-1 truncate">{ml.userId?.slice(0, 8)}...</p>
                 <p className="text-sm font-medium text-[#e2e8f0]">{ml.inProgressTasks} 进行中</p>

@@ -40,7 +40,7 @@ interface InitiatedProject {
   productLine?: { name: string }
   currentApprovalLevel?: number
   currentApprover?: { id: string } | null
-  approvals?: any[]
+  approvals?: { id?: string; approver?: { id: string; name: string }; level: number; action: string; comment?: string | null }[]
 }
 
 interface InitiatedTask {
@@ -95,6 +95,7 @@ function ApprovalsContent() {
 
   /* ---- 就地审批弹窗 ---- */
   const [approvalTarget, setApprovalTarget] = useState<ReviewItem | null>(null)
+  const [approvalAction, setApprovalAction] = useState<'approve' | 'reject'>('approve')
   const [approvalLoading, setApprovalLoading] = useState(false)
 
   /* ---- 批量审批 ---- */
@@ -254,18 +255,14 @@ function ApprovalsContent() {
   }
 
   /* ---- 就地审批：通过 ---- */
-  async function handleInlineApprove() {
-    if (!approvalTarget) return
+  async function handleInlineApprove(item?: ReviewItem) {
+    const target = item || approvalTarget
+    if (!target || target.type !== 'task') return
     setApprovalLoading(true)
     try {
-      const isProject = approvalTarget.type === 'project'
-      const url = isProject
-        ? `/api/v1/projects/${approvalTarget.id}/approval`
-        : `/api/v1/tasks/${approvalTarget.id}/approve`
-      const res = await fetch(url, {
+      const res = await fetch(`/api/v1/tasks/${target.id}/approve`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(isProject ? { action: 'approve' } : {}),
       })
       const json = await res.json()
       if (json.code === 0) {
@@ -438,16 +435,12 @@ function ApprovalsContent() {
                     <Button
                       size="sm"
                       variant="default"
-                      onClick={async () => {
+                      onClick={() => {
                         setApprovalTarget(item)
-                        // 如果是 task 且状态为 pending_approval，直接用 approve 端点
+                        setApprovalAction('approve')
+                        // Task approve needs no dialog — do it inline
                         if (item.type === 'task') {
-                          await handleInlineApprove()
-                        }
-                        // project 需要让用户先看到弹窗再确认（下面 handleInlineApprove 已处理）
-                        if (item.type === 'project') {
-                          // 直接通过
-                          handleInlineApprove()
+                          handleInlineApprove(item)
                         }
                       }}
                     >
@@ -456,7 +449,10 @@ function ApprovalsContent() {
                     <Button
                       size="sm"
                       variant="destructive"
-                      onClick={() => setApprovalTarget(item)}
+                      onClick={() => {
+                        setApprovalTarget(item)
+                        setApprovalAction('reject')
+                      }}
                     >
                       驳回
                     </Button>
@@ -556,13 +552,48 @@ function ApprovalsContent() {
 
       {/* 驳回弹窗 */}
       <GateDialog
-        open={approvalTarget !== null}
+        open={approvalTarget !== null && approvalAction === 'reject'}
         title={`驳回${approvalTarget?.type === 'project' ? '项目' : '任务'}`}
         fields={[{ name: 'comment', label: '驳回原因', required: true }]}
         confirmLabel="确认驳回"
         confirmVariant="destructive"
         loading={approvalLoading}
         onConfirm={handleInlineReject}
+        onCancel={() => setApprovalTarget(null)}
+      />
+
+      {/* Project approve dialog (optional comment) */}
+      <GateDialog
+        open={approvalTarget !== null && approvalAction === 'approve' && approvalTarget?.type === 'project'}
+        title="通过项目审批"
+        fields={[{ name: 'comment', label: '审批意见（选填）', required: false }]}
+        confirmLabel="确认通过"
+        confirmVariant="default"
+        loading={approvalLoading}
+        onConfirm={async (values) => {
+          if (!approvalTarget) return
+          setApprovalLoading(true)
+          try {
+            const res = await fetch(`/api/v1/projects/${approvalTarget.id}/approval`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'approve', comment: values.comment || undefined }),
+            })
+            const json = await res.json()
+            if (json.code === 0) {
+              toast('success', '已通过')
+              setApprovalTarget(null)
+              load(mode, subtype)
+              loadCounts()
+            } else {
+              toast('error', json.message || '操作失败')
+            }
+          } catch {
+            toast('error', '网络错误')
+          } finally {
+            setApprovalLoading(false)
+          }
+        }}
         onCancel={() => setApprovalTarget(null)}
       />
 

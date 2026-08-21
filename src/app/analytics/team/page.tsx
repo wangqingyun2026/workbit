@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 
 export default function TeamAnalyticsPage() {
-  const [data, setData] = useState<any[]>([])
+  const [data, setData] = useState<{ user?: { name: string; department?: { name: string } }; userId: string; taskCount: number }[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 

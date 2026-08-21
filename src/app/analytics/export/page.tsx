@@ -77,7 +77,7 @@ const EXPORT_OPTIONS = [
 export default function ExportPage() {
   const [exporting, setExporting] = useState<string | null>(null)
   const [selectedProject, setSelectedProject] = useState('')
-  const [projects, setProjects] = useState<any[]>([])
+  const [projects, setProjects] = useState<{ id: string; name: string; leader?: { id: string; name: string } }[]>([])
   const [showProjectSelect, setShowProjectSelect] = useState(false)
   const { toast } = useToast()
 

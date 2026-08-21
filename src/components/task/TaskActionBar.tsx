@@ -5,10 +5,21 @@ import { Button } from '@/components/ui/button'
 import { GateDialog } from '@/components/ui/gate-dialog'
 import { useToast } from '@/components/ui/toast'
 import { isTerminalState } from '@/lib/task-machine'
+import type { TaskStatus } from '@prisma/client'
 
 interface RoleObj { id: string; name: string; code: string }
+
+interface TaskItem {
+  id: string; title: string; status: string; priority?: string
+  assigneeId?: string; creatorId?: string; reviewerId?: string
+  assignee?: { id: string; name: string }; creator?: { name: string }
+  reviewer?: { id: string; name: string }; projectId?: string
+  estimatedHours?: number; actualHours?: number
+  dueDate?: string; description?: string
+}
+
 interface Props {
-  task: any
+  task: TaskItem
   me: { id: string; roles?: RoleObj[] }
   onRefresh: () => void
 }
@@ -53,14 +64,14 @@ interface ActionBtn {
  * 根据任务当前状态和当前用户角色，计算可见的操作按钮列表。
  * 所有按钮显式按 VALID_TRANSITIONS 推导，保持与看板拖拽逻辑一致。
  */
-function getActionButtons(task: any, me: { id: string; roles?: RoleObj[] }): ActionBtn[] {
+function getActionButtons(task: TaskItem, me: { id: string; roles?: RoleObj[] }): ActionBtn[] {
   const s = task.status
   const roleCodes = me.roles?.map((r) => r.code) ?? []
   const isAssignee = task.assigneeId === me.id
   const isCreator = task.creatorId === me.id
   const isReviewer = task.reviewerId === me.id || roleCodes.includes('company_head')
   const isProjectManager = roleCodes.includes('company_head') || roleCodes.includes('dept_leader')
-  const isTerminal = isTerminalState(s as any)
+  const isTerminal = isTerminalState(s as TaskStatus)
 
   // 终态：无操作
   if (isTerminal) return []
@@ -152,7 +163,7 @@ export function TaskActionBar({ task, me, onRefresh }: Props) {
       .then((r) => r.json())
       .then((json) => {
         const watchers = json.data || []
-        setWatching(watchers.some((w: any) => w.userId === me.id))
+        setWatching(watchers.some((w: { userId: string }) => w.userId === me.id))
       })
       .catch(() => {})
   }, [task.id, me.id])
@@ -275,14 +286,14 @@ export function TaskActionBar({ task, me, onRefresh }: Props) {
           // 分支：需要 prompt 的按钮
           if (btn.endpoint === 'assign') {
             return (
-              <Button key={i} size="sm" variant={btn.variant as any} onClick={handleAssign} disabled={loading}>
+              <Button key={i} size="sm" variant={btn.variant} onClick={handleAssign} disabled={loading}>
                 {btn.label}
               </Button>
             )
           }
           if (btn.endpoint === 'reassign') {
             return (
-              <Button key={i} size="sm" variant={btn.variant as any} onClick={handleReassign} disabled={loading}>
+              <Button key={i} size="sm" variant={btn.variant} onClick={handleReassign} disabled={loading}>
                 {btn.label}
               </Button>
             )
@@ -294,7 +305,7 @@ export function TaskActionBar({ task, me, onRefresh }: Props) {
               <Button
                 key={i}
                 size="sm"
-                variant={(btn.variant === 'destructive' ? 'destructive' : btn.variant === 'outline' ? 'outline' : 'default') as any}
+                variant={btn.variant === 'destructive' ? 'destructive' : btn.variant === 'outline' ? 'outline' : 'default'}
                 onClick={() => setGateKey(btn.gate!)}
                 disabled={loading}
               >
@@ -309,7 +320,7 @@ export function TaskActionBar({ task, me, onRefresh }: Props) {
               <Button
                 key={i}
                 size="sm"
-                variant={btn.variant as any}
+                variant={btn.variant}
                 onClick={() => call(btn.endpoint!)}
                 disabled={loading}
               >

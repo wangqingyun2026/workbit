@@ -13,7 +13,7 @@ const STATUS_TABS = [
 ]
 
 export default function ProjectsPage() {
-  const [projects, setProjects] = useState<any[]>([])
+  const [projects, setProjects] = useState<{ id: string; name: string; status: string; description?: string; owner: { id: string; name: string; avatar?: string }; productLine?: { id: string; name: string } | null; _count: { members: number; tasks: number }; createdAt: string }[]>([])
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState('')
   const [counts, setCounts] = useState<Record<string, number>>({})
@@ -114,7 +114,7 @@ export default function ProjectsPage() {
         </div>
       ) : projects.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {projects.map((p: any) => <ProjectCard key={p.id} {...p} />)}
+          {projects.map((p) => <ProjectCard key={p.id} {...p} />)}
         </div>
       ) : (
         <div className="rounded-xl border border-[#252833] bg-[#1a1d26] p-16 text-center">

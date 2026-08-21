@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 
 export default function WeeklyReportPage() {
-  const [data, setData] = useState<any>(null)
+  const [data, setData] = useState<{ weekStart: string; summary: string; completedThisWeek?: { id: string; title: string; project?: { name: string } }[] } | null>(null)
   useEffect(() => { fetch('/api/v1/analytics/reports/weekly').then(r => r.json()).then(json => setData(json.data)) }, [])
   if (!data) return <div className="p-6">Loading...</div>
   return (
@@ -15,7 +15,7 @@ export default function WeeklyReportPage() {
       </div>
       <div className="bg-white rounded-lg border border-border p-6">
         <h2 className="font-semibold mb-3">✅ 本周完成 ({data.completedThisWeek?.length})</h2>
-        <ul className="space-y-1 text-sm">{data.completedThisWeek?.map((t: any) => <li key={t.id} className="text-foreground">• {t.title} <span className="text-muted-foreground">({t.project?.name})</span></li>)}</ul>
+        <ul className="space-y-1 text-sm">{data.completedThisWeek?.map((t) => <li key={t.id} className="text-foreground">• {t.title} <span className="text-muted-foreground">({t.project?.name})</span></li>)}</ul>
       </div>
     </div>
   )

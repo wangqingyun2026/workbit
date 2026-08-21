@@ -49,7 +49,8 @@ export async function POST(req: NextRequest) {
     })
 
     return success(record, 'File uploaded')
-  } catch (e: any) {
-    return badRequest(e.message || 'Upload failed')
+  } catch (e: unknown) {
+    const err = e as Error
+    return badRequest(err.message || 'Upload failed')
   }
 }

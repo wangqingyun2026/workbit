@@ -11,10 +11,40 @@ import { zhCN } from 'date-fns/locale'
 import { useToast } from '@/hooks/use-toast'
 
 /* ── 类型 ── */
+interface InitiatedProject {
+  id: string; name: string; status: string; createdAt: string
+  currentApprover?: { id: string; name: string } | null
+  currentApprovalLevel?: number; approvals?: { id?: string; level: number; action: string; approver?: { name: string } }[]
+  productLine?: { name: string }
+}
+interface RecentTask {
+  id: string; title: string; status: string; priority?: string
+  dueDate?: string; estimatedHours?: number; actualHours?: number
+  project?: { id: string; name: string }
+  assignee?: { id: string; name: string }
+  creator?: { id: string; name: string }
+  pauseReason?: string; rejectionReason?: string; cancelReason?: string
+  meta?: string; completedAt?: string
+}
 interface OverviewData {
   myTasks: number; reviewTasks: number; overdueTasks: number
   activeProjects: number; myInitiatedCount: number
-  myInitiatedProjects: any[]; recentTasks: any[]
+  myInitiatedProjects: InitiatedProject[]; recentTasks: RecentTask[]
+}
+
+interface ReviewQueueItem {
+  id: string; type: string; title: string; status: string; createdAt: string
+  creator?: { name: string }; project?: { name: string }; meta?: { owner?: { name: string }; currentApprovalLevel?: number; status?: string }
+}
+
+interface MyInitiatedData {
+  projects: { id: string; name: string; status: string; createdAt: string; currentApprover?: { name: string } | null; currentApprovalLevel?: number; approvals?: { id?: string; level: number; action: string; approver?: { name: string } }[]; productLine?: { name: string } }[]
+  tasks: { id: string; title: string; status: string; createdAt: string; reviewer?: { name: string } | null }[]
+}
+
+interface ActivityLogItem {
+  id: string; action: string; entityType: string; createdAt: string
+  user?: { name: string }; entityName?: string; detail?: string
 }
 
 type TaskTab = 'todo' | 'doing' | 'done' | 'watch'
@@ -55,12 +85,12 @@ const WIDGET_LABELS: Record<WidgetKey, string> = {
 }
 
 function loadWidgets(): Record<WidgetKey, boolean> {
-  if (typeof window === 'undefined') return Object.fromEntries(WIDGET_KEYS.map(k => [k, true])) as any
+  if (typeof window === 'undefined') return Object.fromEntries(WIDGET_KEYS.map(k => [k, true])) as Record<WidgetKey, boolean>
   try {
     const raw = localStorage.getItem('dashboard-widgets')
     if (raw) return JSON.parse(raw)
   } catch { /* ignore */ }
-  return Object.fromEntries(WIDGET_KEYS.map(k => [k, true])) as any
+  return Object.fromEntries(WIDGET_KEYS.map(k => [k, true])) as Record<WidgetKey, boolean>
 }
 function saveWidgets(v: Record<WidgetKey, boolean>) {
   if (typeof window === 'undefined') return
@@ -76,22 +106,22 @@ export default function DashboardPage() {
 
   /* 我的任务 */
   const [taskTab, setTaskTab] = useState<TaskTab>('todo')
-  const [myTasks, setMyTasks] = useState<any[]>([])
-  const [watchedTasks, setWatchedTasks] = useState<any[]>([])
+  const [myTasks, setMyTasks] = useState<RecentTask[]>([])
+  const [watchedTasks, setWatchedTasks] = useState<RecentTask[]>([])
   const [loadingTasks, setLoadingTasks] = useState(false)
 
   /* 待我审批 */
-  const [reviewQueue, setReviewQueue] = useState<any[]>([])
+  const [reviewQueue, setReviewQueue] = useState<ReviewQueueItem[]>([])
   const [reviewTotal, setReviewTotal] = useState(0)
 
   /* 我发起的审批 */
-  const [myInitiated, setMyInitiated] = useState<any>(null)
+  const [myInitiated, setMyInitiated] = useState<MyInitiatedData | null>(null)
 
   /* 工时 */
-  const [workStats, setWorkStats] = useState<any>(null)
+  const [workStats, setWorkStats] = useState<{ weeklyEstimated?: number; weeklyActual?: number; completionRate?: number } | null>(null)
 
   /* 团队动态 */
-  const [activityLogs, setActivityLogs] = useState<any[]>([])
+  const [activityLogs, setActivityLogs] = useState<ActivityLogItem[]>([])
 
   /* Widget 配置 */
   const [widgets, setWidgets] = useState<Record<WidgetKey, boolean>>(loadWidgets)
@@ -141,11 +171,11 @@ export default function DashboardPage() {
   }, [taskTab])
 
   /* ── 任务分组 ── */
-  const todoTasks = myTasks.filter((t: any) =>
+  const todoTasks = myTasks.filter((t) =>
     ['pending','unplanned','pending_approval','rejected'].includes(t.status))
-  const doingTasks = myTasks.filter((t: any) =>
+  const doingTasks = myTasks.filter((t) =>
     ['in_progress','in_review','paused'].includes(t.status))
-  const doneTasks = myTasks.filter((t: any) =>
+  const doneTasks = myTasks.filter((t) =>
     ['completed','cancelled'].includes(t.status))
 
   /* ── Widget toggle ── */
@@ -175,7 +205,7 @@ export default function DashboardPage() {
     return <span className={`inline-flex items-center gap-1 px-1.5 py-px rounded text-[11px] font-medium border ${cfg.cls}`}><span className="size-1.5 rounded-full bg-current" />{cfg.label}</span>
   }
 
-  const renderTaskRow = (task: any, showStatus = true) => (
+  const renderTaskRow = (task: RecentTask, showStatus = true) => (
     <Link key={task.id} href={`/tasks/${task.id}`}
       className="flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-white/[0.03] transition-colors group">
       {showStatus && <span className={`size-2 rounded-full flex-shrink-0 ${STATUS_CLASS[task.status] || 'bg-slate-500'}`} />}
@@ -292,19 +322,19 @@ export default function DashboardPage() {
                 {loadingTasks ? (
                   <p className="text-sm text-[#64748b] py-8 text-center">加载中...</p>
                 ) : taskTab === 'watch' ? (
-                  watchedTasks.length > 0 ? watchedTasks.map((t: any) => renderTaskRow(t)) : (
+                  watchedTasks.length > 0 ? watchedTasks.map((t) => renderTaskRow(t)) : (
                     <p className="text-sm text-[#475569] py-8 text-center">暂无关注的任务</p>
                   )
                 ) : taskTab === 'todo' ? (
-                  todoTasks.length > 0 ? todoTasks.map((t: any) => renderTaskRow(t)) : (
+                  todoTasks.length > 0 ? todoTasks.map((t) => renderTaskRow(t)) : (
                     <p className="text-sm text-[#475569] py-8 text-center">暂无待处理任务</p>
                   )
                 ) : taskTab === 'doing' ? (
-                  doingTasks.length > 0 ? doingTasks.map((t: any) => renderTaskRow(t)) : (
+                  doingTasks.length > 0 ? doingTasks.map((t) => renderTaskRow(t)) : (
                     <p className="text-sm text-[#475569] py-8 text-center">暂无进行中任务</p>
                   )
                 ) : (
-                  doneTasks.length > 0 ? doneTasks.map((t: any) => renderTaskRow(t)) : (
+                  doneTasks.length > 0 ? doneTasks.map((t) => renderTaskRow(t)) : (
                     <p className="text-sm text-[#475569] py-8 text-center">暂无已结束任务</p>
                   )
                 )}
@@ -326,7 +356,7 @@ export default function DashboardPage() {
             <div className="p-3 space-y-2.5 max-h-[420px] overflow-y-auto">
               {reviewQueue.length > 0 ? (
                 <>
-                  {reviewQueue.map((item: any) => (
+                  {reviewQueue.map((item) => (
                     <div key={`${item.type}-${item.id}`}
                       className="flex items-center gap-3 p-3 rounded-lg border border-[#252833] hover:border-[#333847] transition-colors">
                       <div className={`size-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
@@ -373,7 +403,7 @@ export default function DashboardPage() {
           </div>
           <div className="p-5 space-y-4">
             {/* 项目立项审批 */}
-            {myInitiated.projects?.map((p: any) => (
+            {myInitiated.projects?.map((p) => (
               <div key={p.id} className="border border-[#252833] rounded-xl p-4">
                 <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
                   <div>
@@ -393,10 +423,10 @@ export default function DashboardPage() {
                     className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1">追踪详情 <ArrowRight size={14} /></Link>
                 </div>
                 {/* 三级链 */}
-                {p.approvals?.length > 0 && (
+                {(p.approvals?.length ?? 0) > 0 && (
                   <>
                     <div className="flex items-center gap-0 mt-2">
-                      {p.approvals.map((a: any, i: number) => (
+                      {(p.approvals || []).map((a, i: number) => (
                         <div key={a.id ?? i} className="flex items-center gap-0">
                           <div className="flex flex-col items-center">
                             <div className={`size-7 rounded-full flex items-center justify-center text-xs font-bold ${
@@ -411,7 +441,7 @@ export default function DashboardPage() {
                             <div className="text-[10px] text-[#475569] mt-0.5">L{a.level} {a.level === 1 ? '部门' : a.level === 2 ? '上级' : '公司'}</div>
                             <div className="text-[11px] text-[#94a3b8]">{a.approver?.name || '—'}</div>
                           </div>
-                          {i < p.approvals.length - 1 && (
+                          {i < (p.approvals ?? []).length - 1 && (
                             <div className={`w-8 h-px mx-1 ${a.action === 'approve' ? 'bg-green-500/30' : 'bg-[#252833]'}`} />
                           )}
                         </div>
@@ -419,14 +449,14 @@ export default function DashboardPage() {
                     </div>
                     <div className="text-[11px] text-[#64748b] mt-2 flex items-center gap-1.5">
                       <Clock size={12} />
-                      当前审批人：{p.currentApprover?.name || '—'} · 已等待 4 小时
+                      当前审批人：{p.currentApprover?.name ?? '—'} · 已等待 4 小时
                     </div>
                   </>
                 )}
               </div>
             ))}
             {/* 任务审核 */}
-            {myInitiated.tasks?.map((t: any) => (
+            {myInitiated.tasks?.map((t) => (
               <div key={t.id} className="border border-[#252833] rounded-xl p-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -464,8 +494,8 @@ export default function DashboardPage() {
               <Link href="/tasks" className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1">全部 <ArrowRight size={14} /></Link>
             </div>
             <div className="divide-y divide-[#252833]">
-              {myTasks.filter((t: any) => t.dueDate && !['completed','cancelled'].includes(t.status)).slice(0, 4).map((t: any) => {
-                const due = new Date(t.dueDate)
+              {myTasks.filter((t) => t.dueDate && !['completed','cancelled'].includes(t.status)).slice(0, 4).map((t) => {
+                const due = new Date(t.dueDate!)
                 const isOverdue = due < new Date()
                 const days = Math.ceil((due.getTime() - Date.now()) / 86400000)
                 return (
@@ -489,7 +519,7 @@ export default function DashboardPage() {
                   </Link>
                 )
               })}
-              {myTasks.filter((t: any) => t.dueDate && !['completed','cancelled'].includes(t.status)).length === 0 && (
+              {myTasks.filter((t) => t.dueDate && !['completed','cancelled'].includes(t.status)).length === 0 && (
                 <p className="text-sm text-[#475569] py-8 text-center">暂无即将到期任务</p>
               )}
             </div>
@@ -549,7 +579,7 @@ export default function DashboardPage() {
           <div className="p-5">
             {activityLogs.length > 0 ? (
               <div className="space-y-0 pl-2 border-l-2 border-[#252833]">
-                {activityLogs.map((log: any, i: number) => (
+                {activityLogs.map((log, i: number) => (
                   <div key={log.id ?? i} className="relative pl-6 pb-5 last:pb-0">
                     <span className={`absolute left-[-5px] top-1.5 size-2.5 rounded-full border-2 border-[#1a1d26] ${
                       i === 0 ? 'bg-indigo-400' : 'bg-[#475569]'

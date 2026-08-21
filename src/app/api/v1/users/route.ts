@@ -50,9 +50,17 @@ export async function POST(req: NextRequest) {
   const existing = await prisma.user.findUnique({ where: { email } })
   if (existing) return badRequest('Email already in use')
 
+  // departmentId is NOT NULL → fall back to root department when missing
+  let finalDeptId: string = departmentId
+  if (!finalDeptId) {
+    const root = await prisma.department.findFirst({ where: { parentId: null }, orderBy: { level: 'asc' } })
+    if (!root) return badRequest('No department available — please create a department first')
+    finalDeptId = root.id
+  }
+
   const newUser = await prisma.user.create({
     data: {
-      name, email, passwordHash: await hash(password, 10), phone, departmentId, position,
+      name, email, passwordHash: await hash(password, 10), phone, departmentId: finalDeptId, position,
       userRoles: roleIds?.length ? { create: roleIds.map((roleId: string) => ({ roleId })) } : undefined,
     },
     include: {

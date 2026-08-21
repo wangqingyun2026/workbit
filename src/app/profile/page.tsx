@@ -18,8 +18,8 @@ const CHANNELS = [
 export default function ProfilePage() {
   const { toast } = useToast()
   const [tab, setTab] = useState<Tab>('info')
-  const [profile, setProfile] = useState<any>(null)
-  const [prefs, setPrefs] = useState<any[]>([])
+  const [profile, setProfile] = useState<{ name?: string; email?: string; phone?: string; position?: string; status?: string; department?: { name: string }; roles?: { name: string }[] } | null>(null)
+  const [prefs, setPrefs] = useState<{ notificationType: string; channel: string }[]>([])
   const [saving, setSaving] = useState(false)
 
   // Password change
@@ -93,7 +93,7 @@ export default function ProfilePage() {
               { label: '手机', value: profile.phone || '-' },
               { label: '职位', value: profile.position || '-' },
               { label: '部门', value: profile.department?.name || '-' },
-              { label: '角色', value: profile.roles?.map((r: any) => r.name).join(', ') || '-' },
+              { label: '角色', value: profile.roles?.map((r: { name: string }) => r.name).join(', ') || '-' },
               { label: '状态', value: profile.status === 'active' ? '活跃' : '已停用' },
             ].map((item, i) => (
               <div key={i} className="flex items-center justify-between py-2 border-b border-[#1e2130] last:border-b-0">

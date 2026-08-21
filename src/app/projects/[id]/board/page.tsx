@@ -67,11 +67,17 @@ const PRIORITY_CONFIG: Record<string, { label: string; color: string }> = {
 }
 
 // ─── Sortable Task Card ──────────────────────────────────────────
+type BoardTask = {
+  id: string; title: string; status: string; priority?: string
+  assignee?: { id: string; name: string }
+  dueDate?: string; sortOrder?: number; _count?: { childTasks: number }
+}
+
 function TaskCard({
   task,
   isDragging,
 }: {
-  task: any
+  task: BoardTask
   isDragging?: boolean
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } =
@@ -132,9 +138,9 @@ function TaskCard({
         </div>
       </div>
       {/* Subtask indicator */}
-      {task._count?.childTasks > 0 && (
+      {((task._count?.childTasks ?? 0) > 0) && (
         <div className="mt-2 text-xs text-[#475569]">
-          {task._count.childTasks} 个子任务
+          {task._count?.childTasks ?? 0} 个子任务
         </div>
       )}
     </div>
@@ -148,7 +154,7 @@ function Column({
   isOver,
 }: {
   column: (typeof COLUMNS)[0]
-  tasks: any[]
+  tasks: BoardTask[]
   isOver?: boolean
 }) {
   return (
@@ -193,9 +199,9 @@ export default function BoardPage() {
   const params = useParams()
   const projectId = params.id as string
 
-  const [project, setProject] = useState<any>(null)
-  const [tasks, setTasks] = useState<Record<string, any[]>>({})
-  const [activeTask, setActiveTask] = useState<any>(null)
+  const [project, setProject] = useState<{ name?: string } | null>(null)
+  const [tasks, setTasks] = useState<Record<string, BoardTask[]>>({})
+  const [activeTask, setActiveTask] = useState<BoardTask | null>(null)
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -215,11 +221,11 @@ export default function BoardPage() {
 
     setProject(projJson.data)
 
-    const grouped: Record<string, any[]> = {}
+    const grouped: Record<string, BoardTask[]> = {}
     COLUMNS.forEach((c) => {
       grouped[c.status] = []
     })
-    ;(tasksJson.data?.list || []).forEach((t: any) => {
+    ;(tasksJson.data?.list || []).forEach((t: BoardTask) => {
       if (grouped[t.status]) grouped[t.status].push(t)
     })
     setTasks(grouped)
@@ -283,14 +289,14 @@ export default function BoardPage() {
     if (targetColumn === activeColumn) {
       const targetIdx = tasks[targetColumn].findIndex((t) => t.id === overId)
       if (targetIdx > 0) {
-        prevOrder = tasks[targetColumn][targetIdx - 1].sortOrder
+        prevOrder = tasks[targetColumn][targetIdx - 1].sortOrder != null ? String(tasks[targetColumn][targetIdx - 1].sortOrder) : undefined
       }
     } else {
       const targetIdx = tasks[targetColumn].findIndex((t) => t.id === overId)
       if (targetIdx >= 0 && targetIdx < tasks[targetColumn].length) {
-        prevOrder = targetIdx > 0 ? tasks[targetColumn][targetIdx - 1].sortOrder : undefined
+        prevOrder = targetIdx > 0 ? (tasks[targetColumn][targetIdx - 1].sortOrder != null ? String(tasks[targetColumn][targetIdx - 1].sortOrder) : undefined) : undefined
       } else if (tasks[targetColumn].length > 0) {
-        prevOrder = tasks[targetColumn][tasks[targetColumn].length - 1].sortOrder
+        prevOrder = tasks[targetColumn][tasks[targetColumn].length - 1].sortOrder != null ? String(tasks[targetColumn][tasks[targetColumn].length - 1].sortOrder) : undefined
       }
     }
 
@@ -326,7 +332,7 @@ export default function BoardPage() {
     ? Object.fromEntries(
         Object.entries(tasks).map(([status, taskList]) => [
           status,
-          taskList.filter((t: any) =>
+          taskList.filter((t) =>
             t.title.toLowerCase().includes(searchQuery.toLowerCase())
           ),
         ])

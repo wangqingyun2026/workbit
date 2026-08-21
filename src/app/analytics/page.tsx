@@ -7,7 +7,7 @@ type Tab = 'personal' | 'team' | 'projects' | 'reports'
 
 export default function AnalyticsPage() {
   const [tab, setTab] = useState<Tab>('personal')
-  const [data, setData] = useState<any>(null)
+  const [data, setData] = useState<{ totalTasks?: number; completedTasks?: number; overdueTasks?: number; completionRate?: number; tasksByStatus?: { status: string; count: number }[]; weeklyCompleted?: number; weeklyHours?: number; avgCompletionDays?: number; overdueRate?: number } | null>(null)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -78,7 +78,7 @@ export default function AnalyticsPage() {
               <div>
                 <h3 className="text-sm font-semibold text-[#f1f5f9] mb-3">状态分布</h3>
                 <div className="flex flex-wrap gap-3">
-                  {data.tasksByStatus.map((s: any) => (
+                  {data.tasksByStatus.map((s: { status: string; count: number }) => (
                     <div key={s.status} className="px-3 py-1.5 rounded-lg bg-[#252833] text-sm">
                       <span className="text-[#94a3b8]">{s.status}</span>
                       <span className="ml-2 font-semibold text-[#f1f5f9]">{s.count}</span>
@@ -90,7 +90,7 @@ export default function AnalyticsPage() {
           </div>
         ) : tab === 'team' ? (
           <div className="space-y-3">
-            {Array.isArray(data) ? data.map((s: any, i: number) => (
+            {Array.isArray(data) ? data.map((s: { user?: { name: string }; userId: string; taskCount: number }, i: number) => (
               <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-[#252833]">
                 <span className="text-sm text-[#e2e8f0]">{s.user?.name || s.userId}</span>
                 <span className="text-sm font-semibold text-[#f1f5f9]">{s.taskCount} 任务</span>
@@ -99,7 +99,7 @@ export default function AnalyticsPage() {
           </div>
         ) : tab === 'projects' ? (
           <div className="space-y-3">
-            {Array.isArray(data) ? data.map((p: any) => (
+            {Array.isArray(data) ? data.map((p: { id: string; name: string; totalTasks: number; completionRate: number }) => (
               <Link key={p.id} href={`/projects/${p.id}/stats`}
                 className="flex items-center justify-between p-3 rounded-lg bg-[#252833] hover:bg-[#2a2d3a] transition-colors">
                 <div>

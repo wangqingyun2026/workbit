@@ -107,9 +107,10 @@ async function request<T = unknown>(
         throw { ...json, __conflict: true }
       }
       return { code: -1, data: null as T, message: msg }
-    } catch (e: any) {
+    } catch (e: unknown) {
       // 如果已经是抛出的 409，继续抛
-      if (e?.code !== undefined) throw e
+      const caught = e as { code?: number; __conflict?: boolean; __network?: boolean }
+      if (caught?.code !== undefined) throw e
       msg = `请求失败 (${status})`
       if (!silent) toast('error', errorMessage || msg)
     }
@@ -163,13 +164,13 @@ export function isOk(env: ApiEnvelope): boolean {
 /**
  * 判断是否因乐观锁冲突（HTTP 409）
  */
-export function isConflict(err: any): boolean {
-  return err?.__conflict === true
+export function isConflict(err: unknown): boolean {
+  return (err as { __conflict?: boolean })?.__conflict === true
 }
 
 /**
  * 判断是否网络错误
  */
-export function isNetworkError(err: any): boolean {
-  return err?.__network === true
+export function isNetworkError(err: unknown): boolean {
+  return (err as { __network?: boolean })?.__network === true
 }

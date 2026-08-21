@@ -9,10 +9,26 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
+interface TaskDetail {
+  id: string; title: string; status: string; priority?: string
+  description?: string; projectId?: string; project?: { name: string }
+  assignee?: { id: string; name: string }; reviewer?: { id: string; name: string }
+  creator?: { id: string; name: string }
+  creatorId?: string; assigneeId?: string; reviewerId?: string
+  estimatedHours?: number; actualHours?: number; dueDate?: string
+  childTasks?: { id: string; title: string; status: string; assignee?: { name: string } }[]
+  reviews?: { id: string; action: string; reviewer?: { name: string }; comment?: string; createdAt: string }[]
+  taskTags?: { tag: { id: string; name: string; color?: string | null } }[]
+}
+
+interface MeInfo {
+  id: string; name: string; roles?: { id: string; name: string; code: string }[]
+}
+
 export default function TaskDetailPage() {
   const params = useParams()
-  const [task, setTask] = useState<any>(null)
-  const [me, setMe] = useState<any>(null)
+  const [task, setTask] = useState<TaskDetail | null>(null)
+  const [me, setMe] = useState<MeInfo | null>(null)
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('')
   const [addingSubtask, setAddingSubtask] = useState(false)
 
@@ -56,7 +72,7 @@ export default function TaskDetailPage() {
           <StateBadge status={task.status} />
           <PriorityBadge priority={task.priority} />
         </div>
-        {me && !['completed', 'cancelled'].includes(task.status) && (
+        {me && !['completed', 'cancelled', 'rejected'].includes(task.status) && (
           <div className="mb-6">
             <TaskActionBar task={task} me={me} onRefresh={fetchTask} />
           </div>
@@ -79,7 +95,7 @@ export default function TaskDetailPage() {
               <div className="flex justify-between"><span className="text-muted-foreground">截止日期</span><span>{task.dueDate ? new Date(task.dueDate).toLocaleDateString('zh-CN') : '-'}</span></div>
               <div className="pt-2 border-t border-[#2a2f3a]">
                 <span className="text-xs text-muted-foreground mb-1 block">标签</span>
-                <TagSelector projectId={task.projectId} taskId={task.id} onChanged={fetchTask} />
+                <TagSelector projectId={task.projectId ?? ''} taskId={task.id} onChanged={fetchTask} />
               </div>
             </CardContent>
           </Card>
@@ -87,9 +103,9 @@ export default function TaskDetailPage() {
             <Card>
               <CardHeader><CardTitle className="text-base">审核记录</CardTitle></CardHeader>
               <CardContent>
-                {task.reviews?.length > 0 ? (
+                {task.reviews?.length ? (
                   <div className="space-y-3">
-                    {task.reviews.map((r: any) => (
+                    {task.reviews.map((r) => (
                       <div key={r.id} className="flex items-start gap-3 text-sm border-b border-border pb-2">
                         <Badge variant={r.action === 'approve' ? 'secondary' : 'destructive'}>
                           {r.action === 'approve' ? '通过' : '驳回'}
@@ -108,8 +124,8 @@ export default function TaskDetailPage() {
             <Card>
               <CardHeader><CardTitle className="text-base">子任务</CardTitle></CardHeader>
               <CardContent className="space-y-2">
-                {task.childTasks?.length > 0 ? (
-                  task.childTasks.map((st: any) => (
+                {task.childTasks?.length ? (
+                  task.childTasks.map((st) => (
                     <div key={st.id} className="flex items-center gap-2 py-1 text-sm">
                       <StateBadge status={st.status} />
                       <span>{st.title}</span>
@@ -119,15 +135,16 @@ export default function TaskDetailPage() {
                 ) : (
                   <p className="text-sm text-muted-foreground">暂无子任务</p>
                 )}
-                <div className="flex gap-2 pt-2 border-t border-border">
+                <div className="flex items-center gap-2 pt-2">
                   <Input
                     value={newSubtaskTitle}
-                    onChange={e => setNewSubtaskTitle(e.target.value)}
-                    placeholder="子任务标题（免审，直接进入未排期）"
-                    onKeyDown={e => { if (e.key === 'Enter') addSubtask() }}
+                    onChange={(e) => setNewSubtaskTitle(e.target.value)}
+                    placeholder="输入子任务标题..."
+                    className="h-8 text-sm"
+                    onKeyDown={(e) => { if (e.key === 'Enter') addSubtask() }}
                   />
-                  <Button size="sm" onClick={addSubtask} disabled={!newSubtaskTitle.trim() || addingSubtask}>
-                    {addingSubtask ? '添加中…' : '添加'}
+                  <Button size="sm" onClick={addSubtask} disabled={addingSubtask || !newSubtaskTitle.trim()}>
+                    {addingSubtask ? '添加中...' : '添加'}
                   </Button>
                 </div>
               </CardContent>

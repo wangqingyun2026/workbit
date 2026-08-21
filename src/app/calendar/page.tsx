@@ -14,7 +14,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date())
-  const [events, setEvents] = useState<any[]>([])
+  const [events, setEvents] = useState<{ id: string; title: string; date: string; status: string; assignee?: { name: string } }[]>([])
   const [viewMode, setViewMode] = useState<ViewMode>('month')
   const [mineOnly, setMineOnly] = useState(false)
   const year = currentDate.getFullYear(); const month = currentDate.getMonth()
@@ -38,7 +38,7 @@ export default function CalendarPage() {
     fetch(`/api/v1/calendar/events?${params}`).then(r => r.json()).then(json => setEvents(json.data || []))
   }, [year, month, viewMode, mineOnly, currentDate])
 
-  const eventsByDay: Record<number, any[]> = {}
+  const eventsByDay: Record<number, typeof events> = {}
   events.forEach(e => {
     if (e.date) { const d = new Date(e.date).getDate(); eventsByDay[d] = eventsByDay[d] || []; eventsByDay[d].push(e) }
   })
@@ -103,7 +103,7 @@ export default function CalendarPage() {
               return (
                 <div key={day} className={`p-1 min-h-[90px] border-b border-r border-[#252833] hover:bg-white/[0.02] transition-colors ${isToday ? 'bg-indigo-500/5' : ''}`}>
                   <div className={`text-xs mb-1 px-1 py-0.5 font-semibold ${isToday ? 'text-indigo-400 bg-indigo-500/20 rounded-full w-6 h-6 flex items-center justify-center' : 'text-[#64748b]'}`}>{day}</div>
-                  {dayEvents.slice(0, 3).map((e: any) => (
+                  {dayEvents.slice(0, 3).map((e) => (
                     <Link key={e.id} href={`/tasks/${e.id}`}
                       className="block text-[11px] px-1.5 py-0.5 rounded mb-0.5 truncate hover:opacity-80 transition-opacity"
                       style={{ backgroundColor: `${STATUS_COLORS[e.status] || '#64748b'}18`, color: STATUS_COLORS[e.status] || '#64748b', borderLeft: `2px solid ${STATUS_COLORS[e.status] || '#64748b'}` }}>
@@ -131,7 +131,7 @@ export default function CalendarPage() {
                     <div className="text-[10px] text-[#64748b]">{WEEKDAYS[i]}</div>
                     <div className={`text-sm font-semibold ${isToday ? 'text-indigo-400' : 'text-[#e2e8f0]'}`}>{dayNum}</div>
                   </div>
-                  {dayEvents.map((e: any) => (
+                  {dayEvents.map((e) => (
                     <Link key={e.id} href={`/tasks/${e.id}`}
                       className="block text-[11px] px-1.5 py-1 rounded mb-1 truncate hover:opacity-80"
                       style={{ backgroundColor: `${STATUS_COLORS[e.status] || '#64748b'}18`, color: STATUS_COLORS[e.status] || '#64748b', borderLeft: `2px solid ${STATUS_COLORS[e.status] || '#64748b'}` }}>

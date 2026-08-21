@@ -16,7 +16,7 @@ import { format } from 'date-fns'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export default function ArchivedProjectsPage() {
-  const [projects, setProjects] = useState<any[]>([])
+  const [projects, setProjects] = useState<{ id: string; name: string; status: string; description?: string; owner?: { name: string }; leader?: { name: string }; productLine?: { name: string }; dueDate?: string; createdAt?: string; _count?: { tasks: number; members: number } }[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [restoring, setRestoring] = useState<string | null>(null)

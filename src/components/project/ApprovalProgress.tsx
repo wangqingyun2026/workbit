@@ -9,11 +9,11 @@ import { GateDialog } from '@/components/ui/gate-dialog'
 import { useToast } from '@/components/ui/toast'
 
 interface ApprovalStep {
-  id: string
+  id?: string
   level: number
   action: string | null
-  comment: string | null
-  approver: { id: string; name: string } | null
+  comment?: string | null
+  approver?: { id: string; name: string } | null
 }
 
 interface ApprovalProgressProps {

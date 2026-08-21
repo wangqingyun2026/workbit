@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { Bell, CheckCheck } from 'lucide-react'
+import { NotificationType } from '@prisma/client'
 import { useToast } from '@/hooks/use-toast'
 
 const TYPE_LABELS: Record<string, string> = {
@@ -20,7 +21,7 @@ const TYPE_FILTERS = [
 
 export default function NotificationsPage() {
   const { toast } = useToast()
-  const [notifications, setNotifications] = useState<any[]>([])
+  const [notifications, setNotifications] = useState<{ id: string; type: NotificationType; title: string; content: string; isRead: boolean; createdAt: string }[]>([])
   const [filter, setFilter] = useState('')
   const [unreadCount, setUnreadCount] = useState(0)
 
@@ -31,7 +32,7 @@ export default function NotificationsPage() {
     fetch(url).then(r => r.json()).then(json => {
       const list = json.data?.list || []
       setNotifications(list)
-      setUnreadCount(list.filter((n: any) => !n.isRead).length)
+      setUnreadCount(list.filter((n: { isRead: boolean }) => !n.isRead).length)
     })
   }
   useEffect(load, [filter])
@@ -84,7 +85,7 @@ export default function NotificationsPage() {
             <p className="text-sm text-[#475569]">暂无通知</p>
           </div>
         ) : (
-          notifications.map((n: any) => (
+          notifications.map((n) => (
             <div key={n.id}
               onClick={() => !n.isRead && markRead(n.id)}
               className={`flex items-start gap-3 p-3.5 rounded-lg border cursor-pointer transition-colors ${

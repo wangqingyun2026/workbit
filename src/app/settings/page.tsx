@@ -21,7 +21,7 @@ type Tab = 'product-lines' | 'system' | 'about'
 
 // ─── Product Lines Management ────────────────────────────────────
 function ProductLinesTab() {
-  const [lines, setLines] = useState<any[]>([])
+  const [lines, setLines] = useState<{ id: string; name: string; description?: string; sort: number; _count?: { tasks: number; members: number; projects: number } }[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
@@ -296,7 +296,7 @@ function ProductLinesTab() {
 
 // ─── System Config Tab ───────────────────────────────────────────
 function SystemTab() {
-  const [configs, setConfigs] = useState<any[]>([])
+  const [configs, setConfigs] = useState<{ key: string; value: string; description?: string }[]>([])
   const [loading, setLoading] = useState(true)
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [editValue, setEditValue] = useState('')

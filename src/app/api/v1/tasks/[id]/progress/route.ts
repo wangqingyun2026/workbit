@@ -8,7 +8,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const user = await getAuthUser()
   if (!user) return unauthorized()
 
-  let body: any
+  let body: { hours?: number; note?: string }
   try {
     body = await req.json()
   } catch {

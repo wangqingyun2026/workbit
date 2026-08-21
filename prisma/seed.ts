@@ -79,32 +79,105 @@ async function main() {
   const { hash } = await import('bcryptjs')
   const passwordHash = await hash('admin123', 10)
 
-  // 默认根部门：admin 归属，满足 User.departmentId 必填（§6.1 成员必须归属部门）
+  // ── 多级部门树（物化路径，匹配 HTML 原型 org.html） ──
   const ROOT_DEPT_ID = '00000000-0000-0000-0000-000000000001'
   const rootDept = await prisma.department.upsert({
     where: { id: ROOT_DEPT_ID },
-    update: { name: '总公司', path: '/', level: 0 },
+    update: { name: '总公司', path: '/', level: 0, sort: 0 },
     create: { id: ROOT_DEPT_ID, name: '总公司', path: '/', level: 0, sort: 0 },
   })
 
+  const RD_CENTER_ID = '00000000-0000-0000-0000-000000000010'
+  await prisma.department.upsert({
+    where: { id: RD_CENTER_ID },
+    update: { name: '产品研发中心', parentId: rootDept.id, path: `/${rootDept.id}`, level: 1, sort: 1 },
+    create: { id: RD_CENTER_ID, name: '产品研发中心', parentId: rootDept.id, path: `/${rootDept.id}`, level: 1, sort: 1 },
+  })
+
+  const BLOCKCHAIN_DEPT_ID = '00000000-0000-0000-0000-000000000020'
+  await prisma.department.upsert({
+    where: { id: BLOCKCHAIN_DEPT_ID },
+    update: { name: '区块链平台部', parentId: RD_CENTER_ID, path: `/${rootDept.id}/${RD_CENTER_ID}`, level: 2, sort: 1 },
+    create: { id: BLOCKCHAIN_DEPT_ID, name: '区块链平台部', parentId: RD_CENTER_ID, path: `/${rootDept.id}/${RD_CENTER_ID}`, level: 2, sort: 1 },
+  })
+
+  const DID_DEPT_ID = '00000000-0000-0000-0000-000000000021'
+  await prisma.department.upsert({
+    where: { id: DID_DEPT_ID },
+    update: { name: '数字身份部', parentId: RD_CENTER_ID, path: `/${rootDept.id}/${RD_CENTER_ID}`, level: 2, sort: 2 },
+    create: { id: DID_DEPT_ID, name: '数字身份部', parentId: RD_CENTER_ID, path: `/${rootDept.id}/${RD_CENTER_ID}`, level: 2, sort: 2 },
+  })
+
+  // ── 样例用户（匹配 prototypes 7 用户表） ──
   const admin = await prisma.user.upsert({
     where: { email: 'admin@company.com' },
     update: {},
-    create: { name: '系统管理员', email: 'admin@company.com', passwordHash, status: 'active', departmentId: rootDept.id },
+    create: { name: '系统管理员', email: 'admin@company.com', passwordHash, status: 'active', departmentId: rootDept.id, position: '运维负责人' },
   })
 
-  // 默认账号同时持系统管理员（运维）+ 公司最高负责人（业务超管），便于开发期演练全部功能
-  for (const code of ['system_admin', 'company_head']) {
-    const role = await prisma.role.findUnique({ where: { code } })
-    if (!role) continue
+  const wang = await prisma.user.upsert({
+    where: { email: 'wang@company.com' },
+    update: {},
+    create: { name: '王部长', email: 'wang@company.com', passwordHash, status: 'active', departmentId: rootDept.id, position: '公司总经理' },
+  })
+
+  const li = await prisma.user.upsert({
+    where: { email: 'li.zy@company.com' },
+    update: {},
+    create: { name: '李志远', email: 'li.zy@company.com', passwordHash, status: 'active', departmentId: RD_CENTER_ID, position: '研发总监' },
+  })
+
+  const zhang = await prisma.user.upsert({
+    where: { email: 'zhang.m@company.com' },
+    update: {},
+    create: { name: '张明', email: 'zhang.m@company.com', passwordHash, status: 'active', departmentId: BLOCKCHAIN_DEPT_ID, position: '区块链架构师' },
+  })
+
+  const chen = await prisma.user.upsert({
+    where: { email: 'chen.x@company.com' },
+    update: {},
+    create: { name: '陈晓', email: 'chen.x@company.com', passwordHash, status: 'active', departmentId: BLOCKCHAIN_DEPT_ID, position: '高级前端工程师' },
+  })
+
+  const liu = await prisma.user.upsert({
+    where: { email: 'liu.y@company.com' },
+    update: {},
+    create: { name: '刘洋', email: 'liu.y@company.com', passwordHash, status: 'active', departmentId: BLOCKCHAIN_DEPT_ID, position: '智能合约工程师' },
+  })
+
+  const zhao = await prisma.user.upsert({
+    where: { email: 'zhao.j@company.com' },
+    update: {},
+    create: { name: '赵静', email: 'zhao.j@company.com', passwordHash, status: 'active', departmentId: DID_DEPT_ID, position: 'DID 研究员' },
+  })
+
+  // ── 角色分配 ──
+  const [roleCH, roleSA, roleDL, rolePO, roleMB] = await Promise.all(
+    ['company_head', 'system_admin', 'dept_leader', 'project_owner', 'member'].map(code =>
+      prisma.role.findUnique({ where: { code } }).then(r => r!)
+    )
+  )
+
+  const assignments: { userId: string; roleId: string }[] = [
+    { userId: admin.id, roleId: roleSA.id },
+    { userId: admin.id, roleId: roleCH.id },
+    { userId: wang.id, roleId: roleCH.id },
+    { userId: li.id, roleId: roleDL.id },
+    { userId: zhang.id, roleId: roleDL.id },
+    { userId: chen.id, roleId: rolePO.id },
+    { userId: liu.id, roleId: roleMB.id },
+    { userId: zhao.id, roleId: roleMB.id },
+  ]
+
+  for (const a of assignments) {
     await prisma.userRole.upsert({
-      where: { userId_roleId: { userId: admin.id, roleId: role.id } },
+      where: { userId_roleId: { userId: a.userId, roleId: a.roleId } },
       update: {},
-      create: { userId: admin.id, roleId: role.id },
+      create: a,
     })
   }
 
-  console.log('Seed completed.')
+  console.log('Seed completed: 4 departments, 7 users, 5 roles, 22 permissions.')
 }
 
 main().catch(console.error).finally(() => prisma.$disconnect())

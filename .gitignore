@@ -47,3 +47,7 @@ docs/_archive/reference/session.md
 .playwright-mcp/
 .trae/
 .dev.log
+
+# debug/verify artifacts
+tmp/
+*.verify.png

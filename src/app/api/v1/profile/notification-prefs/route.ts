@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { NotificationType, NotificationChannel } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, unauthorized, badRequest } from '@/lib/api-response'
@@ -17,19 +18,19 @@ export async function PUT(req: NextRequest) {
   if (!Array.isArray(prefs)) return badRequest('prefs must be an array')
 
   await prisma.$transaction(
-    prefs.map((p: { notificationType: string; channel: string }) =>
+    prefs.map((p: { notificationType: NotificationType; channel: NotificationChannel }) =>
       prisma.userNotificationPref.upsert({
         where: {
           userId_notificationType: {
             userId: user.id,
-            notificationType: p.notificationType as any,
+            notificationType: p.notificationType,
           },
         },
-        update: { channel: p.channel as any },
+        update: { channel: p.channel },
         create: {
           userId: user.id,
-          notificationType: p.notificationType as any,
-          channel: p.channel as any,
+          notificationType: p.notificationType,
+          channel: p.channel,
         },
       })
     )

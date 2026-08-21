@@ -67,7 +67,7 @@ export async function PATCH(
     return forbidden('Only project owner can edit')
 
   const body = await req.json()
-  const updateData: any = {}
+  const updateData: Record<string, unknown> = {}
   if (body.name !== undefined) updateData.name = body.name
   if (body.description !== undefined) updateData.description = body.description
   if (body.productLineId !== undefined)

@@ -65,7 +65,7 @@ export function TagSelector({ projectId, taskId, onChanged, className }: Props) 
       ])
 
       if (taskRes.code === 0) {
-        const tags = (taskRes.data?.taskTags || []).map((tt: any) => tt.tag)
+        const tags = (taskRes.data?.taskTags || []).map((tt: { tag: Tag }) => tt.tag)
         setTaskTags(tags)
       }
       if (projRes.code === 0) {

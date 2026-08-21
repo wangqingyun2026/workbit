@@ -43,7 +43,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const isOwner = project.members.some((m) => m.userId === user.id && m.role === 'owner')
   if (!isOwner) return forbidden('Only project owner can manage tags')
 
-  let body: any
+  let body: { name?: string; color?: string }
   try {
     body = await req.json()
   } catch {

@@ -1,0 +1,118 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - complementary [ref=f1e3]:
+      - generic [ref=f1e4]:
+        - generic [ref=f1e5]: W
+        - generic [ref=f1e6]:
+          - heading "Workbit" [level=1] [ref=f1e7]
+          - paragraph [ref=f1e8]: 团队任务，井然有序
+      - navigation [ref=f1e9]:
+        - link "工作台" [ref=f1e10] [cursor=pointer]:
+          - /url: /dashboard
+        - link "组织架构" [ref=f1e17] [cursor=pointer]:
+          - /url: /org
+        - link "项目" [ref=f1e23] [cursor=pointer]:
+          - /url: /projects
+        - link "审批中心" [ref=f1e27] [cursor=pointer]:
+          - /url: /approvals
+        - link "任务" [ref=f1e33] [cursor=pointer]:
+          - /url: /tasks
+        - link "日历" [ref=f1e38] [cursor=pointer]:
+          - /url: /calendar
+        - link "复盘统计" [ref=f1e42] [cursor=pointer]:
+          - /url: /analytics
+        - link "通知" [ref=f1e46] [cursor=pointer]:
+          - /url: /notifications
+        - link "设置" [ref=f1e51] [cursor=pointer]:
+          - /url: /settings
+        - link "操作日志" [ref=f1e56] [cursor=pointer]:
+          - /url: /logs
+      - generic [ref=f1e62]:
+        - generic [ref=f1e63]: 系
+        - link "系统管理员 系统管理员" [ref=f1e200] [cursor=pointer]:
+          - /url: /profile
+          - generic [ref=f1e65]: 系统管理员
+          - generic [ref=f1e201]: 系统管理员
+        - button "登出" [ref=f1e66]
+    - generic [ref=f1e67]:
+      - banner [ref=f1e68]:
+        - navigation "面包屑" [ref=f1e69]:
+          - generic [ref=f1e70]: 组织架构
+        - link "通知" [ref=f1e72] [cursor=pointer]:
+          - /url: /notifications
+        - generic [ref=f1e77]:
+          - textbox "搜索项目、任务、人员" [ref=f1e81]
+          - generic [ref=f1e82]: /
+      - main [ref=f1e83]:
+        - generic [ref=f1e84]:
+          - complementary [ref=f1e85]:
+            - generic [ref=f1e86]:
+              - generic [ref=f1e87]: W
+              - generic [ref=f1e88]:
+                - heading "Workbit" [level=1] [ref=f1e89]
+                - paragraph [ref=f1e90]: 团队任务，井然有序
+            - navigation [ref=f1e91]:
+              - link "工作台" [ref=f1e92] [cursor=pointer]:
+                - /url: /dashboard
+              - link "组织架构" [ref=f1e99] [cursor=pointer]:
+                - /url: /org
+              - link "项目" [ref=f1e105] [cursor=pointer]:
+                - /url: /projects
+              - link "审批中心" [ref=f1e109] [cursor=pointer]:
+                - /url: /approvals
+              - link "任务" [ref=f1e115] [cursor=pointer]:
+                - /url: /tasks
+              - link "日历" [ref=f1e120] [cursor=pointer]:
+                - /url: /calendar
+              - link "复盘统计" [ref=f1e124] [cursor=pointer]:
+                - /url: /analytics
+              - link "通知" [ref=f1e128] [cursor=pointer]:
+                - /url: /notifications
+              - link "设置" [ref=f1e133] [cursor=pointer]:
+                - /url: /settings
+              - link "操作日志" [ref=f1e138] [cursor=pointer]:
+                - /url: /logs
+            - generic [ref=f1e144]:
+              - generic [ref=f1e145]: 系
+              - link "系统管理员 系统管理员" [ref=f1e202] [cursor=pointer]:
+                - /url: /profile
+                - generic [ref=f1e147]: 系统管理员
+                - generic [ref=f1e203]: 系统管理员
+              - button "登出" [ref=f1e148]
+          - generic [ref=f1e150]:
+            - generic [ref=f1e151]:
+              - generic [ref=f1e152]:
+                - heading "组织架构" [level=1] [ref=f1e153]
+                - paragraph [ref=f1e154]: 部门层级、用户与角色权限，上级可见下级数据
+              - generic [ref=f1e155]:
+                - button "新建部门" [ref=f1e156]
+                - button "邀请用户" [ref=f1e162]
+            - generic [ref=f1e166]:
+              - button "部门架构" [ref=f1e167]
+              - button "用户管理" [ref=f1e173]
+              - button "角色权限" [ref=f1e179]
+            - generic [ref=f1e183]:
+              - generic [ref=f1e185]:
+                - heading "部门树" [level=2] [ref=f1e187]
+                - generic [ref=f1e189]:
+                  - generic [ref=f1e190]:
+                    - heading "部门结构" [level=2] [ref=f1e191]
+                    - link "+ 新建" [ref=f1e192] [cursor=pointer]:
+                      - /url: /org/departments/new
+                  - generic [ref=f1e205]:
+                    - button "展开" [disabled]
+                    - link "总公司" [ref=f1e206] [cursor=pointer]:
+                      - /url: /org/departments/938c53a1-ed4e-4545-b155-823c2ae7706f
+                    - generic [ref=f1e207]: 0人
+                  - generic [ref=f1e209]:
+                    - button "展开" [disabled]
+                    - link "总公司" [ref=f1e210] [cursor=pointer]:
+                      - /url: /org/departments/00000000-0000-0000-0000-000000000001
+                    - generic [ref=f1e211]: 1人
+              - generic [ref=f1e194]:
+                - generic [ref=f1e195]:
+                  - heading "部门详情" [level=2] [ref=f1e196]
+                  - paragraph [ref=f1e197]: 点击左侧部门树查看详情
+                - paragraph [ref=f1e199]: 请在左侧部门树中选择一个部门查看详情
+  - generic "通知"
+  - alert [ref=f1e212]

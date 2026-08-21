@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 
 export default function ProjectsAnalyticsPage() {
-  const [data, setData] = useState<any[]>([])
+  const [data, setData] = useState<{ id: string; name: string; totalTasks: number; completionRate: number; completedTasks: number; status: string }[]>([])
   const [loading, setLoading] = useState(true)
   const [sortKey, setSortKey] = useState<'completionRate' | 'totalTasks'>('completionRate')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')

@@ -11,7 +11,7 @@ const ENTITY_TYPES = [
 ]
 
 export default function LogsPage() {
-  const [logs, setLogs] = useState<any[]>([])
+  const [logs, setLogs] = useState<{ id: string; action: string; entityType: string; entityId: string; createdAt: string; detail?: Record<string, unknown> | string; hash?: string; user?: { name: string } }[]>([])
   const [loading, setLoading] = useState(true)
   const [entityType, setEntityType] = useState('')
   const [userId, setUserId] = useState('')
@@ -92,7 +92,7 @@ export default function LogsPage() {
                     </td>
                   </tr>
                 ) : (
-                  logs.map((log: any) => (
+                  logs.map((log) => (
                     <tr key={log.id} className="border-b border-[#1e2130] hover:bg-white/[0.02] transition-colors">
                       <td className="px-4 py-3 text-xs text-[#64748b] whitespace-nowrap">
                         {new Date(log.createdAt).toLocaleString('zh-CN')}

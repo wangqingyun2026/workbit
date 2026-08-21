@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { Suspense, useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -12,8 +12,21 @@ import { AlertCircle, Check, Shield } from 'lucide-react'
 
 interface UserOption { id: string; name: string; email: string }
 interface ProductLineOption { id: string; name: string }
+interface CopySourceData {
+  id?: string; name?: string; description?: string
+  productLineId?: string; startDate?: string; endDate?: string
+  ownerId?: string; memberIds?: string[]; rejectionReason?: string
+}
 
 export default function NewProjectPage() {
+  return (
+    <Suspense fallback={<div className="p-6 max-w-2xl mx-auto text-sm text-muted-foreground">加载中…</div>}>
+      <NewProjectForm />
+    </Suspense>
+  )
+}
+
+function NewProjectForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { toast } = useToast()
@@ -26,13 +39,13 @@ export default function NewProjectPage() {
   const [productLines, setProductLines] = useState<ProductLineOption[]>([])
   const [users, setUsers] = useState<UserOption[]>([])
   const [submitting, setSubmitting] = useState(false)
-  const [copySource, setCopySource] = useState<any>(null)
+  const [copySource, setCopySource] = useState<CopySourceData | null>(null)
   const [userRoles, setUserRoles] = useState<string[]>([])
 
   useEffect(() => {
     fetch('/api/v1/settings/product-lines').then(r => r.json()).then(j => setProductLines(j.data || [])).catch(() => {})
     fetch('/api/v1/users?status=active').then(r => r.json()).then(j => setUsers(j.data?.list || [])).catch(() => {})
-    fetch('/api/v1/auth/me').then(r => r.json()).then(j => setUserRoles(j.data?.roles?.map((r: any) => r.code) || [])).catch(() => {})
+    fetch('/api/v1/auth/me').then(r => r.json()).then(j => setUserRoles(j.data?.roles?.map((r: { code: string }) => r.code) || [])).catch(() => {})
   }, [])
 
   // copyFrom 预填

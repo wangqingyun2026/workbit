@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
   const denied = await requirePermission(user.id, 'project:create')
   if (denied) return denied
 
-  let body: any
+  let body: { name?: string; description?: string; productLineId?: string; startDate?: string; endDate?: string; ownerId?: string; memberIds?: string[] }
   try {
     body = await req.json()
   } catch {
@@ -114,7 +114,8 @@ export async function POST(req: NextRequest) {
     }
 
     return success(project, isExempt ? 'Project created' : 'Project submitted for approval')
-  } catch (e: any) {
-    return badRequest(e?.message || '创建失败')
+  } catch (e: unknown) {
+    const err = e as Error
+    return badRequest(err?.message || '创建失败')
   }
 }

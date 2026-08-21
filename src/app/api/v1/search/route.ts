@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
 
   if (!q) return badRequest('Search query q is required')
 
-  const results: any = {}
+  const results: Record<string, unknown> = {}
 
   if (!type || type === 'task') {
     results.tasks = await prisma.task.findMany({

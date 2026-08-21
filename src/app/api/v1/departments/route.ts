@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { getAuthUser } from '@/lib/auth-helpers'
 import { success, unauthorized, badRequest, notFound } from '@/lib/api-response'
 import { requirePermission } from '@/lib/permissions'
+import { childPathPrefix, invalidateDeptScopeCache } from '@/lib/org-scope'
 
 export async function GET(req: NextRequest) {
   const user = await getAuthUser()
@@ -38,19 +39,17 @@ export async function POST(req: NextRequest) {
   const { name, parentId, sort = 0 } = body
   if (!name) return badRequest('Department name is required')
 
-  let path = ''
+  // path 约定与 seed 同源：根 = '/'，子 = childPathPrefix(parent)（祖先 id 链）
+  let path = '/'
   let level = 0
   if (parentId) {
     const parent = await prisma.department.findUnique({ where: { id: parentId } })
     if (!parent) return notFound('Parent department not found')
-    path = `${parent.path}/${parentId}`
+    path = childPathPrefix(parent)
     level = parent.level + 1
-  } else {
-    const count = await prisma.department.count({ where: { parentId: null } })
-    path = `/${count + 1}`
-    level = 0
   }
 
-  const dept = await prisma.department.create({ data: { name, parentId, path, level, sort } })
+  const dept = await prisma.department.create({ data: { name, parentId: parentId || null, path, level, sort } })
+  await invalidateDeptScopeCache()
   return success(dept, 'Department created')
 }

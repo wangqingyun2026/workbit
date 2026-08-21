@@ -4,6 +4,9 @@ import { getAuthUser } from '@/lib/auth-helpers'
 import { success, unauthorized, badRequest, notFound } from '@/lib/api-response'
 import { requirePermission } from '@/lib/permissions'
 
+/** 系统内置 5 角色（seed.ts 同源），权限体系依赖其存在，禁止删除 */
+const BUILTIN_ROLES = ['company_head', 'system_admin', 'dept_leader', 'project_owner', 'member']
+
 export async function DELETE(
   req: NextRequest,
   { params }: { params: { id: string } },
@@ -18,6 +21,8 @@ export async function DELETE(
     include: { _count: { select: { userRoles: true } } },
   })
   if (!role) return notFound('Role not found')
+  if (BUILTIN_ROLES.includes(role.code))
+    return badRequest('内置角色不可删除')
   if (role._count.userRoles > 0)
     return badRequest('Cannot delete role with assigned users')
 

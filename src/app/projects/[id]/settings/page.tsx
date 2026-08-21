@@ -27,7 +27,7 @@ export default function ProjectSettingsPage() {
   const router = useRouter()
   const projectId = params.id as string
 
-  const [project, setProject] = useState<any>(null)
+  const [project, setProject] = useState<{ name?: string; description?: string; productLine?: { id: string; name: string }; startDate?: string; endDate?: string; members?: { userId: string; role: string; user: { id: string; name: string; email: string; avatar?: string; department?: { id: string; name: string } | null } }[]; reviewerConfigs?: { memberId: string; member?: { name: string }; reviewer?: { id: string; name: string }; reviewerId?: string }[] } | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -40,10 +40,10 @@ export default function ProjectSettingsPage() {
   const [editProductLineId, setEditProductLineId] = useState('')
   const [editStartDate, setEditStartDate] = useState('')
   const [editEndDate, setEditEndDate] = useState('')
-  const [productLines, setProductLines] = useState<any[]>([])
+  const [productLines, setProductLines] = useState<{ id: string; name: string }[]>([])
 
   // Members
-  const [allUsers, setAllUsers] = useState<any[]>([])
+  const [allUsers, setAllUsers] = useState<{ id: string; name: string; email: string; department?: { name: string } }[]>([])
   const [addMemberId, setAddMemberId] = useState('')
   const [addMemberRole, setAddMemberRole] = useState('member')
 
@@ -57,7 +57,7 @@ export default function ProjectSettingsPage() {
   const [confirmArchiveOpen, setConfirmArchiveOpen] = useState(false)
 
   // Tags
-  const [projectTags, setProjectTags] = useState<any[]>([])
+  const [projectTags, setProjectTags] = useState<{ id: string; name: string; color?: string | null; _count?: { tasks: number; taskTags: number } }[]>([])
   const [newTagName, setNewTagName] = useState('')
   const [newTagColor, setNewTagColor] = useState('')
 
@@ -332,7 +332,7 @@ export default function ProjectSettingsPage() {
                   className="w-full pl-3 pr-8 py-2.5 text-sm bg-[#252833] border border-[#333847] rounded-lg text-[#e2e8f0] focus:outline-none focus:border-indigo-500 appearance-none"
                 >
                   <option value="">未分配</option>
-                  {productLines.map((pl: any) => (
+                  {productLines.map((pl) => (
                     <option key={pl.id} value={pl.id}>{pl.name}</option>
                   ))}
                 </select>
@@ -384,7 +384,7 @@ export default function ProjectSettingsPage() {
                   >
                     <option value="">选择用户...</option>
                     {allUsers
-                      .filter((u) => !members.some((m: any) => m.user?.id === u.id))
+                      .filter((u) => !members.some((m: { user?: { id: string } }) => m.user?.id === u.id))
                       .map((u) => (
                         <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
                       ))}
@@ -423,7 +423,7 @@ export default function ProjectSettingsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {members.map((m: any) => (
+                  {members.map((m) => (
                     <tr key={m.userId} className="border-b border-[#1e2130] hover:bg-white/[0.02]">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -483,7 +483,7 @@ export default function ProjectSettingsPage() {
                   className="w-full pl-3 pr-8 py-2 text-sm bg-[#252833] border border-[#333847] rounded-lg text-[#e2e8f0] focus:outline-none focus:border-indigo-500 appearance-none"
                 >
                   <option value="">选择成员...</option>
-                  {members.map((m: any) => (
+                  {members.map((m: { userId: string; user?: { name: string } }) => (
                     <option key={m.userId} value={m.userId}>{m.user?.name}</option>
                   ))}
                 </select>
@@ -496,7 +496,7 @@ export default function ProjectSettingsPage() {
                   className="w-full pl-3 pr-8 py-2 text-sm bg-[#252833] border border-[#333847] rounded-lg text-[#e2e8f0] focus:outline-none focus:border-indigo-500 appearance-none"
                 >
                   <option value="">选择审核人...</option>
-                  {allUsers.map((u: any) => (
+                  {allUsers.map((u) => (
                     <option key={u.id} value={u.id}>{u.name}</option>
                   ))}
                 </select>
@@ -521,7 +521,7 @@ export default function ProjectSettingsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {reviewerConfigs.map((rc: any) => (
+                    {reviewerConfigs.map((rc: { memberId: string; member?: { name: string }; reviewer?: { id: string; name: string }; reviewerId?: string }) => (
                       <tr key={`${rc.memberId}-${rc.reviewerId}`} className="border-b border-[#1e2130]">
                         <td className="px-4 py-3 text-sm text-[#e2e8f0]">{rc.member?.name}</td>
                         <td className="px-4 py-3 text-sm text-[#e2e8f0]">{rc.reviewer?.name}</td>
@@ -591,7 +591,7 @@ export default function ProjectSettingsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {projectTags.map((tag: any) => (
+                    {projectTags.map((tag) => (
                       <tr key={tag.id} className="border-b border-[#1e2130]">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
@@ -666,7 +666,7 @@ export default function ProjectSettingsPage() {
                       className="px-2 py-1.5 text-xs border border-input rounded-lg bg-[#1a1d26] text-[#e2e8f0]"
                     >
                       <option value="">选择新负责人</option>
-                      {project?.members?.filter((m: any) => m.role !== 'owner').map((m: any) => (
+                      {project?.members?.filter((m: { role: string; userId: string; user?: { name: string } }) => m.role !== 'owner').map((m) => (
                         <option key={m.user.id} value={m.user.id}>{m.user.name}</option>
                       ))}
                     </select>

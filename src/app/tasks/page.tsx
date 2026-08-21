@@ -21,7 +21,7 @@ const PRIORITY_TABS = [
 ]
 
 export default function TasksPage() {
-  const [tasks, setTasks] = useState<any[]>([])
+  const [tasks, setTasks] = useState<{ id: string; title: string; status: string; priority?: string; project?: { name: string }; assignee?: { name: string }; dueDate?: string; estimatedHours?: number }[]>([])
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState('')
   const [priority, setPriority] = useState('')
@@ -93,7 +93,7 @@ export default function TasksPage() {
         </div>
       ) : tasks.length > 0 ? (
         <div className="rounded-xl border border-[#252833] bg-[#1a1d26] overflow-hidden">
-          {tasks.map((task: any) => (
+          {tasks.map((task) => (
             <Link key={task.id} href={`/tasks/${task.id}`}
               className="flex items-center gap-4 px-4 py-3 border-b border-[#1e2130] last:border-b-0 hover:bg-white/[0.02] transition-colors group">
               <StateBadge status={task.status} />

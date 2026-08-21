@@ -2,6 +2,6 @@
   "extends": ["next/core-web-vitals", "next/typescript"],
   "ignorePatterns": ["docs/"],
   "rules": {
-    "@typescript-eslint/no-explicit-any": "warn"
+    "@typescript-eslint/no-explicit-any": "error"
   }
 }

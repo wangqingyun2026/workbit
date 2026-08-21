@@ -1,0 +1,40 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - generic [ref=e6]: W
+          - generic [ref=e7]:
+            - generic [ref=e8]: Workbit
+            - generic [ref=e9]: 团队任务，井然有序
+        - generic [ref=e10]:
+          - heading "Workbit 让每一份工作单元，清晰可控" [level=1] [ref=e11]: Workbit让每一份工作单元，清晰可控
+          - paragraph [ref=e12]: Workbit 专注轻量化项目任务协同，适合研发、设计、运营全团队使用，以最小工作单元 Bit 统筹进度，消除信息差。
+          - paragraph [ref=e13]: 无需复杂流程，新建项目、拆分任务、分配成员、追踪进度，一站式搞定团队协作全流程。
+          - generic [ref=e14]:
+            - generic [ref=e20]:
+              - text: 三级审批责任链
+              - paragraph [ref=e21]: 立项经部门、上级、公司逐级审批，每步留痕可追溯
+            - generic [ref=e27]:
+              - text: 九态任务状态机
+              - paragraph [ref=e28]: 含待审核、暂停、验收门禁，状态流转受规则约束
+            - generic [ref=e36]:
+              - text: 组织数据权限
+              - paragraph [ref=e37]: 上级可见下级数据，跨部门指派受 org-scope 约束
+      - generic [ref=e38]: 企业内部项目管理平台 · 演示原型
+    - generic [ref=e40]:
+      - heading "登录" [level=2] [ref=e41]
+      - paragraph [ref=e42]: 输入账号密码进入工作台
+      - generic [ref=e43]:
+        - generic [ref=e44]:
+          - generic [ref=e45]: 邮箱 *
+          - textbox "admin@company.com" [ref=e46]
+        - generic [ref=e47]:
+          - generic [ref=e48]: 密码 *
+          - generic [ref=e49]:
+            - textbox "至少 1 位" [ref=e50]: admin123
+            - button "显示密码" [ref=e51]
+        - button "登录" [ref=e55]
+        - paragraph [ref=e56]: 演示账号已预填，直接登录
+  - generic "通知"
+  - alert [ref=e57]
